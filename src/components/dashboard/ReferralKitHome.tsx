@@ -46,6 +46,9 @@ const ReferralKitHome = ({ biz, publicUrl, displayUrl, isLive, customersTotal, o
   const [publishing, setPublishing] = useState(false);
   const viewed = useRef(false);
   useEffect(() => { if (!viewed.current) { viewed.current = true; track("kit_ready_viewed"); } }, []);
+  useEffect(() => {
+    if (intakeOpen) document.getElementById("kit-intake")?.scrollIntoView?.({ behavior: "smooth", block: "start" });
+  }, [intakeOpen]);
 
   const action = kitSendAction({ isLive, customersTotal });
   const scale = Math.min(FRAME_W / (FLYER.widthIn * PX_PER_IN), FRAME_H / (FLYER.heightIn * PX_PER_IN));
@@ -65,12 +68,12 @@ const ReferralKitHome = ({ biz, publicUrl, displayUrl, isLive, customersTotal, o
   };
 
   return (
-    <div className="space-y-6" data-testid="kit-ready">
-      <header>
+    <div className="flex flex-col gap-6" data-testid="kit-ready">
+      <header className="order-[-2]">
         <h1 className="font-display text-[30px] font-bold leading-tight text-forest dark:text-foreground sm:text-[40px] break-words">
           {biz.name}, your referral kit is ready.
         </h1>
-        <p className="mt-2 max-w-2xl text-muted-foreground">Three things are set up for you. One button sends your ask to every customer.</p>
+        <p className="mt-2 max-w-2xl text-muted-foreground">Your page, flyer and ask are set up. Add a few customers and Revvin sends the ask for you.</p>
       </header>
 
       <div className="grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-3">
@@ -103,7 +106,8 @@ const ReferralKitHome = ({ biz, publicUrl, displayUrl, isLive, customersTotal, o
         </Card>
       </div>
 
-      <section className="rounded-[14px] bg-forest p-6 text-white sm:p-8">
+      {/* Phones: the send action sits right under the header, above the cards. */}
+      <section data-testid="kit-send-section" className="order-[-1] rounded-[14px] bg-forest p-6 text-white sm:p-8 md:order-none">
         <Button variant="sign" size="lg" data-testid="kit-send" className="h-14 w-full text-lg sm:w-auto" onClick={() => void send()} disabled={publishing}>
           {publishing && <Loader2 className="mr-2 h-5 w-5 animate-spin" />}{action.label}
         </Button>

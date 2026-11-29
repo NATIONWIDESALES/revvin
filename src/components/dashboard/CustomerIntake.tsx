@@ -1,15 +1,17 @@
 import { useEffect, useRef, useState } from "react";
-import { ChevronDown, ClipboardPaste, FileUp, Loader2, Mail, Upload } from "lucide-react";
+import { ChevronDown, ClipboardPaste, Contact, FileUp, Loader2, Mail, Upload, UserPlus } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
 import { FREE_CONTACT_LIMIT, FREE_LIMIT_COPY, isFreeContactLimitError } from "@/config/planFeatures";
 import { parseCsv, parsePastedLines, type ImportResult } from "@/lib/contactImport";
 import {
-  excelToCsv, INTAKE_FILE_ACCEPT, intakeFileKind, planIntake, sendUsMailto, skipLines,
-  type IntakeMethod, type IntakePlan,
+  excelToCsv, INTAKE_FILE_ACCEPT, intakeFileKind, pickedToRows, planIntake, quickRowError, quickRowsToImport, sendUsMailto, skipLines,
+  type IntakeMethod, type IntakePlan, type QuickRow,
 } from "@/lib/customerIntake";
+import { suggestEmailFix } from "@/lib/signupErrors";
 import { friendlyError } from "@/lib/errors";
 import { reportFailure } from "@/lib/reportFailure";
 import { track } from "@/lib/track";
@@ -28,6 +30,11 @@ interface Props {
 
 type Done = { added: number; total: number; plan: IntakePlan };
 
+const blankRows = (n: number): QuickRow[] => Array.from({ length: n }, () => ({ name: "", email: "", phone: "" }));
+const isSmallScreen = () => typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia("(max-width: 767px)").matches;
+type ContactsNav = Navigator & { contacts?: { select: (props: string[], opts: { multiple: boolean }) => Promise<Array<{ name?: string[]; email?: string[] }>> } };
+const hasContactPicker = () => typeof navigator !== "undefined" && typeof window !== "undefined" && "contacts" in navigator && "ContactsManager" in window;
+
 const Row = ({ icon, title, sub, onClick, open, testId }: { icon: React.ReactNode; title: string; sub?: string; onClick: () => void; open?: boolean; testId: string }) => (
   <button type="button" data-testid={testId} onClick={onClick} aria-expanded={open}
     className="flex min-h-[56px] w-full items-center gap-3 rounded-xl border border-line bg-card px-4 py-3 text-left hover:bg-muted/40">
@@ -44,7 +51,12 @@ const CustomerIntake = ({ businessId, businessName, isPro, isDemo, onImported, o
   const { toast } = useToast();
   const fileRef = useRef<HTMLInputElement>(null);
   const [existing, setExisting] = useState<Array<{ email: string | null; phone: string | null }> | null>(null);
-  const [open, setOpen] = useState<IntakeMethod | null>(null);
+  const [open, setOpen] = useState<IntakeMethod | null>(() => (isSmallScreen() ? "quick_add" : null));
+  const [rows, setRows] = useState<QuickRow[]>(() => blankRows(3));
+  const [showErrors, setShowErrors] = useState(false);
+  const [keptEmails, setKeptEmails] = useState<Set<number>>(new Set());
+  const quickTracked = useRef(false);
+  const picker = hasContactPicker();
   const [paste, setPaste] = useState("");
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState<Done | null>(null);
@@ -60,11 +72,12 @@ const CustomerIntake = ({ businessId, businessName, isPro, isDemo, onImported, o
   const capped = !isPro && !isDemo;
   const choose = (m: IntakeMethod) => {
     track("intake_opened", { method: m });
+    if (m === "quick_add") quickTracked.current = true;
     if (m === "upload") { fileRef.current?.click(); return; }
     setOpen((cur) => (cur === m ? null : m));
   };
 
-  const save = async (parsed: ImportResult) => {
+  const save = async (parsed: ImportResult): Promise<number | null> => {
     setBusy(true);
     const list = existing ?? await loadExisting();
     const remaining = capped ? Math.max(0, FREE_CONTACT_LIMIT - list.length) : Infinity;
@@ -76,7 +89,7 @@ const CustomerIntake = ({ businessId, businessName, isPro, isDemo, onImported, o
         setBusy(false);
         reportFailure("customer_import", { error, business_id: businessId });
         toast({ title: "Import failed", description: isFreeContactLimitError(error) ? FREE_LIMIT_COPY.error : friendlyError(error), variant: "destructive" });
-        return;
+        return null;
       }
     }
     const after = await loadExisting();
@@ -88,6 +101,39 @@ const CustomerIntake = ({ businessId, businessName, isPro, isDemo, onImported, o
       track("intake_import_succeeded", { recipients: recipientBucket(plan.toAdd.length) });
       onImported?.(after.length);
     }
+    return plan.toAdd.length > 0 ? after.length : null;
+  };
+
+  // Quick add: first-time intake from a phone. Same save path as paste.
+  const markQuick = () => { if (!quickTracked.current) { quickTracked.current = true; track("intake_opened", { method: "quick_add" }); } };
+  const setRow = (i: number, patch: Partial<QuickRow>) => {
+    markQuick();
+    setRows((cur) => cur.map((r, j) => (j === i ? { ...r, ...patch } : r)));
+    if (patch.email !== undefined) setKeptEmails((cur) => { const next = new Set(cur); next.delete(i); return next; });
+  };
+  const pendingFix = (i: number) => (keptEmails.has(i) ? null : suggestEmailFix(rows[i].email));
+  const pickContacts = async () => {
+    track("intake_opened", { method: "contact_picker" });
+    try {
+      const picked = await (navigator as ContactsNav).contacts!.select(["name", "email"], { multiple: true });
+      const fresh = pickedToRows(picked ?? []);
+      if (!fresh.length) return;
+      setRows((cur) => {
+        const filled = cur.filter((r) => r.name.trim() || r.email.trim() || (r.phone ?? "").trim());
+        const next = [...filled, ...fresh];
+        return next.length < 3 ? [...next, ...blankRows(3 - next.length)] : next;
+      });
+      setKeptEmails(new Set());
+    } catch { /* The owner closed the picker; nothing changes. */ }
+  };
+  const saveQuick = async () => {
+    markQuick();
+    setShowErrors(true);
+    const parsed = quickRowsToImport(rows);
+    if (parsed.errors.length || rows.some((_, i) => pendingFix(i))) return;
+    if (!parsed.contacts.length) { toast({ title: "Add at least one customer", description: "Type a first name and email, then save." }); return; }
+    const total = await save(parsed);
+    if (total !== null) { setRows(blankRows(3)); setShowErrors(false); onAskAll(total); }
   };
 
   const onFile = async (file: File) => {
@@ -125,6 +171,52 @@ const CustomerIntake = ({ businessId, businessName, isPro, isDemo, onImported, o
       <div className="mt-4 grid gap-2">
         <input ref={fileRef} type="file" accept={INTAKE_FILE_ACCEPT} className="hidden" aria-label="Upload a customer file"
           onChange={(e) => { const f = e.target.files?.[0]; if (f) void onFile(f); e.currentTarget.value = ""; }} />
+        <Row testId="intake-quick-add" icon={<UserPlus className="h-5 w-5" />} title="Add a few customers" sub="Type a name and email. No file needed." open={open === "quick_add"} onClick={() => choose("quick_add")} />
+        {open === "quick_add" && (
+          <div className="rounded-xl border border-line p-4" data-testid="quick-add">
+            {picker && (
+              <Button type="button" variant="outline" className="mb-4 h-11 w-full sm:w-auto" data-testid="quick-add-picker" onClick={() => void pickContacts()}>
+                <Contact className="mr-2 h-4 w-4" />Pick from my phone contacts
+              </Button>
+            )}
+            <div className="space-y-4">
+              {rows.map((row, i) => {
+                const err = showErrors ? quickRowError(row) : null;
+                const fix = pendingFix(i);
+                return (
+                  <div key={i} className="grid gap-2 sm:grid-cols-3" data-testid={`quick-row-${i}`}>
+                    <Input aria-label={`Customer ${i + 1} first name`} placeholder="First name" autoComplete="off" className="h-11"
+                      value={row.name} onChange={(e) => setRow(i, { name: e.target.value })} />
+                    <div className="min-w-0 scroll-mb-32">
+                      <Input aria-label={`Customer ${i + 1} email`} placeholder="Email" type="email" inputMode="email" autoComplete="off" className="h-11"
+                        aria-invalid={!!err} value={row.email} onChange={(e) => setRow(i, { email: e.target.value })} />
+                      <div aria-live="polite">
+                        {err && <p className="mt-1 text-sm font-medium text-destructive">{err}</p>}
+                        {fix && (
+                          <p className="mt-1 text-sm text-foreground">
+                            Did you mean {fix}?{" "}
+                            <button type="button" className="font-semibold text-primary underline underline-offset-2" onClick={() => setRow(i, { email: fix })}>Use this</button>{" "}
+                            <button type="button" className="text-muted-foreground underline underline-offset-2"
+                              onClick={() => setKeptEmails((cur) => new Set(cur).add(i))}>No, keep mine</button>
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                    <Input aria-label={`Customer ${i + 1} phone (optional)`} placeholder="Phone (optional)" type="tel" inputMode="tel" autoComplete="off" className="h-11"
+                      value={row.phone ?? ""} onChange={(e) => setRow(i, { phone: e.target.value })} />
+                  </div>
+                );
+              })}
+            </div>
+            <button type="button" className="mt-3 text-sm font-semibold text-primary underline underline-offset-2" onClick={() => { markQuick(); setRows((cur) => [...cur, ...blankRows(1)]); }}>
+              Add another
+            </button>
+            <Button size="lg" className="mt-4 h-12 w-full sm:w-auto" data-testid="quick-add-save" disabled={busy} onClick={() => void saveQuick()}>
+              {busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Save and preview my ask
+            </Button>
+          </div>
+        )}
+
         <Row testId="intake-upload" icon={busy ? <Loader2 className="h-5 w-5 animate-spin" /> : <Upload className="h-5 w-5" />} title="Upload a file" sub="CSV or Excel (.csv, .xlsx, .xls)" onClick={() => choose("upload")} />
 
         <Row testId="intake-paste" icon={<ClipboardPaste className="h-5 w-5" />} title="Paste a list" sub="One customer per line" open={open === "paste"} onClick={() => choose("paste")} />

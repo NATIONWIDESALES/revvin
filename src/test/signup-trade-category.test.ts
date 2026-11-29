@@ -2,7 +2,8 @@
 import { PGlite } from "@electric-sql/pglite";
 import { readFileSync } from "node:fs";
 import { afterAll, beforeAll, expect, it } from "vitest";
-import { signupCategory, SIGNUP_TRADES } from "@/lib/signupTrade";
+import { signupCategory, SIGNUP_TRADES, isHomeServiceTrade } from "@/lib/signupTrade";
+import { BUSINESS_CATEGORIES } from "@/lib/offerUtils";
 
 let db: PGlite;
 beforeAll(async () => {
@@ -21,4 +22,13 @@ it.each(SIGNUP_TRADES)("existing insert trigger persists mapped signup category 
   await db.query("INSERT INTO public.businesses(user_id) VALUES ($1)", [id]);
   const { rows } = await db.query<{ category: string }>("SELECT category FROM public.businesses WHERE user_id=$1", [id]);
   expect(rows[0].category).toBe(category);
+});
+it("Other home service stores Home Services, never Auto Repair", () => {
+  expect(signupCategory("Other home service")).toBe("Home Services");
+});
+it.each(SIGNUP_TRADES)("signup trade %s maps to an onboarding trade option", trade => {
+  expect(BUSINESS_CATEGORIES).toContain(signupCategory(trade));
+});
+it.each(["Tree service", "Junk removal and hauling", "Cleaning", "Pest control", "Fencing and decks", "Concrete and paving", "Garage doors", "Pool and spa", "Pressure washing"] as const)("%s is a home-service signup trade", trade => {
+  expect(isHomeServiceTrade(trade)).toBe(true);
 });

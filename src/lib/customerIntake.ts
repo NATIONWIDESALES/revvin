@@ -3,8 +3,8 @@
 // module decides what is new, what fits the plan, and how to explain it.
 import type { ImportResult, ParsedContact } from "@/lib/contactImport";
 
-export type IntakeMethod = "upload" | "paste" | "export_help" | "send_us";
-export const INTAKE_METHODS: readonly IntakeMethod[] = ["upload", "paste", "export_help", "send_us"];
+export type IntakeMethod = "quick_add" | "contact_picker" | "upload" | "paste" | "export_help" | "send_us";
+export const INTAKE_METHODS: readonly IntakeMethod[] = ["quick_add", "contact_picker", "upload", "paste", "export_help", "send_us"];
 
 export const INTAKE_FILE_ACCEPT = ".csv,text/csv,.xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel";
 
@@ -87,4 +87,48 @@ export async function excelToCsv(data: ArrayBuffer): Promise<string> {
   const first = wb.SheetNames[0];
   if (!first) return "";
   return XLSX.utils.sheet_to_csv(wb.Sheets[first], { dateNF: "yyyy-mm-dd", blankrows: false });
+}
+
+/** One quick-add row as typed by the owner. Phone is optional. */
+export interface QuickRow { name: string; email: string; phone?: string }
+const QUICK_EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+/** Inline error for one quick-add row, or null. Empty rows are fine (ignored). */
+export function quickRowError(row: QuickRow): string | null {
+  const empty = !row.name.trim() && !row.email.trim() && !(row.phone ?? "").trim();
+  if (empty) return null;
+  if (!row.email.trim()) return "Add an email for this customer.";
+  if (!QUICK_EMAIL_RE.test(row.email.trim())) return "That email address does not look right. Check for typos.";
+  return null;
+}
+
+/**
+ * Turn quick-add rows into the same ImportResult the paste path produces, so
+ * saving goes through planIntake (dedupe and plan cap) and the same insert.
+ * Empty rows are ignored; rows with a bad email become errors.
+ */
+export function quickRowsToImport(rows: QuickRow[]): ImportResult {
+  const contacts: ImportResult["contacts"] = [];
+  const errors: ImportResult["errors"] = [];
+  const seen = new Set<string>();
+  let duplicates = 0;
+  rows.forEach((row, i) => {
+    const name = row.name.trim().slice(0, 120);
+    const email = row.email.trim().toLowerCase();
+    const phone = (row.phone ?? "").trim();
+    if (!name && !email && !phone) return;
+    const err = quickRowError(row);
+    if (err) { errors.push({ line: i + 1, reason: err }); return; }
+    if (seen.has(email)) { duplicates++; return; }
+    seen.add(email);
+    contacts.push({ name, email, ...(phone ? { phone } : {}), sourceLine: i + 1 });
+  });
+  return { contacts, errors, duplicates };
+}
+
+/** Contact Picker API rows (name and email), feature-detected by the caller. */
+export function pickedToRows(picked: Array<{ name?: string[]; email?: string[] }>): QuickRow[] {
+  return picked
+    .map((c) => ({ name: (c.name?.[0] ?? "").trim().split(/\s+/)[0] ?? "", email: (c.email?.[0] ?? "").trim() }))
+    .filter((r) => r.name || r.email);
 }

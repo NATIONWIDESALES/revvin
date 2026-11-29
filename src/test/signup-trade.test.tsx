@@ -145,7 +145,7 @@ describe("signup trade qualification", () => {
     expect(signupTradeFromPreview("other")).toBe("");
     expect(signupTradeFromPreview("auto-detailing")).toBe("Not a home-service business");
   });
-  it.each([["Other home service", "Home Services"], ["Not a home-service business", "Other"], ["Landscaping and lawn care", "Landscaping"], ["Pool and spa", "Pool service"]] as const)("maps %s to existing category %s", (trade, category) => {
+  it.each([["Other home service", "Home Services"], ["Not a home-service business", "Other"], ["Landscaping and lawn care", "Landscaping"], ["Pool and spa", "Pools and Spas"], ["Tree service", "Tree Service"]] as const)("maps %s to existing category %s", (trade, category) => {
     expect(signupCategory(trade)).toBe(category);
   });
 });

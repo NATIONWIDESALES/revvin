@@ -3,7 +3,8 @@ export const SIGNUP_TRADES = [
   "Roofing", "HVAC", "Plumbing", "Electrical", "Landscaping and lawn care",
   "Painting", "Remodeling or general contracting", "Concrete and paving",
   "Fencing and decks", "Pest control", "Cleaning", "Solar", "Garage doors",
-  "Pool and spa", "Other home service", "Not a home-service business",
+  "Pool and spa", "Tree service", "Junk removal and hauling", "Pressure washing",
+  "Other home service", "Not a home-service business",
 ] as const;
 
 export type SignupTrade = (typeof SIGNUP_TRADES)[number];

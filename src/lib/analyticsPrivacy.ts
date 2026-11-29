@@ -26,6 +26,15 @@ const PUBLIC_PATHS = new Set([
   ...["how-much-to-pay-for-a-referral", "referral-program-vs-buying-leads", "how-to-start-a-referral-program", "do-referral-programs-work-for-contractors", "how-to-ask-a-customer-for-a-referral", "alternative-to-buying-leads"].map(slug => `/guides/${slug}`),
 ]);
 const CAMPAIGN_KEYS = new Set(["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "fbclid", "gclid"]);
+// Ad-platform click parameters. They never drop a visit and are never stored.
+const IGNORED_AD_KEYS = new Set([
+  "gad_source", "gad_campaignid", "gbraid", "wbraid", "gclsrc", "dclid", "msclkid", "ttclid", "twclid",
+  "li_fat_id", "srsltid", "_gl", "mc_cid", "mc_eid", "igshid", "epik",
+]);
+export function isIgnoredAdKey(key: string): boolean {
+  if (CAMPAIGN_KEYS.has(key)) return false;
+  return IGNORED_AD_KEYS.has(key) || /^(oai|openai)/.test(key) || (key.length <= 20 && key.endsWith("clid"));
+}
 
 function approvedPath(path: string): string | null {
   const normalized = path === "/" ? "/" : path.replace(/\/$/, "");
@@ -46,7 +55,7 @@ export function analyticsContext(href: string, currentAudience = audience): Anal
     if (url.protocol !== "https:" || !PRODUCTION_HOSTS.has(url.hostname) || url.port || url.username || url.password) return null;
     // A hash may carry OAuth credentials. Unknown query parameters may contain
     // private receipt, preview or reset tokens; fail closed rather than log them.
-    if (url.hash || [...url.searchParams.keys()].some(key => !CAMPAIGN_KEYS.has(key))) return null;
+    if (url.hash || [...url.searchParams.keys()].some(key => !CAMPAIGN_KEYS.has(key) && !isIgnoredAdKey(key))) return null;
     const path = approvedPath(url.pathname);
     if (!path) return null;
     return { path, traffic: path === "/sample" ? "demo" : path.startsWith("/r/") || path.startsWith("/offer/") ? "referral" : "marketing" };
@@ -164,7 +173,7 @@ export const LAUNCH_RECIPIENT_BUCKETS = ["1-10", "11-50", "51-200", "201-500"] a
 const RECIPIENT_BUCKETS = new Set<string>(LAUNCH_RECIPIENT_BUCKETS);
 export const recipientBucket = (n: number) => (n <= 10 ? "1-10" : n <= 50 ? "11-50" : n <= 200 ? "51-200" : "201-500");
 const PRINT_ASSET_SET = new Set(["yard-sign", "door-hanger", "invoice-insert", "card-back", "truck-magnet"]);
-const INTAKE_METHOD_SET = new Set(["upload", "paste", "export_help", "send_us"]);
+const INTAKE_METHOD_SET = new Set(["upload", "paste", "export_help", "send_us", "quick_add", "contact_picker"]);
 // Marketplace map zoom, bucketed. Card kind is one of two fixed strings.
 export const ZOOM_BUCKETS = ["continent", "region", "city", "street"] as const;
 export const zoomBucket = (z: number) => (z < 5 ? "continent" : z < 8 ? "region" : z < 12 ? "city" : "street");
