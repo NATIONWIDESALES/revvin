@@ -17,6 +17,7 @@ import { PRICE_TEXT } from "@/config/pricing";
 import InviteBanner, { InviteTerms } from "@/components/invite/InviteBanner";
 import { captureInviteFromSearch, getInviteCode } from "@/lib/invite";
 import { friendlyError } from "@/lib/errors";
+import { signupErrorInfo, suggestEmailFix, type SignupErrorInfo } from "@/lib/signupErrors";
 import { getPartnerClick } from "@/lib/partnerLink";
 import { CHECKOUT_FALLBACK_TOAST, holdCheckoutIntent, parsePlan, startHeldCheckout, clearCheckoutIntent } from "@/lib/proCheckoutIntent";
 import type { BillingPlan } from "@/config/pricing";
@@ -52,6 +53,11 @@ const SignupForm = ({
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [fieldError, setFieldError] = useState<SignupErrorInfo | null>(null);
+  const [emailSuggestion, setEmailSuggestion] = useState<string | null>(null);
+  const [keptEmail, setKeptEmail] = useState<string | null>(null);
+  const emailRef = useRef<HTMLInputElement>(null);
+  const passwordRef = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [confirmPending, setConfirmPending] = useState(false);
   const [resending, setResending] = useState(false);
@@ -118,6 +124,18 @@ const SignupForm = ({
   const welcomeUrl = `${window.location.origin}/welcome${welcomeParams.size ? `?${welcomeParams}` : ""}`;
   const submitLabel = plan ? "Create account & continue to Pro" : "Create free account";
 
+  /** Bring a field into view above the sticky mobile bar, then focus it. */
+  const focusField = (field: "email" | "password") => {
+    const el = field === "email" ? emailRef.current : passwordRef.current;
+    if (!el) return;
+    el.scrollIntoView?.({ block: "center", behavior: "smooth" });
+    el.focus({ preventScroll: true });
+  };
+
+  const errorFor = (field: "email" | "password") => (fieldError?.field === field ? fieldError : null);
+  const emailError = errorFor("email");
+  const passwordError = errorFor("password");
+
   const resendConfirmation = async () => {
     setResending(true);
     const { error } = await supabase.auth.resend({
@@ -147,6 +165,13 @@ const SignupForm = ({
       toast({ title: "Password too short", description: "Use at least 8 characters.", variant: "destructive" });
       return;
     }
+    // Catch obvious domain typos before an account is created at an address that never receives mail.
+    const suggestion = keptEmail === email ? null : suggestEmailFix(email);
+    if (suggestion) {
+      setEmailSuggestion(suggestion);
+      focusField("email");
+      return;
+    }
     setBusy(true);
     track("signup_submitted");
     const homeService = isHomeServiceTrade(signupTrade);
@@ -171,9 +196,15 @@ const SignupForm = ({
       },
     });
     if (error) {
-      toast({ title: "Signup failed", description: friendlyError(error), variant: "destructive" });
+      const info = signupErrorInfo(error);
+      // Unmapped errors keep the generic copy path.
+      toast({ title: "Signup failed", description: info.reason === "other" ? friendlyError(error) : info.message, variant: "destructive" });
+      if (info.field) {
+        setFieldError(info);
+        focusField(info.field);
+      }
       if (!/already.*registered|already.*exists|invalid.*credentials|wrong.*password|weak.*password|invalid.*email|validation/i.test(`${error.code ?? ""} ${error.message}`)) reportFailure("signup", { error });
-      track("signup_failed");
+      track("signup_failed", { reason: info.reason });
       setBusy(false);
       return;
     }
@@ -274,11 +305,83 @@ const SignupForm = ({
         </div>
         <div>
           <Label htmlFor={`${formId}-email`}>Work email</Label>
-          <Input id={`${formId}-email`} type="email" autoComplete="email" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@yourbusiness.com" className="mt-1.5" required />
+          <Input
+            ref={emailRef}
+            id={`${formId}-email`}
+            type="email"
+            autoComplete="email"
+            inputMode="email"
+            value={email}
+            onChange={(e) => {
+              setEmail(e.target.value);
+              setEmailSuggestion(null);
+              if (fieldError?.field === "email") setFieldError(null);
+            }}
+            placeholder="you@yourbusiness.com"
+            className="mt-1.5 scroll-mb-32"
+            aria-invalid={emailError ? true : undefined}
+            aria-describedby={`${formId}-email-msg`}
+            required
+          />
+          <div id={`${formId}-email-msg`} aria-live="polite">
+            {emailError && (
+              <div className="mt-1.5 text-xs text-destructive">
+                <p>{emailError.message}</p>
+                {emailError.reason === "already_registered" && (
+                  <p className="mt-1 flex gap-3">
+                    <Link to="/login" className="font-medium underline">Log in</Link>
+                    <Link to="/login?reset=1" className="font-medium underline">Reset password</Link>
+                  </p>
+                )}
+              </div>
+            )}
+            {emailSuggestion && (
+              <div className="mt-1.5 text-xs text-foreground">
+                <p>Did you mean <span className="font-medium">{emailSuggestion}</span>?</p>
+                <p className="mt-1 flex items-center gap-3">
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    className="h-7 px-2 text-xs"
+                    onClick={() => { setEmail(emailSuggestion); setEmailSuggestion(null); }}
+                  >
+                    Use this
+                  </Button>
+                  <button
+                    type="button"
+                    className="text-muted-foreground underline"
+                    onClick={() => { setKeptEmail(email); setEmailSuggestion(null); }}
+                  >
+                    No, keep mine
+                  </button>
+                </p>
+              </div>
+            )}
+          </div>
         </div>
         <div>
           <Label htmlFor={`${formId}-pw`}>Password</Label>
-          <Input id={`${formId}-pw`} type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="At least 8 characters" className="mt-1.5" required />
+          <Input
+            ref={passwordRef}
+            id={`${formId}-pw`}
+            type="password"
+            autoComplete="new-password"
+            value={password}
+            onChange={(e) => {
+              setPassword(e.target.value);
+              if (fieldError?.field === "password") setFieldError(null);
+            }}
+            placeholder="At least 8 characters"
+            className="mt-1.5 scroll-mb-32"
+            aria-invalid={passwordError ? true : undefined}
+            aria-describedby={`${formId}-pw-hint ${formId}-pw-msg`}
+            required
+          />
+          <p id={`${formId}-pw-hint`} className="mt-1.5 text-xs text-muted-foreground">Passwords found in known data leaks are not accepted.</p>
+          <div id={`${formId}-pw-msg`} aria-live="polite">
+            {passwordError && <p className="mt-1.5 text-xs text-destructive">{passwordError.message}</p>}
+          </div>
         </div>
         {showPartnerField ? (
           <div>

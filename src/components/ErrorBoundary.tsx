@@ -1,5 +1,6 @@
 import { Component, ReactNode } from "react";
 import { reportFailure } from "@/lib/reportFailure";
+import { chunkReloadStarted, isChunkLoadError, recoverChunkLoad } from "@/lib/chunkRecovery";
 import { Button } from "@/components/ui/button";
 import { AlertTriangle } from "lucide-react";
 
@@ -23,7 +24,16 @@ class ErrorBoundary extends Component<Props, State> {
   }
 
   componentDidCatch(error: Error, info: React.ErrorInfo) {
-    reportFailure("render_crash", { error, componentStack: info.componentStack });
+    // A stale-deploy chunk error reloads once and is not a crash. If the guard
+    // already used its reload, the page still fails and it reports as usual.
+    if (isChunkLoadError(error) && recoverChunkLoad(error)) return;
+    if (chunkReloadStarted()) return;
+    // Secondary errors from a stale module can surface just before the preload
+    // listener starts the reload; recheck briefly so those are not reported.
+    const componentStack = info.componentStack;
+    setTimeout(() => {
+      if (!chunkReloadStarted()) reportFailure("render_crash", { error, componentStack });
+    }, 1500);
     console.error("ErrorBoundary caught:", error, info.componentStack);
   }
 

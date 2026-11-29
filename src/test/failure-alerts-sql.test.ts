@@ -46,12 +46,12 @@ describe("private failure alerts", () => {
       expect((await db.query("SELECT count(*)::int n FROM captured_emails")).rows).toEqual([{ n: 0 }]);
     } finally { await db.close(); }
   }, 30000);
-  it("emails the second same-session failure within 60 seconds", async () => {
+  it("records repeated chunk_reload rows in one session but never emails them", async () => {
     const db = await fixture();
     try {
       await recovery(db); await recovery(db);
       expect((await db.query("SELECT count(*)::int n FROM app_failures")).rows).toEqual([{ n: 2 }]);
-      expect((await db.query("SELECT count(*)::int n FROM captured_emails")).rows).toEqual([{ n: 1 }]);
+      expect((await db.query("SELECT count(*)::int n FROM captured_emails")).rows).toEqual([{ n: 0 }]);
     } finally { await db.close(); }
   }, 30000);
   it("emails a normal crash after attempted recovery rather than hiding the failed recovery", async () => {

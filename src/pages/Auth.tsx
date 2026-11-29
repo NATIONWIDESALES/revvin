@@ -23,7 +23,8 @@ const Auth = () => {
   const { toast } = useToast();
   const { user, loading: authLoading } = useAuth();
   const [mounted, setMounted] = useState(false);
-  const [showReset, setShowReset] = useState(false);
+  // /login?reset=1 opens the existing reset form (linked from signup).
+  const [showReset, setShowReset] = useState(() => searchParams.get("reset") === "1");
   const [resetEmail, setResetEmail] = useState("");
   const [resetSending, setResetSending] = useState(false);
   const [resetSent, setResetSent] = useState(false);

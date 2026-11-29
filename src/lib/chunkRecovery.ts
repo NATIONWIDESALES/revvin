@@ -7,6 +7,11 @@ export const CHUNK_RELOAD_INTERVAL = 30 * 1000;
 export const CHUNK_REPORT_KEY = "revvin:chunk-reload-report";
 let reloadStarted = false;
 
+/** True once this document has started its one stale-deploy reload. */
+export function chunkReloadStarted(): boolean {
+  return reloadStarted;
+}
+
 export function chunkReloadKey(href: string): string {
   return `${CHUNK_RELOAD_KEY}:${new URL(href).pathname}`;
 }

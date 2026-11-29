@@ -2,6 +2,7 @@
 import { TOOLKIT_CTA_LABELS } from "@/lib/toolkit/analytics";
 import { INSTALL_SURFACES } from "@/config/installCopy";
 import { PUBLISH_FAILURE_REASONS } from "@/lib/publishFailure";
+import { SIGNUP_FAILURE_REASONS } from "@/lib/signupErrors";
 
 export type AnalyticsAudience = "unknown" | "anonymous" | "signed-in";
 export type AnalyticsTraffic = "marketing" | "demo" | "referral" | "product";
@@ -171,11 +172,15 @@ const ZOOM_SET = new Set<string>(ZOOM_BUCKETS);
 const CARD_KINDS = new Set(["business", "listing"]);
 const PUBLISH_SURFACES = new Set(["onboarding", "dashboard_banner", "share_tools", "checklist", "home_kit"]);
 const PUBLISH_REASONS = new Set<string>(PUBLISH_FAILURE_REASONS);
+const SIGNUP_REASONS = new Set<string>(SIGNUP_FAILURE_REASONS);
 export function safeAnalyticsMeta(event: string, context: AnalyticsContext, input?: Record<string, unknown>) {
   const demo = context.traffic === "demo" || event.startsWith("demo_") || input?.cta === "demo_signup";
   const result: Record<string, string | boolean> = { traffic: demo ? "demo" : context.traffic, is_demo: demo };
-  // Signup steps carry no caller properties at all.
-  if (SIGNUP_STEP_EVENTS.has(event)) return result;
+  // Signup steps carry no caller properties, except signup_failed's fixed reason code.
+  if (SIGNUP_STEP_EVENTS.has(event)) {
+    if (event === "signup_failed" && typeof input?.reason === "string" && SIGNUP_REASONS.has(input.reason)) result.reason = input.reason;
+    return result;
+  }
   if (typeof input?.cta === "string" && CTA_LABELS.has(input.cta)) result.cta = input.cta;
   if (typeof input?.source === "string" && SOURCE_LABELS.has(input.source)) result.source = input.source;
   if (typeof input?.surface === "string" && (SURFACE_LABELS.has(input.surface as never) || PUBLISH_SURFACES.has(input.surface))) result.surface = input.surface;

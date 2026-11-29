@@ -85,7 +85,7 @@ describe("stale chunk recovery", () => {
     const Broken = recovery.lazyWithChunkRecovery(() => Promise.reject(error));
     render(<ErrorBoundary><Suspense fallback={null}><Broken /></Suspense></ErrorBoundary>);
     await screen.findByRole("button", { name: "Refresh Page" });
-    expect(report).toHaveBeenCalledWith("render_crash", expect.objectContaining({ error, componentStack: expect.any(String) }));
+    await vi.waitFor(() => expect(report).toHaveBeenCalledWith("render_crash", expect.objectContaining({ error, componentStack: expect.any(String) })), { timeout: 3000 });
   });
 
   it("reports a persistent lazy chunk failure through the existing boundary", async () => {
@@ -93,7 +93,7 @@ describe("stale chunk recovery", () => {
     const Broken = recovery.lazyWithChunkRecovery(() => Promise.reject(failure));
     render(<ErrorBoundary><Suspense fallback={null}><Broken /></Suspense></ErrorBoundary>);
     await screen.findByRole("button", { name: "Refresh Page" });
-    expect(report).toHaveBeenCalledWith("render_crash", expect.objectContaining({ error: failure, componentStack: expect.any(String) }));
+    await vi.waitFor(() => expect(report).toHaveBeenCalledWith("render_crash", expect.objectContaining({ error: failure, componentStack: expect.any(String) })), { timeout: 3000 });
   });
 
   it("a recovering lazy import stays pending instead of reporting a crash", async () => {
@@ -107,6 +107,20 @@ describe("stale chunk recovery", () => {
     await vi.waitFor(() => expect(browser.location.replace).toHaveBeenCalledTimes(1));
     expect(report).not.toHaveBeenCalled();
     expect(screen.queryByRole("button", { name: "Refresh Page" })).toBeNull();
+  });
+
+  it("does not report a render crash when a chunk error starts the one reload", async () => {
+    const realWindow = window;
+    const browser = host();
+    vi.stubGlobal("window", new Proxy(realWindow, {
+      get: (target, key) => key === "location" ? browser.location : Reflect.get(target, key),
+    }));
+    const Thrower = () => { throw failure; };
+    render(<ErrorBoundary><Thrower /></ErrorBoundary>);
+    await screen.findByRole("button", { name: "Refresh Page" });
+    expect(browser.location.replace).toHaveBeenCalledTimes(1);
+    await new Promise(r => setTimeout(r, 1700));
+    expect(report).not.toHaveBeenCalled();
   });
 
   it("reports recovery once on fresh startup using the existing RPC step", async () => {

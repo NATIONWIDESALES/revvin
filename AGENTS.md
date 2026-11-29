@@ -44,5 +44,5 @@
 - Admin access uses caller-scoped has_role with live verified TOTP factors and JWT AAL2; the UI gates before mounting admin data and allows enrollment before the first verified factor. Why: service-role lookups bypass user assurance and must not authorize admin actions.
 - Private and referral routes block framing before initial React render and on SPA navigation. Why: client guards compensate for missing host frame headers, and no referral embedding feature exists.
 - Security dependency overrides pin patched transitive packages; deployment-specific remote imports must be reviewed separately. Why: a browser lockfile does not update remote edge dependencies.
-- Lazy/Vite recovery uses a 30-second path guard and deferred chunk_reload reports; crash stacks keep bounded file:line; main supplies missing ResizeObserver before rendering and Slider retains a fallback. Why: recover safely on every page in reduced-feature browsers.
-- Correlate failure sessions in build_id. Why: preserve the RPC and schema.
+- Lazy/Vite recovery uses a 30s path guard and deferred chunk_reload reports (session correlated in build_id); crash stacks keep bounded file:line; main supplies missing ResizeObserver before rendering and Slider retains a fallback. Why: recover safely on every page in reduced-feature browsers.
+- signup_failed meta: signupErrors.ts reason only; chunk_reload never emails. Why: no free text; no deploy noise.

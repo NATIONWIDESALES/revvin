@@ -526,6 +526,20 @@
       "when": 1795653090055,
       "tag": "0074_ownership_legacy_flag_sync",
       "breakpoints": true
+    },
+    {
+      "idx": 75,
+      "version": "7",
+      "when": 1795981710299,
+      "tag": "0075_smoke_test_plan_step_launch_trial",
+      "breakpoints": true
+    },
+    {
+      "idx": 76,
+      "version": "7",
+      "when": 1795981786939,
+      "tag": "0076_failure_alert_skip_chunk_reload",
+      "breakpoints": true
     }
   ]
 }
