@@ -1,3 +1,4 @@
+import { HOME_SEO } from "@/content/homeSeo";
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { PRERENDER_ROUTES } from "@/content/seoRoutes";
@@ -7,8 +8,8 @@ const demo = readFileSync("src/components/demo/ReferralDemo.tsx", "utf8");
 
 describe("homepage", () => {
   it("uses the approved hero copy", () => {
-    expect(home).toContain("Your happy customers are your best salespeople.");
-    expect(home).toContain("Put them to work.");
+    expect(HOME_SEO.h1).toBe("Your happy customers are your best salespeople. Put them to work.");
+    expect(home).toContain("{HOME_SEO.h1}");
     expect(home).toContain("FREE_CTA_LABEL");
     expect(home).toContain("See an example referral page");
   });

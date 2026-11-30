@@ -796,3 +796,11 @@ body[data-dash-shell] .app-topbar { display: none; }
 .dir-pop-link { display: block; margin-top: 8px; font-weight: 600; color: hsl(var(--forest)); text-decoration: underline; text-underline-offset: 3px; }
 .site-full > div { height: 100%; }
 @media (prefers-reduced-motion: reduce) { .dir-pin { transition: none; } }
+
+/* Homepage print-kit band: the full yard scene, scaled to a capped height. */
+.yard-fit { height: 384px; padding-top: 24px; overflow: hidden; }
+.yard-fit .yard-scene { width: 166.67%; margin-left: -33.33%; transform: scale(.6); transform-origin: top center; height: 600px; }
+@media (max-width: 640px) {
+  .yard-fit { height: 300px; padding-top: 20px; }
+  .yard-fit .yard-scene { width: 192.3%; margin-left: -46.15%; transform: scale(.52); height: 540px; }
+}

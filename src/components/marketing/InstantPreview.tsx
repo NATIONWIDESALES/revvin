@@ -8,7 +8,10 @@ import { capturePreview, previewSignupUrl, previewSlug, suggestedReward, preview
 import { track } from "@/lib/track";
 import HeroYardSign, { SIGN_EXAMPLES, type SignExample } from "./HeroYardSign";
 
-export default function InstantPreview({ lockedTrade, onPreview, showSign = false }: { lockedTrade?: string; onPreview?: (example: SignExample) => void; showSign?: boolean }) {
+/** The Free plan line under the preview form; compact callers render it beside their own secondary link. */
+export const FREE_NOTE = "Free for your first 500 customers. No card.";
+
+export default function InstantPreview({ lockedTrade, onPreview, showSign = false, className = "mt-7", compact = false }: { lockedTrade?: string; onPreview?: (example: SignExample) => void; showSign?: boolean; className?: string; compact?: boolean }) {
   const id = useId();
   const navigate = useNavigate();
   const [name, setName] = useState("");
@@ -24,7 +27,7 @@ export default function InstantPreview({ lockedTrade, onPreview, showSign = fals
     setExample(next); onPreview?.(next);
   };
   return <>
-    <form className="mt-7 space-y-3" data-hero-cta onSubmit={e => {
+    <form className={`${className} space-y-3`} data-hero-cta onSubmit={e => {
       e.preventDefault();
       if (!trade || !e.currentTarget.reportValidity()) return;
       const data = capturePreview(name, trade, Number(reward), window.location.href);
@@ -38,8 +41,8 @@ export default function InstantPreview({ lockedTrade, onPreview, showSign = fals
         </select></div>
         <div><Label htmlFor={`${id}-reward`}>Reward per closed job</Label><div className="relative mt-1"><span className="absolute left-3 top-2 text-muted-foreground" aria-hidden="true">$</span><Input id={`${id}-reward`} type="number" min="1" max="1000000" step="1" value={reward} required className="pl-7" onChange={e => { setReward(e.target.value); update(name, trade, e.target.value); }} /></div></div>
       </div>
-      <Button type="submit" size="lg" className="w-full">Make it live, free</Button>
-      <p className="text-sm text-muted-foreground">Free for your first 500 customers. No card.</p>
+      <Button type="submit" size="lg" className={compact ? "h-12 w-full" : "w-full"}>Make it live, free</Button>
+      {!compact && <p className="text-sm text-muted-foreground">{FREE_NOTE}</p>}
       <p className="sr-only" aria-live="polite" aria-atomic="true">{started.current ? `${example.biz}. ${example.q} Reward ${example.amt} per closed job. ${example.url}` : "Example: Summit Roofing, $250 reward per closed job."}</p>
     </form>
     {showSign && <HeroYardSign example={example} preview={started.current} />}

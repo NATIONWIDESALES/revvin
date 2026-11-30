@@ -17,7 +17,7 @@ const prefersReducedMotion = () =>
  */
 export interface SignExample { biz: string; q: string; amt?: string; url: string }
 
-const HeroYardSign = ({ example, compact = false, preview = false }: { example?: SignExample; compact?: boolean; preview?: boolean } = {}) => {
+const HeroYardSign = ({ example, compact = false, preview = false, noCaption = false }: { example?: SignExample; compact?: boolean; preview?: boolean; noCaption?: boolean } = {}) => {
   const [i, setI] = useState(0);
   useEffect(() => {
     if (example || prefersReducedMotion()) return;
@@ -48,7 +48,7 @@ const HeroYardSign = ({ example, compact = false, preview = false }: { example?:
         <div className="yard-stakes" aria-hidden="true"><i /><i /></div>
       </div>
       <div className="yard-lawn" aria-hidden="true" />
-      <figcaption className="yard-caption">{preview ? "Your referral page preview. Not live yet." : "Example sign from the free print pack. Not a real business."}</figcaption>
+      {!noCaption && <figcaption className="yard-caption">{preview ? "Your referral page preview. Not live yet." : "Example sign from the free print pack. Not a real business."}</figcaption>}
     </figure>
   );
 };
