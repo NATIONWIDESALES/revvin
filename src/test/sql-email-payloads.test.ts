@@ -66,6 +66,11 @@ it("view, claim and Earn emit valid distinct stable keys in rollback-only Postgr
       CREATE TABLE metros(is_live boolean);
       INSERT INTO metros VALUES(true);
       CREATE FUNCTION fn_earn_eligible(businesses,metros) RETURNS boolean LANGUAGE sql AS $$ SELECT true $$;
+      ALTER TABLE businesses ADD COLUMN show_on_earn boolean DEFAULT true;
+      CREATE FUNCTION fn_directory_business_rows() RETURNS TABLE(slug text, has_reward boolean) LANGUAGE sql AS $$ SELECT slug, true FROM businesses $$;
+      CREATE FUNCTION fn_bot_reason(text,text) RETURNS text LANGUAGE sql AS $$ SELECT NULL::text $$;
+      CREATE FUNCTION fn_directory_html(text) RETURNS text LANGUAGE sql AS $$ SELECT $1 $$;
+      
       CREATE FUNCTION fn_email_owned() RETURNS boolean LANGUAGE sql AS $$ SELECT false $$;
       CREATE TABLE referrers(id uuid DEFAULT gen_random_uuid(),business_id uuid,name text,email text,token text);
       CREATE TABLE suppressed_emails(email text);

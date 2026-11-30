@@ -9,6 +9,9 @@ import ProfileStrength, { useStrength } from "@/components/dashboard/grow/Profil
 import WeekCard from "@/components/dashboard/grow/WeekCard";
 import AskForReview from "@/components/dashboard/grow/AskForReview";
 import UpgradePrompts from "@/components/dashboard/grow/UpgradePrompts";
+import MyReferralsList from "@/components/earn/MyReferralsList";
+import { Link } from "react-router-dom";
+import { track } from "@/lib/track";
 import type { SheetBusiness } from "@/components/print/AssetSheet";
 import {
   computeStats, homeLayout, leadsToCall, money, nextStep, relativeTime, setupDone,
@@ -127,6 +130,14 @@ const HomeView = ({ businessId, businessName, slug, publicUrl, isPro, isDemo, se
         <h2 className="text-lg font-bold text-forest">Reviews</h2>
         <p className="mb-3 text-sm text-muted-foreground">Send a review link from your phone. Published reviews show on your marketplace profile.</p>
         <AskForReview businessName={businessName} />
+      </section>
+      <section className="rounded-[14px] border border-line bg-card p-5" data-testid="b2b-referrals">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-lg font-bold text-forest">Referrals I've sent</h2>
+          <Button asChild variant="line" className="h-11"><Link to="/earn" onClick={() => track("earn_refer_started")}>Refer to another business</Link></Button>
+        </div>
+        <p className="mb-4 mt-1 text-sm text-muted-foreground">Send customers to other local businesses that pay for referrals.</p>
+        <MyReferralsList emptyText="You have not referred anyone to another business yet." />
       </section>
     </div>
   );

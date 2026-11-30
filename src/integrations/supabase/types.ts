@@ -191,6 +191,67 @@ export type Database = {
           },
         ]
       }
+      business_invites: {
+        Row: {
+          code: string
+          created_at: string
+          id: string
+          inviter_email: string | null
+          inviter_user_id: string | null
+          joined_at: string | null
+          joined_business_id: string | null
+          listing_id: string | null
+          typed_city: string | null
+          typed_name: string | null
+        }
+        Insert: {
+          code: string
+          created_at?: string
+          id?: string
+          inviter_email?: string | null
+          inviter_user_id?: string | null
+          joined_at?: string | null
+          joined_business_id?: string | null
+          listing_id?: string | null
+          typed_city?: string | null
+          typed_name?: string | null
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          id?: string
+          inviter_email?: string | null
+          inviter_user_id?: string | null
+          joined_at?: string | null
+          joined_business_id?: string | null
+          listing_id?: string | null
+          typed_city?: string | null
+          typed_name?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "business_invites_joined_business_id_fkey"
+            columns: ["joined_business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "business_invites_joined_business_id_fkey"
+            columns: ["joined_business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses_public"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "business_invites_listing_id_fkey"
+            columns: ["listing_id"]
+            isOneToOne: false
+            referencedRelation: "directory_listings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       business_lifecycle_emails: {
         Row: {
           business_id: string
@@ -4339,6 +4400,7 @@ export type Database = {
           submitted_at: string
         }[]
       }
+      fn_business_trust: { Args: { p_slug: string }; Returns: Json }
       fn_business_week_stats: { Args: { p_business_id: string }; Returns: Json }
       fn_campaign_click: {
         Args: { p_token: string; p_ua: string }
@@ -4429,6 +4491,15 @@ export type Database = {
             }
             Returns: undefined
           }
+      fn_create_business_invite: {
+        Args: {
+          p_city: string
+          p_email: string
+          p_listing_slug: string
+          p_name: string
+        }
+        Returns: Json
+      }
       fn_create_job_ask: {
         Args: { p_business_id: string; p_data: Json }
         Returns: string
@@ -4757,8 +4828,35 @@ export type Database = {
         }
         Returns: boolean
       }
+      fn_earn_find: {
+        Args: {
+          p_category?: string
+          p_lat: number
+          p_limit?: number
+          p_lng: number
+        }
+        Returns: {
+          category: string
+          city: string
+          distance_km: number
+          is_verified: boolean
+          lat: number
+          lng: number
+          name: string
+          paid_rewards: number
+          region: string
+          reward_text: string
+          reward_trigger: string
+          slug: string
+        }[]
+      }
       fn_earn_get_link: {
-        Args: { p_business_slug: string; p_email: string; p_name: string }
+        Args: {
+          p_business_slug: string
+          p_email: string
+          p_name: string
+          p_phone?: string
+        }
         Returns: string
       }
       fn_earn_metro: {
@@ -4804,6 +4902,7 @@ export type Database = {
         Returns: Json
       }
       fn_get_referral_status: { Args: { p_token: string }; Returns: Json }
+      fn_invite_mark_joined: { Args: { p_code: string }; Returns: boolean }
       fn_is_suppressed: {
         Args: {
           p_business_id: string
@@ -4832,7 +4931,9 @@ export type Database = {
       fn_me_email_eligible: { Args: { p_email: string }; Returns: boolean }
       fn_monitor_health: { Args: never; Returns: Json }
       fn_monitor_scheduled_http: { Args: never; Returns: Json }
+      fn_my_joined_invites: { Args: never; Returns: Json }
       fn_my_referrals: { Args: never; Returns: Json }
+      fn_my_reward_alerts: { Args: { p_on?: boolean }; Returns: Json }
       fn_new_referrer_token: { Args: never; Returns: string }
       fn_normalize_slug: { Args: { p_slug: string }; Returns: string }
       fn_offer_is_restricted_category: {
@@ -4902,6 +5003,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      fn_paid_reward_count: { Args: { p_business_id: string }; Returns: number }
       fn_plan_is_pro: {
         Args: { p_plan: string; p_trial_ends_at: string }
         Returns: boolean

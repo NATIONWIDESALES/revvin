@@ -13,7 +13,7 @@ export interface FinderEvents { search: FunnelEvent; result: FunnelEvent; add: F
 export const HOME_FINDER_EVENTS: FinderEvents = { search: "home_find_business_search", result: "home_find_business_claim_click", add: "home_find_business_add_click" };
 export const CLAIM_FINDER_EVENTS: FinderEvents = { search: "claim_search", result: "claim_result_clicked", add: "claim_add_clicked" };
 
-async function findBusinesses(name: string, city: string): Promise<FindRow[]> {
+export async function findBusinesses(name: string, city: string): Promise<FindRow[]> {
   const db = await loadSupabase();
   const { data, error } = await db.rpc("fn_directory_find" as never, { p_name: name, p_city: city || null, p_limit: 6 } as never);
   if (error) throw new Error(error.message);

@@ -16,6 +16,8 @@ import { loadProfile, loadReviews, photoUrls, profileTitle, stateCode, type Busi
 import { profileAllows } from "@/config/planFeatures";
 import { track } from "@/lib/track";
 import { recordBusinessView } from "@/lib/businessViews";
+import ReferDialog from "@/components/earn/ReferDialog";
+import { DIRECT_PAY_LINE, businessTrust, paidWhen, trustBadges, type Trust } from "@/lib/earnFind";
 
 const DirectoryMap = lazy(() => import("@/components/marketplace/DirectoryMap"));
 const noop = () => {};
@@ -35,6 +37,7 @@ export default function BusinessProfilePage() {
   const [urls, setUrls] = useState<Record<string, string>>({});
   const [light, setLight] = useState<number | null>(null);
   const [morePending, setMorePending] = useState(false);
+  const [trust, setTrust] = useState<Trust | null>(null);
 
   useEffect(() => {
     let live = true;
@@ -46,6 +49,7 @@ export default function BusinessProfilePage() {
     if (!profile) return;
     track("listing_viewed");
     if (!profile.is_owner_preview) recordBusinessView(profile.slug, "profile");
+    void businessTrust(profile.slug).then(setTrust).catch(() => {});
     loadReviews(profile.slug, 0, 10).then((r) => setReviews(r ?? [])).catch(() => {});
     photoUrls(profile.photos.map((p) => p.path)).then(setUrls).catch(() => {});
   }, [profile]);
@@ -181,8 +185,12 @@ export default function BusinessProfilePage() {
           {refer && (
             <div className="rounded-xl bg-forest p-4 text-primary-foreground" data-testid="referral-box">
               <p className="font-semibold">{refer}</p>
-              <Button asChild variant="sign" className="mt-3 h-11 w-full"><Link to={`/r/${p.slug}`} onClick={() => track("cta_clicked", { cta: "profile_refer" })}>{(() => { const a = cardRewardAmount({ kind: "business", category: p.category, has_reward: p.has_reward, reward_text: p.reward_text }); return a ? `Refer someone and earn ${a}` : "Refer someone"; })()}</Link></Button>
-              <p className="mt-2 text-xs opacity-90">Paid by the business.</p>
+              <div className="mt-3"><ReferDialog variant="sign" className="h-11 w-full" biz={{ slug: p.slug, name: p.name, trade: p.category, city: p.city, reward: p.reward_text }}
+                label={(() => { const a = cardRewardAmount({ kind: "business", category: p.category, has_reward: p.has_reward, reward_text: p.reward_text }); return a ? `Refer someone and earn ${a}` : "Refer someone"; })()} /></div>
+              {paidWhen(trust?.reward_trigger) && <p className="mt-2 text-sm opacity-90">{paidWhen(trust?.reward_trigger)}</p>}
+              {trustBadges(trust).length > 0 && <ul className="mt-2 flex flex-wrap gap-1.5">{trustBadges(trust).map((b) => <li key={b} className="rounded border border-white/40 px-1.5 py-0.5 text-xs">{b}</li>)}</ul>}
+              <p className="mt-2 text-sm"><Link to={`/r/${p.slug}`} onClick={() => track("cta_clicked", { cta: "profile_refer" })} className="underline underline-offset-4">Or send someone's details now</Link></p>
+              <p className="mt-2 text-xs opacity-90">{DIRECT_PAY_LINE}</p>
             </div>
           )}
           {pro && (verified ? (

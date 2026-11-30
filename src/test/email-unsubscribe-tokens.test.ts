@@ -79,8 +79,12 @@ describe("Earn link email", () => {
     const d = await db();
     await d.exec(`CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql AS $$ SELECT NULL::uuid $$;
       CREATE TABLE auth.users(id uuid,email text);
-      CREATE TABLE public.businesses(id uuid PRIMARY KEY,slug text);
+      CREATE TABLE public.businesses(id uuid PRIMARY KEY,slug text,name text DEFAULT 'Fixture Roofing',show_on_earn boolean DEFAULT true);
       INSERT INTO public.businesses VALUES('00000000-0000-4000-8000-000000000002','fixture-roofing');
+      CREATE FUNCTION public.fn_directory_business_rows() RETURNS TABLE(slug text, has_reward boolean) LANGUAGE sql AS $$ SELECT slug, true FROM public.businesses $$;
+      CREATE FUNCTION public.fn_bot_reason(text,text) RETURNS text LANGUAGE sql AS $$ SELECT NULL::text $$;
+      CREATE FUNCTION public.fn_directory_html(text) RETURNS text LANGUAGE sql AS $$ SELECT $1 $$;
+      
       CREATE TABLE public.metros(is_live boolean); INSERT INTO public.metros VALUES(true);
       CREATE FUNCTION public.fn_earn_eligible(public.businesses,public.metros) RETURNS boolean LANGUAGE sql AS $$ SELECT true $$;
       CREATE FUNCTION public.fn_rate_bucket_hit(text,interval,integer) RETURNS boolean LANGUAGE sql AS $$ SELECT true $$;
@@ -93,15 +97,19 @@ describe("Earn link email", () => {
     await d.exec(fns.get("fn_earn_get_link")!);
     return d;
   }
-  it("a signed-out visitor gets the link email queued with a token", async () => {
+  it("a new signed-out visitor sees the link and gets it by email; an existing one gets it by email only", async () => {
     const d = await earnDb(false);
     try {
       const { rows } = await d.query<{ t: string | null }>("SELECT public.fn_earn_get_link('fixture-roofing','Fixture Ref','ref@x.test') t");
-      expect(rows[0].t).toBeNull();
+      expect(rows[0].t).toBe("fixture-token");
+      const again = await d.query<{ t: string | null }>("SELECT public.fn_earn_get_link('fixture-roofing','Fixture Ref','ref@x.test') t");
+      expect(again.rows[0].t).toBeNull();
       const [p] = await sent(d);
       expect(p.label).toBe("earn_link");
       expect(p.to).toBe("ref@x.test");
       expect(p.text).toContain("https://revvin.co/r/fixture-roofing?ref=fixture-token");
+      expect(p.text).toContain("https://revvin.co/me");
+      expect(p.text).toContain("Revvin tracks it and takes no cut.");
       expect(p.unsubscribe_token).toMatch(/^[a-f0-9]{32}$/);
     } finally { await d.close(); }
   });

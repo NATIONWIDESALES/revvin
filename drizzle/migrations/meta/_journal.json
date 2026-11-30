@@ -568,6 +568,41 @@
       "when": 1796057349502,
       "tag": "0080_profile_week_first_look_reviews",
       "breakpoints": true
+    },
+    {
+      "idx": 81,
+      "version": "7",
+      "when": 1796058355790,
+      "tag": "0081_earn_find_and_referrer_links",
+      "breakpoints": true
+    },
+    {
+      "idx": 82,
+      "version": "7",
+      "when": 1796058395739,
+      "tag": "0082_referrer_home_and_business_invites",
+      "breakpoints": true
+    },
+    {
+      "idx": 83,
+      "version": "7",
+      "when": 1796058429987,
+      "tag": "0083_funnel_events_earn",
+      "breakpoints": true
+    },
+    {
+      "idx": 84,
+      "version": "7",
+      "when": 1796058796067,
+      "tag": "0084_fix_business_invite_typed_name",
+      "breakpoints": true
+    },
+    {
+      "idx": 85,
+      "version": "7",
+      "when": 1796059096560,
+      "tag": "0085_earn_get_link_single_signature",
+      "breakpoints": true
     }
   ]
 }

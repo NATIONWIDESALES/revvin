@@ -33,10 +33,11 @@ const LINK_ERRORS: Record<string, string> = {
   invalid_name: "Enter your name.",
   rate_limited: "That is a lot of links in a short time. Try again in a little while.",
   not_on_earn: "This business is not taking Earn referrals right now.",
+  invalid_phone: "Check the phone number, or leave it blank.",
   email_unavailable: "We could not email your link to this address. Email info@revvin.co and we will send it to you.",
 };
-export async function getEarnLink(businessSlug: string, name: string, email: string): Promise<{ token: string | null; error: string | null }> {
-  const { data, error } = await rpc("fn_earn_get_link", { p_business_slug: businessSlug, p_name: name.trim(), p_email: email.trim() });
+export async function getEarnLink(businessSlug: string, name: string, email: string, phone = ""): Promise<{ token: string | null; error: string | null }> {
+  const { data, error } = await rpc("fn_earn_get_link", { p_business_slug: businessSlug, p_name: name.trim(), p_email: email.trim(), p_phone: phone.trim() || null });
   if (error) {
     const code = Object.keys(LINK_ERRORS).find((k) => String(error.message).includes(k));
     return { token: null, error: code ? LINK_ERRORS[code] : "We could not make your link. Try again in a moment." };

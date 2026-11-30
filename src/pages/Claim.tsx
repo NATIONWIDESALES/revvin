@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { Link, useSearchParams } from "react-router-dom";
+import { INVITE_KEY, validInviteCode } from "@/lib/earnFind";
 import { Check, MapPin, MessageSquareQuote, HandCoins } from "lucide-react";
 import SEOHead from "@/components/SEOHead";
 import BusinessFinder, { CLAIM_FINDER_EVENTS } from "@/components/marketing/BusinessFinder";
@@ -16,6 +17,8 @@ export const CLAIM_BENEFITS = [
 /** Focused claim landing for ads and outreach. /claim?q=NAME&city=CITY prefills and runs the search. */
 export default function Claim() {
   const [params] = useSearchParams();
+  // Business-invite attribution: remembered for this tab only, marked joined on the dashboard after signup.
+  useEffect(() => { const c = params.get("invite"); if (validInviteCode(c)) { try { sessionStorage.setItem(INVITE_KEY, c); } catch { /* storage blocked */ } } }, [params]);
   const q = (params.get("q") ?? "").slice(0, 80);
   const city = (params.get("city") ?? "").slice(0, 60);
   useEffect(() => { track("claim_page_viewed"); }, []);

@@ -295,11 +295,11 @@ const handwritten: PrerenderRoute[] = [
   },
   {
     path: "/earn",
-    title: "Earn money recommending local businesses | Revvin",
+    title: EARN_COPY.title,
     description: EARN_COPY.sub,
     h1: EARN_COPY.h1,
     sections: [
-      { heading: "Opening city by city", body: EARN_COPY.rollout },
+      { heading: "How it works", body: EARN_COPY.how.join(" ") },
       { heading: "The rules", body: EARN_COPY.rules.join(" ") },
     ],
   },

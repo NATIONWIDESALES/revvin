@@ -4,6 +4,7 @@ import { Check, Globe, Phone } from "lucide-react";
 import { tradeIcon } from "@/components/marketplace/DirectoryCard";
 import { Breadcrumb, NearbyStrip } from "@/components/profile/ProfileParts";
 import { ClaimPreview, ReferInterest } from "@/components/profile/ClaimPreview";
+import InviteBusiness from "@/components/earn/InviteBusiness";
 import GetQuotes, { type QuoteStart } from "@/components/marketplace/GetQuotes";
 import { HeldRequest, ShareToOwner, type HeldContact } from "@/components/profile/HeldRequest";
 import { SITE_URL } from "@/config/brand";
@@ -142,6 +143,11 @@ export default function DirectoryListingPage() {
           <ShareToOwner url={`${SITE_URL}/b/${listing.slug}`} name={listing.name} />
           <ClaimPreview listing={listing} onClaim={claim} />
           <ReferInterest slug={listing.slug} onCount={setInterest} />
+          <div className="rounded-xl border border-line bg-card p-5" data-testid="listing-invite">
+            <h2 className="font-bold text-forest">Know the owner? Invite them</h2>
+            <p className="mb-3 mt-1 text-sm text-muted-foreground">Get a ready message with their free claim link to send from your phone. Revvin does not contact them.</p>
+            <InviteBusiness listing={{ slug: listing.slug, name: listing.name, city: listing.city }} idPrefix="listing-inv" />
+          </div>
           <div className="flex flex-col gap-3 sm:flex-row">
             <Button variant="outline" className="h-11" onClick={() => setShowRemoval((v) => !v)} aria-expanded={showRemoval}>Request removal</Button>
           </div>

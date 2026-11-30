@@ -30,6 +30,8 @@ const CAMPAIGN_KEYS = new Set(["utm_source", "utm_medium", "utm_campaign", "utm_
 const IGNORED_AD_KEYS = new Set([
   "gad_source", "gad_campaignid", "gbraid", "wbraid", "gclsrc", "dclid", "msclkid", "ttclid", "twclid",
   "li_fat_id", "srsltid", "_gl", "mc_cid", "mc_eid", "igshid", "epik",
+  // Revvin business-invite attribution code on /claim links. Read by the claim flow, never stored in analytics.
+  "invite",
 ]);
 export function isIgnoredAdKey(key: string): boolean {
   if (CAMPAIGN_KEYS.has(key)) return false;
@@ -96,8 +98,10 @@ const MILESTONE_EVENTS = new Set([
   "print_pdf_downloaded", "print_kit_downloaded", "print_kit_emailed", "print_pdf_failed",
   // Upgrade prompts on /dashboard. Meta is at most one fixed prompt label.
   "upgrade_prompt_shown", "upgrade_prompt_clicked",
+  // Referrer home on /me and business-to-business referring from /dashboard. No meta.
+  "me_viewed", "earn_refer_started", "earn_link_created", "earn_invite_started", "earn_invite_shared",
 ]);
-const MILESTONE_PATHS = new Set(["/signup", "/auth", "/welcome", "/dashboard"]);
+const MILESTONE_PATHS = new Set(["/signup", "/auth", "/welcome", "/dashboard", "/me"]);
 
 /**
  * Signup form steps. Their own narrow lane: admitted only from the literal

@@ -5,35 +5,35 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useAuth } from "@/contexts/AuthContext";
-import { useToast } from "@/hooks/use-toast";
-import { copyText } from "@/lib/clipboard";
-import { personalLink, referrerShareText } from "@/lib/referrerLink";
-import { businessMetro } from "@/lib/earn";
 import { Link } from "react-router-dom";
-import { loadMyReferrals, sendMeSignInLink, type MyBusiness } from "@/lib/myReferrals";
+import { rewardAlerts, sendMeSignInLink } from "@/lib/myReferrals";
+import MyReferralsList from "@/components/earn/MyReferralsList";
+import InviteBusiness from "@/components/earn/InviteBusiness";
+import { Switch } from "@/components/ui/switch";
+import { track } from "@/lib/track";
 
-const STATUS_LABEL: Record<string, string> = { new: "New", contacted: "Contacted", quoted: "Quoted", closed: "Closed", lost: "Lost" };
-const usd = (n: number) => `$${n.toLocaleString("en-US", { maximumFractionDigits: 2 })}`;
+function AlertSetting() {
+  const [st, setSt] = useState<{ total: number; active: number } | null>(null);
+  useEffect(() => { void rewardAlerts().then(setSt); }, []);
+  if (!st || st.total === 0) return (
+    <p className="mt-6 text-sm text-muted-foreground">Want an email when a business near you starts offering a reward? Turn on alerts from <Link to="/earn" className="font-medium text-primary underline underline-offset-4">Earn</Link>.</p>
+  );
+  return (
+    <section className="mt-8 flex items-center justify-between gap-4 rounded-2xl border border-border bg-card p-5">
+      <div><h2 className="text-lg font-bold">Reward alerts</h2><p className="text-sm text-muted-foreground">Email me when a business near me starts offering a reward.</p></div>
+      <Switch aria-label="Reward alerts" checked={st.active > 0} onCheckedChange={(on) => void rewardAlerts(on).then((r) => r && setSt(r))} />
+    </section>
+  );
+}
 
 /** Referrer home. Sign in by email link, then a read-only view of every business they refer for. */
 const Me = () => {
   const { user, loading: authLoading } = useAuth();
-  const { toast } = useToast();
   const [email, setEmail] = useState("");
   const [sent, setSent] = useState(false);
   const [sending, setSending] = useState(false);
-  const [rows, setRows] = useState<MyBusiness[] | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [metro, setMetro] = useState<string | null>(null);
-  useEffect(() => {
-    if (!rows?.length) return;
-    void Promise.all(rows.map((b) => businessMetro(b.slug))).then((m) => setMetro(m.find(Boolean) ?? null));
-  }, [rows]);
-
-  useEffect(() => {
-    if (!user) { setRows(null); return; }
-    void loadMyReferrals().then((r) => { setRows(r.data); setError(r.error); });
-  }, [user?.id]);
+  useEffect(() => { if (user) track("me_viewed"); }, [user?.id]);
 
   const send = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -65,56 +65,24 @@ const Me = () => {
             </form>
           )}
         </div>
-      ) : rows === null ? (
-        <Loader2 className="mt-8 h-5 w-5 animate-spin text-muted-foreground" />
       ) : (
         <>
-          <p className="mt-2 text-sm text-muted-foreground">Signed in as {user.email}.</p>
-          {error && <p role="alert" className="mt-4 text-sm font-medium text-destructive">{error}</p>}
-          {rows.length === 0 && !error && (
-            <p className="mt-8 text-sm text-muted-foreground">No referrals for this email yet. Referrals you send from a Revvin page with this email show up here.</p>
-          )}
-          {metro && (
-            <p className="mt-4 text-sm"><Link to={`/earn/${metro}`} className="font-medium text-primary underline underline-offset-4">Discover more businesses near you</Link></p>
-          )}
-          <div className="mt-8 space-y-6">
-            {rows.map((b) => {
-              const link = personalLink(window.location.origin, b.slug, b.token);
-              const owed = b.referrals.filter((r) => r.reward_status === "owed").reduce((s, r) => s + Number(r.reward_amount ?? 0), 0);
-              const paid = b.referrals.filter((r) => r.reward_status === "paid").reduce((s, r) => s + Number(r.reward_amount ?? 0), 0);
-              return (
-                <section key={b.token} className="rounded-2xl border border-border bg-card p-6" data-testid="me-business">
-                  <h2 className="text-lg font-bold text-foreground">{b.business_name}</h2>
-                  {b.reward && <p className="mt-1 text-sm text-muted-foreground">Reward: {b.reward} per closed job</p>}
-                  <div className="mt-4 flex flex-col gap-2 sm:flex-row">
-                    <input readOnly aria-label={`Your link for ${b.business_name}`} value={link} className="min-w-0 flex-1 rounded-md border border-border bg-background px-2 py-1.5 text-xs" />
-                    <Button size="sm" variant="outline" onClick={() => void copyText(link).then((ok) => toast(ok ? { title: "Link copied" } : { title: "Could not copy", variant: "destructive" as const }))}>Copy</Button>
-                    <Button size="sm" onClick={async () => {
-                      const text = referrerShareText(b.business_name, null, link);
-                      if (navigator.share) { try { await navigator.share({ text }); } catch { /* closed */ } return; }
-                      window.location.href = `sms:?&body=${encodeURIComponent(text)}`;
-                    }}>Share</Button>
-                  </div>
-                  <p className="mt-4 text-sm text-foreground">Owed {usd(owed)} · Paid {usd(paid)}</p>
-                  {b.referrals.length > 0 && (
-                    <ul className="mt-3 divide-y divide-border text-sm">
-                      {b.referrals.map((r, i) => (
-                        <li key={i} className="flex flex-wrap items-center justify-between gap-2 py-2">
-                          <span className="text-foreground">{r.lead_first_name} <span className="text-muted-foreground">{new Date(r.created_at).toLocaleDateString()}</span></span>
-                          <span className="text-muted-foreground">
-                            {STATUS_LABEL[r.status] ?? r.status}
-                            {r.reward_status && r.reward_amount != null ? `, ${usd(Number(r.reward_amount))} ${r.reward_status}` : ""}
-                          </span>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </section>
-              );
-            })}
+          <p className="mt-2 text-sm text-muted-foreground">Signed in as {user.email}. Only you can see this page.</p>
+          <div className="mt-4 flex flex-wrap gap-3">
+            <Button asChild className="h-11"><Link to="/earn">Refer someone else</Link></Button>
           </div>
+          <div className="mt-8">
+            <MyReferralsList emptyText="No referrals for this email yet. Referrals you send with this email show up here." />
+          </div>
+          <AlertSetting />
+          <section className="mt-8 rounded-2xl border border-border bg-card p-5">
+            <h2 className="text-lg font-bold">Invite a business you trust</h2>
+            <p className="mb-3 mt-1 text-sm text-muted-foreground">Send them their free profile link from your phone. If they join, you will see it here.</p>
+            <InviteBusiness idPrefix="me-inv" />
+          </section>
         </>
-      )}
+      )
+}
     </main>
   );
 };

@@ -1,4 +1,5 @@
 import HeldRequestsCard from "@/components/dashboard/HeldRequestsCard";
+import { markInviteJoined } from "@/lib/earnFind";
 import { useSale } from "@/lib/useSale";
 import MarketplaceProfileTab from "@/components/dashboard/MarketplaceProfileTab";
 import { useBillingPlan } from "@/lib/useBillingPlan";
@@ -152,6 +153,7 @@ const BusinessDashboard = () => {
   const [biz, setBiz] = useState<Business | null>(null);
   const launchTrialNote = useLaunchTrialAvailable(biz?.id);
   const [effectivePlan, setEffectivePlan] = useState("free");
+  useEffect(() => { if (biz?.id) void markInviteJoined(); }, [biz?.id]);
   useEffect(() => {
     if (!biz?.id) return;
     let current = true;
