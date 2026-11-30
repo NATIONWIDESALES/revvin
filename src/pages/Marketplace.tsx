@@ -48,6 +48,7 @@ export default function Marketplace() {
   const [query, setQuery] = useState("");
   const q = useDebounced(query, 300);
   const [placeQ, setPlaceQ] = useState<string | null>(null);
+  const [resolvedQ, setResolvedQ] = useState<string | null>(null);
   const [trade, setTrade] = useState(ALL);
   const cat = trade === ALL ? "" : trade;
   const [shownTrades, setShownTrades] = useState<Set<string> | null>(null);
@@ -139,17 +140,18 @@ export default function Marketplace() {
     let live = true;
     cityLocation(q).then((loc) => {
       if (!live) return;
+      setResolvedQ(q);
       if (loc) {
         setPlaceQ(q);
         const next = startingMapView({ lat: loc.lat, lng: loc.lng, z: 10 }, mapSize.current.width, mapSize.current.height);
         setRawView(next);
         mapRef.current?.flyTo(loc.lat, loc.lng, 10);
       } else setPlaceQ(null);
-    }).catch(() => { if (live) setPlaceQ(null); });
+    }).catch(() => { if (live) { setPlaceQ(null); setResolvedQ(q); } });
     return () => { live = false; };
   }, [q, init]);
   const textQ = placeQ !== null && placeQ === q ? "" : q;
-  const cityPending = q.trim().length >= 3 && placeQ === null;
+  const cityPending = q.trim().length >= 3 && resolvedQ !== q;
 
   const bounds = view?.bounds ?? null;
   const center = view?.center ?? null;
