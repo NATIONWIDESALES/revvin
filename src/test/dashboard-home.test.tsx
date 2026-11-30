@@ -5,7 +5,8 @@ import { computeStats, leadsToCall, nextStep, resolveTab, setupDone, type SetupS
 
 vi.mock("@/components/dashboard/WebsiteCard", () => ({ default: () => null }));
 vi.mock("@/integrations/supabase/client", () => {
-  const chain: any = { select: () => chain, eq: () => Promise.resolve({ data: [] }) };
+  const done = Promise.resolve({ data: [] });
+  const chain: any = { select: () => chain, eq: () => Object.assign(Promise.resolve({ data: [] }), { limit: () => done }) };
   return { supabase: { from: () => chain, rpc: () => Promise.resolve({ data: [] }) } };
 });
 
