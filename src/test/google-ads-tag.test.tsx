@@ -8,7 +8,7 @@ import { MemoryRouter, useNavigate } from "react-router-dom";
 const auth = vi.hoisted(() => ({ user: null as null | { id: string }, loading: false }));
 vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => auth }));
 import GoogleAdsTag from "@/components/GoogleAdsTag";
-import { GOOGLE_TAG_ID } from "@/config/brand";
+import { GOOGLE_TAG_ID, GOOGLE_ADS_SIGNUP_CONVERSION } from "@/config/brand";
 import { captureGoogleSignupEligibility, trackGoogleSignup, trackGooglePageView } from "@/lib/googleAds";
 
 const account = "11111111-1111-4111-8111-111111111111";
@@ -157,6 +157,7 @@ describe("Google new account reporting", () => {
     await act(async () => { expect(await trackGoogleSignup(account, "Not a home-service business", token)).toBe(true); });
     expect(await trackGoogleSignup(account, "Roofing", token)).toBe(false);
     expect(events("sign_up")).toEqual([["event", "sign_up", { method: "email", signup_trade: "Not a home-service business" }]]);
+    expect(events("conversion")).toEqual([["event", "conversion", { send_to: GOOGLE_ADS_SIGNUP_CONVERSION }]]);
     await go("/welcome"); expect(events("page_view").filter(call => (call[2] as { page_path: string }).page_path === "/welcome")).toHaveLength(1);
     await go("/dashboard"); await go("/welcome");
     expect(events("page_view").filter(call => (call[2] as { page_path: string }).page_path === "/welcome")).toHaveLength(1);
@@ -166,6 +167,35 @@ describe("Google new account reporting", () => {
     const view = await mount(); auth.user = { id: account }; view.rerender(<MemoryRouter><Navigation /><GoogleAdsTag /></MemoryRouter>);
     await go("/welcome"); expect(events("page_view")).toHaveLength(1);
     expect(await trackGoogleSignup(account, "Roofing")).toBe(false);
+  });
+  it("sends one conversion per new account and never a second for the same account", async () => {
+    await mount("/signup"); const first = captureGoogleSignupEligibility(); const second = captureGoogleSignupEligibility();
+    await act(async () => { expect(await trackGoogleSignup(account, "Roofing", first)).toBe(true); });
+    expect(events("conversion")).toEqual([["event", "conversion", { send_to: GOOGLE_ADS_SIGNUP_CONVERSION }]]);
+    expect(await trackGoogleSignup(account, "Roofing", second)).toBe(false);
+    expect(events("conversion")).toHaveLength(1);
+    expect(events("sign_up")).toHaveLength(1);
+    expect(JSON.stringify(window.dataLayer)).not.toContain(account);
+  });
+  it("sends no conversion when consent is refused or the eligibility token is missing", async () => {
+    await mount("/signup"); const token = captureGoogleSignupEligibility();
+    localStorage.setItem("revvin_advertising_choice", "denied"); act(() => window.dispatchEvent(new Event("revvin:advertising-choice")));
+    expect(await trackGoogleSignup(account, "Roofing", token)).toBe(false);
+    expect(await trackGoogleSignup("22222222-2222-4222-8222-222222222222", "Roofing")).toBe(false);
+    expect(events("conversion")).toHaveLength(0);
+    expect(events("sign_up")).toHaveLength(0);
+  });
+  it("sends no conversion when the supplied label is empty", async () => {
+    await mount("/signup");
+    vi.resetModules();
+    vi.doMock("@/config/brand", async () => ({ ...(await vi.importActual<Record<string, unknown>>("@/config/brand")), GOOGLE_ADS_SIGNUP_CONVERSION: "" }));
+    const fresh = await import("@/lib/googleAds");
+    fresh.setGoogleAdPermission({ permitted: () => true, captureAllowed: () => true, consentAllowed: () => true, resolveConsent: async () => true });
+    const token = fresh.captureGoogleSignupEligibility();
+    await act(async () => { expect(await fresh.trackGoogleSignup(account, "Roofing", token)).toBe(true); });
+    vi.doUnmock("@/config/brand");
+    expect(events("sign_up")).toHaveLength(1);
+    expect(events("conversion")).toHaveLength(0);
   });
   it("resolves permission for fast signup before the delayed tag starts", async () => {
     window.history.replaceState({}, "", "/signup"); render(<MemoryRouter initialEntries={["/signup"]}><Navigation /><GoogleAdsTag /></MemoryRouter>);

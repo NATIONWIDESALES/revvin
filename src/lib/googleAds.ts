@@ -1,4 +1,4 @@
-import { GOOGLE_TAG_ID, GOOGLE_ADS_DESTINATION_ID } from "@/config/brand";
+import { GOOGLE_TAG_ID, GOOGLE_ADS_DESTINATION_ID, GOOGLE_ADS_SIGNUP_CONVERSION } from "@/config/brand";
 import { pixelSafePath, conversionSafePath } from "@/lib/metaPermission";
 import { isSignupTrade } from "@/lib/signupTrade";
 
@@ -118,6 +118,8 @@ export async function trackGoogleSignup(account: string, trade: string, token?: 
   if (!await current.resolveConsent() || snapshot.version !== current.version || current.signups.has(account) || !initialize(current, true)) return false;
   // Only allowlisted trade labels can be attached, but trade never gates account reporting.
   window.gtag?.("event", "sign_up", { method: "email", ...(isSignupTrade(trade) ? { signup_trade: trade } : {}) });
+  // The supplied conversion label only: no value, no transaction id, no user data.
+  if (GOOGLE_ADS_SIGNUP_CONVERSION) window.gtag?.("event", "conversion", { send_to: GOOGLE_ADS_SIGNUP_CONVERSION });
   current.signups.add(account);
   current.welcome = { account, expires: Date.now() + 10 * 60 * 1000 };
   window.dispatchEvent(new Event("revvin:google-signup"));

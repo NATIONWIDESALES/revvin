@@ -22,3 +22,7 @@
 - Full repository test suite and production prerender output were not independently rerun. Shared legal/prerender/llms parity tests passed.
 
 No publishing, database migrations, edge-function changes, Stripe/billing changes, auth changes, or changes to Meta/OpenAI behavior.
+
+## Sign-up conversion action (added 2026-11-30)
+- The account's new `Sign-up` conversion action is reported with label `AW-18599386401/LaRLCJ-PisIdEKG68KRF`, sent once per new account immediately after the existing `sign_up` event under the same permission, consent and once-per-account guards, with no value, transaction id or user data.
+- Set the older URL-based `Sign ups` action (the `/welcome` page view) to Secondary in Google Ads once this is published, so one signup is not counted twice.

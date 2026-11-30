@@ -80,6 +80,8 @@ export const OPENAI_PIXEL_DEBUG = false;
 export const GOOGLE_TAG_ID = "GTM-TX7W9QD3";
 /** Destination read from that container, not the Google Ads account number. */
 export const GOOGLE_ADS_DESTINATION_ID = "AW-18599386401";
+/** Owner-supplied "Sign-up" conversion label. Empty turns that conversion event off. */
+export const GOOGLE_ADS_SIGNUP_CONVERSION = "AW-18599386401/LaRLCJ-PisIdEKG68KRF";
 
 /**
  * Microsoft Clarity project id. Empty means session recording is off
