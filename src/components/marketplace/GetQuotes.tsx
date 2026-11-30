@@ -14,14 +14,14 @@ import { QUOTE_TRADES, TIMINGS, isQuoteTrade, nearestCity, quoteMatches, submitQ
 import { distanceLabel } from "@/components/marketplace/EarnParts";
 import { track } from "@/lib/track";
 
-export interface QuoteStart { trade?: string; lat: number; lng: number; city?: string | null }
+export interface QuoteStart { trade?: string; lat: number; lng: number; city?: string | null; prefill?: { name?: string; email?: string; phone?: string; details?: string } }
 
 function Body({ start, onDone }: { start: QuoteStart; onDone: () => void }) {
   const [trade, setTrade] = useState(isQuoteTrade(start.trade) ? start.trade! : "");
   const [loc, setLoc] = useState({ lat: start.lat, lng: start.lng });
   const [city, setCity] = useState(start.city ?? "");
   const [cityOk, setCityOk] = useState(true);
-  const [f, setF] = useState({ details: "", name: "", email: "", phone: "", website: "" });
+  const [f, setF] = useState({ details: start.prefill?.details ?? "", name: start.prefill?.name ?? "", email: start.prefill?.email ?? "", phone: start.prefill?.phone ?? "", website: "" });
   const [timing, setTiming] = useState<Timing>("asap");
   const [matches, setMatches] = useState<QuoteMatch[] | null>(null);
   const [picked, setPicked] = useState<Set<string>>(new Set());

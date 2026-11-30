@@ -18,6 +18,10 @@ export interface PageMeta {
 }
 
 export const PAGE_META = {
+  "/claim": {
+    title: "Claim your free business profile | Revvin",
+    description: "Find your business on Revvin and claim it free. Get found on the map, get quote requests, and pay a referral reward only when a job closes.",
+  },
   "/about": {
     title: "About Revvin and the team behind it | Revvin",
     description:

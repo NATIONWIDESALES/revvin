@@ -2,3 +2,4 @@
 - Public Pro labels and limits in SQL use fn_plan_is_pro. Why: one server rule matching fn_effective_plan.
 - Public listing reads filter NOT is_chain (set by fn_directory_flag_chains). Why: reversible chain hiding.
 - Directory trades come from TRADES in supabase/functions/_shared/directory.ts; source-category mapping is mirrored in fn_directory_source_trade. Why: filter, icons, referral wording, pickers and imports agree.
+- Unclaimed-listing requests use service-only directory_held_requests via fn_directory_hold_request; owners read via fn_owner_held_requests only after verified ownership. Why: no harvesting of held contacts.

@@ -888,6 +888,53 @@ export type Database = {
         }
         Relationships: []
       }
+      directory_held_requests: {
+        Row: {
+          consent: boolean
+          created_at: string
+          email: string
+          id: string
+          kind: string
+          listing_id: string
+          message: string | null
+          name: string
+          phone: string | null
+          visitor_hash: string | null
+        }
+        Insert: {
+          consent?: boolean
+          created_at?: string
+          email: string
+          id?: string
+          kind: string
+          listing_id: string
+          message?: string | null
+          name: string
+          phone?: string | null
+          visitor_hash?: string | null
+        }
+        Update: {
+          consent?: boolean
+          created_at?: string
+          email?: string
+          id?: string
+          kind?: string
+          listing_id?: string
+          message?: string | null
+          name?: string
+          phone?: string | null
+          visitor_hash?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "directory_held_requests_listing_id_fkey"
+            columns: ["listing_id"]
+            isOneToOne: false
+            referencedRelation: "directory_listings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       directory_listings: {
         Row: {
           category: string
@@ -4456,6 +4503,19 @@ export type Database = {
         }[]
       }
       fn_directory_flag_chains: { Args: never; Returns: Json }
+      fn_directory_hold_request: {
+        Args: {
+          p_consent: boolean
+          p_email: string
+          p_kind: string
+          p_message: string
+          p_name: string
+          p_phone: string
+          p_slug: string
+          p_website?: string
+        }
+        Returns: boolean
+      }
       fn_directory_html: { Args: { p: string }; Returns: string }
       fn_directory_import: { Args: { p_rows: Json }; Returns: Json }
       fn_directory_interest_count: { Args: { p_slug: string }; Returns: number }
@@ -4724,6 +4784,19 @@ export type Database = {
       fn_offer_is_restricted_category: {
         Args: { p_category: string }
         Returns: boolean
+      }
+      fn_owner_held_requests: {
+        Args: never
+        Returns: {
+          created_at: string
+          email: string
+          id: string
+          kind: string
+          listing_name: string
+          message: string
+          name: string
+          phone: string
+        }[]
       }
       fn_ownership_auto_verify: {
         Args: { p_business_id: string }

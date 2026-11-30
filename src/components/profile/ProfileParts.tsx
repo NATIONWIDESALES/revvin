@@ -23,17 +23,18 @@ export function Breadcrumb() {
   );
 }
 
-export function NearbyStrip({ lat, lng, category, exclude }: { lat: number; lng: number; category: string; exclude: string }) {
+export function NearbyStrip({ lat, lng, category, exclude, claimedOnly = false }: { lat: number; lng: number; category: string; exclude: string; claimedOnly?: boolean }) {
   const [rows, setRows] = useState<DirectoryEntry[]>([]);
   useEffect(() => {
     let live = true;
-    loadNearby(lat, lng, category, exclude).then((r) => { if (live) setRows(r ?? []); }).catch(() => {});
+    loadNearby(lat, lng, category, exclude).then((r) => { if (live) setRows(claimedOnly ? (r ?? []).filter((e) => e.kind === "business").slice(0, 3) : r ?? []); }).catch(() => {});
     return () => { live = false; };
-  }, [lat, lng, category, exclude]);
+  }, [lat, lng, category, exclude, claimedOnly]);
   if (rows.length === 0) return null;
   return (
     <section className="mk-wrap pb-12" aria-labelledby="nearby-h">
-      <h2 id="nearby-h" className="text-xl font-bold text-forest">Similar businesses nearby</h2>
+      <h2 id="nearby-h" className="text-xl font-bold text-forest">{claimedOnly ? `Claimed ${category} businesses nearby` : "Similar businesses nearby"}</h2>
+      {claimedOnly && <p className="mt-1 text-sm text-muted-foreground">These businesses have claimed their Revvin profile and can reply to requests now.</p>}
       <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {rows.map((e) => <li key={`${e.kind}:${e.slug}`}><DirectoryCard entry={e} compact /></li>)}
       </ul>

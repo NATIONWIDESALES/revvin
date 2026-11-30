@@ -168,9 +168,9 @@ const Navbar = () => {
               </>
             ) : (
               <>
-                <a href="/#find-your-business" onClick={() => track("cta_clicked", { cta: "nav_list_business" })} className="text-base font-semibold text-forest transition-colors hover:text-green">
-                  List your business
-                </a>
+                <Link to="/claim" onClick={() => track("cta_clicked", { cta: "nav_list_business" })} className="text-base font-semibold text-forest transition-colors hover:text-green">
+                  Claim your business
+                </Link>
                 <Link
                   to="/auth"
                   className="text-base font-semibold text-forest transition-colors hover:text-green"
@@ -233,7 +233,7 @@ const Navbar = () => {
                   </>
                 ) : (
                   <>
-                    <a href="/#find-your-business" onClick={() => { setOpen(false); track("cta_clicked", { cta: "nav_list_business" }); }} className="basis-full py-2 text-base font-semibold text-forest">List your business</a>
+                    <Link to="/claim" onClick={() => { setOpen(false); track("cta_clicked", { cta: "nav_list_business" }); }} className="basis-full py-2 text-base font-semibold text-forest">Claim your business</Link>
                     <Button variant="line" className="flex-1" asChild>
                       <Link to="/auth" onClick={() => setOpen(false)}>Log in</Link>
                     </Button>

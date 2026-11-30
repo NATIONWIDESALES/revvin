@@ -204,6 +204,7 @@ const CRUMB_NAMES: Record<string, string> = {
   "/pricing": "Pricing",
   "/how-it-works": "How it works",
   "/earn": "Earn",
+  "/claim": "Claim your business",
   "/tools": "Contractor Growth Toolkit",
   "/guides": "Guides",
   "/guides/what-is-a-referral-program": "What is a referral program?",

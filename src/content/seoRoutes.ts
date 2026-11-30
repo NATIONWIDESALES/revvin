@@ -284,6 +284,16 @@ const handwritten: PrerenderRoute[] = [
     sections: ABOUT_SECTIONS,
   },
   {
+    path: "/claim",
+    title: PAGE_META["/claim"].title,
+    description: PAGE_META["/claim"].description,
+    h1: "Claim your free business profile",
+    sections: [
+      { heading: "What a claimed profile gets you", body: "Get found on the map. Get quote requests from people nearby. Pay a referral reward only when a job closes. Revvin takes no cut." },
+      { heading: "Can't find your business?", body: "Add your business free. One free account gives you both your business profile and your referral tools." },
+    ],
+  },
+  {
     path: "/earn",
     title: "Earn money recommending local businesses | Revvin",
     description: EARN_COPY.sub,

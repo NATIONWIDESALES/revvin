@@ -28,8 +28,8 @@ describe("server render", () => {
     expect(doc.getElementById("faq-heading")?.textContent).toBe("Referral program questions owners ask first");
     const headTags = (text: string) => text.match(/<title>[\s\S]*?<\/title>|<meta[^>]+(?:name="description"|property="og:[^"]+"|name="twitter:[^"]+")[^>]*>/g);
     expect(headTags(html)).toEqual(headTags(renderRoute(template, route)));
-    expect(doc.title).toBe("Revvin | Free referral program for home-service businesses");
-    expect(doc.querySelector('meta[name="description"]')?.getAttribute("content")).toBe("Turn happy customers into salespeople. A free referral page, personal links and an ask after every job. You pay a reward only when a job closes.");
+    expect(doc.title).toBe("Revvin | Free business profile and referral program");
+    expect(doc.querySelector('meta[name="description"]')?.getAttribute("content")).toBe("Claim your free business profile so locals can find you, and turn happy customers into referrals. Pay a reward only when a job closes. No cut taken.");
   }, 30000);
 
   it("referral page renders the offer, form labels, consent and the Earn link", async () => {

@@ -6,9 +6,9 @@ const DEFAULT_OG_IMAGE = "https://revvin.co/og-image.png";
 // Default fallback head values, used only if a route forgets to pass props.
 // These mirror the static shell in index.html so prerender, runtime, and
 // fallback all describe the same free publishing and optional Pro model.
-export const DEFAULT_TITLE = "Revvin | Free referral program for home-service businesses";
+export const DEFAULT_TITLE = "Revvin | Free business profile and referral program";
 export const DEFAULT_DESCRIPTION =
-  "Turn happy customers into salespeople. A free referral page, personal links and an ask after every job. You pay a reward only when a job closes.";
+  "Claim your free business profile so locals can find you, and turn happy customers into referrals. Pay a reward only when a job closes. No cut taken.";
 
 interface SEOHeadProps {
   title: string;

@@ -1,14 +1,12 @@
 import { Link } from "react-router-dom";
-import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import SEOHead from "@/components/SEOHead";
 import { track } from "@/lib/track";
 import TeamSection from "@/components/marketing/TeamSection";
 import ReferralWorthCalculator from "@/components/marketing/ReferralWorthCalculator";
-import HeroYardSign, { SIGN_EXAMPLES, type SignExample } from "@/components/marketing/HeroYardSign";
 import InstantPreview from "@/components/marketing/InstantPreview";
 import StepTrack from "@/components/marketing/StepTrack";
-import FindBusinessBand from "@/components/marketing/FindBusinessBand";
+import BusinessFinder, { HOME_FINDER_EVENTS } from "@/components/marketing/BusinessFinder";
 import FinalBand from "@/components/marketing/FinalBand";
 import { useSale } from "@/lib/useSale";
 import { priceTextForSale } from "@/config/pricing";
@@ -46,7 +44,6 @@ const LOCALS = [
 ];
 
 const Index = () => {
-  const [preview, setPreview] = useState<SignExample | null>(null);
   // The Earn network column stays hidden until at least one metro is live.
   const earnLive = useEarnLive();
   const saleLive = useSale();
@@ -76,45 +73,52 @@ const Index = () => {
     />
 
 
-    {/* Hero */}
-    <section className="overflow-hidden pt-14">
-      <div className="mk-wrap grid items-end gap-10 lg:grid-cols-[1.1fr_.9fr]">
-        <div className="min-w-0 pb-0 lg:pb-[72px]">
-          <h1 className="max-w-[13.5ch] font-display text-[clamp(38px,6.2vw,88px)] max-sm:text-[38px] max-sm:leading-[.95] leading-[.92] text-forest">
-            <span className="mb-4 block font-sans text-sm font-semibold leading-normal text-muted-foreground">{HOME_SEO.eyebrow}</span>{" "}
-            Your happy customers are your best salespeople.{" "}
-            <span className="block text-foreground">Put them to work.</span>
-          </h1>
-          <p className="mt-7 max-w-[34em] text-[21px] leading-normal text-muted-foreground">
-            {HOME_SEO.sub}
-          </p>
-          <InstantPreview onPreview={setPreview} />
-          <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-            <Button size="lg" variant="line" className="h-auto min-h-14 w-full whitespace-normal py-3 sm:w-auto" asChild>
-              <Link to="/sample" onClick={() => track("cta_clicked", { cta: "hero_sample" })}>See an example referral page</Link>
-            </Button>
+    {/* Hero: two equal doors. Get found sits first visually on every width; the referral pitch keeps the page h1. */}
+    <section className="overflow-hidden pt-10 sm:pt-14" aria-label="Get found and get referred">
+      <div className="mk-wrap">
+        <div className="grid gap-6 lg:grid-cols-2">
+          <div className="min-w-0 rounded-2xl border border-line bg-card p-6 sm:p-8">
+            <p className="text-sm font-semibold uppercase tracking-wide text-green">Get referred</p>
+            <h1 className="mt-2 font-display text-[clamp(32px,4.2vw,56px)] leading-[.95] text-forest">
+              <span className="mb-3 block font-sans text-sm font-semibold leading-normal text-muted-foreground">{HOME_SEO.eyebrow}</span>{" "}
+              Your happy customers are your best salespeople.{" "}
+              <span className="block text-foreground">Put them to work.</span>
+            </h1>
+            <p className="mt-4 text-lg leading-normal text-muted-foreground">{HOME_SEO.sub}</p>
+            <InstantPreview showSign />
+            <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+              <Button size="lg" variant="line" className="h-auto min-h-14 w-full whitespace-normal py-3 sm:w-auto" asChild>
+                <Link to="/sample" onClick={() => track("cta_clicked", { cta: "hero_sample" })}>See an example referral page</Link>
+              </Button>
+            </div>
+            <p className="mt-[18px] text-base text-muted-foreground">
+              <span>{HOME_SEO.underCta}</span>
+              {SETUP_CALL_URL && (
+                <>
+                  {" "}Or{" "}
+                  <a href={SETUP_CALL_URL} target="_blank" rel="noopener noreferrer" onClick={() => track("cta_clicked", { cta: "hero_setup_link" })} className="font-semibold text-forest underline underline-offset-4">
+                    Book a free 30-minute setup call
+                  </a>
+                  .
+                </>
+              )}
+            </p>
           </div>
-          <p className="mt-[18px] text-base text-muted-foreground">
-            <span>{HOME_SEO.underCta}</span>
-            {SETUP_CALL_URL && (
-              <>
-                {" "}Or{" "}
-                <a href={SETUP_CALL_URL} target="_blank" rel="noopener noreferrer" onClick={() => track("cta_clicked", { cta: "hero_setup_link" })} className="font-semibold text-forest underline underline-offset-4">
-                  Book a free 30-minute setup call
-                </a>
-                .
-              </>
-            )}
-          </p>
+          <div id="find-your-business" className="order-first min-w-0 scroll-mt-20 rounded-2xl border-2 border-green bg-card p-6 sm:p-8" data-testid="door-found">
+            <p className="text-sm font-semibold uppercase tracking-wide text-green">Get found</p>
+            <h2 className="mt-2 font-display text-[clamp(32px,4.2vw,56px)] leading-[.95] text-forest">Your business is probably already on Revvin. Claim it free.</h2>
+            <p className="mt-4 text-lg text-muted-foreground">Search your business name or city. Claim your profile to get found on the map and receive quote requests.</p>
+            <div className="mt-5"><BusinessFinder events={HOME_FINDER_EVENTS} idPrefix="home-find" /></div>
+            <p className="mt-4"><Link to="/marketplace" className="font-semibold text-forest underline underline-offset-4">Browse the map</Link></p>
+          </div>
         </div>
-        <div className="min-w-0">
-          <HeroYardSign example={preview ?? SIGN_EXAMPLES[0]} preview={Boolean(preview)} />
-        </div>
+        <p className="mt-6 text-center text-lg font-semibold text-forest" data-testid="doors-tie">One free account gives you both: your business profile and your referral tools.</p>
+        <p className="mt-4 rounded-xl border border-line bg-secondary px-4 py-3 text-center text-base">
+          Know a great local business?{" "}
+          <Link to="/earn" onClick={() => track("cta_clicked", { cta: "home_earn" })} className="font-semibold text-forest underline underline-offset-4">Find ones that pay referral rewards</Link>
+        </p>
       </div>
     </section>
-
-    {/* Owners: list free in the marketplace */}
-    <FindBusinessBand />
 
     {/* Journey */}
     <section className="mk-section border-y border-line bg-card" aria-labelledby="journey-heading">

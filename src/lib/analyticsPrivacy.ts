@@ -16,7 +16,7 @@ const PRODUCTION_HOSTS = new Set(["revvin.co", "www.revvin.co"]);
 const PUBLIC_PATHS = new Set([
   "/", "/pricing", "/how-it-works", "/for-businesses", "/for-referrers",
   "/browse", "/marketplace", "/sample", "/ask-kit", "/guides",
-  "/referral-programs", "/about-revvin-llm", "/trust", "/about", "/earn", "/terms", "/privacy",
+  "/referral-programs", "/about-revvin-llm", "/trust", "/about", "/earn", "/claim", "/terms", "/privacy",
   "/referral-agreement", "/docs/zapier",
   // Free toolkit. The tools never put input in the URL, so an approved path here
   // can only ever be one of these four fixed strings.
@@ -35,6 +35,8 @@ export function isIgnoredAdKey(key: string): boolean {
   if (CAMPAIGN_KEYS.has(key)) return false;
   return IGNORED_AD_KEYS.has(key) || /^(oai|openai)/.test(key) || (key.length <= 20 && key.endsWith("clid"));
 }
+
+const CLAIM_PREFILL_KEYS = new Set(["q", "city"]);
 
 function approvedPath(path: string): string | null {
   const normalized = path === "/" ? "/" : path.replace(/\/$/, "");
@@ -55,7 +57,9 @@ export function analyticsContext(href: string, currentAudience = audience): Anal
     if (url.protocol !== "https:" || !PRODUCTION_HOSTS.has(url.hostname) || url.port || url.username || url.password) return null;
     // A hash may carry OAuth credentials. Unknown query parameters may contain
     // private receipt, preview or reset tokens; fail closed rather than log them.
-    if (url.hash || [...url.searchParams.keys()].some(key => !CAMPAIGN_KEYS.has(key) && !isIgnoredAdKey(key))) return null;
+    // /claim prefill keys (business name and city) are tolerated there and never stored.
+    const claimKey = (key: string) => url.pathname.replace(/\/$/, "") === "/claim" && CLAIM_PREFILL_KEYS.has(key);
+    if (url.hash || [...url.searchParams.keys()].some(key => !CAMPAIGN_KEYS.has(key) && !isIgnoredAdKey(key) && !claimKey(key))) return null;
     const path = approvedPath(url.pathname);
     if (!path) return null;
     return { path, traffic: path === "/sample" ? "demo" : path.startsWith("/r/") || path.startsWith("/offer/") ? "referral" : "marketing" };
@@ -204,7 +208,7 @@ export function safeAnalyticsMeta(event: string, context: AnalyticsContext, inpu
   return result;
 }
 
-const PUBLIC_EVENTS = new Set(["home_find_business_search", "home_find_business_claim_click", "home_find_business_add_click", "marketplace_viewed", "marketplace_map_moved", "marketplace_card_clicked", "listing_viewed", "listing_claim_clicked", "listing_removal_requested", "listing_interest_clicked", "listing_interest_email", "earn_alert_signup", "quote_broadcast_sent", "quote_broadcast_saved", "page_viewed", "cta_clicked", "demo_started", "demo_completed", "sample_page_viewed", "email_lead_submitted", "referral_submitted", "referral_page_load_failed", "promo_popup_shown", "promo_cta_clicked", "pwa_install_cta_shown", "pwa_install_cta_clicked"]);
+const PUBLIC_EVENTS = new Set(["claim_page_viewed", "claim_search", "claim_result_clicked", "claim_add_clicked", "listing_quote_held", "listing_recommend_clicked", "home_find_business_search", "home_find_business_claim_click", "home_find_business_add_click", "marketplace_viewed", "marketplace_map_moved", "marketplace_card_clicked", "listing_viewed", "listing_claim_clicked", "listing_removal_requested", "listing_interest_clicked", "listing_interest_email", "earn_alert_signup", "quote_broadcast_sent", "quote_broadcast_saved", "page_viewed", "cta_clicked", "demo_started", "demo_completed", "sample_page_viewed", "email_lead_submitted", "referral_submitted", "referral_page_load_failed", "promo_popup_shown", "promo_cta_clicked", "pwa_install_cta_shown", "pwa_install_cta_clicked"]);
 export function analyticsEventAllowed(event: string, context: AnalyticsContext): boolean {
   if (context.traffic === "product") {
     if (SIGNUP_STEP_EVENTS.has(event)) return context.path === SIGNUP_PATH;

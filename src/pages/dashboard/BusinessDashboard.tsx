@@ -1,3 +1,4 @@
+import HeldRequestsCard from "@/components/dashboard/HeldRequestsCard";
 import { useSale } from "@/lib/useSale";
 import MarketplaceProfileTab from "@/components/dashboard/MarketplaceProfileTab";
 import { useBillingPlan } from "@/lib/useBillingPlan";
@@ -469,6 +470,7 @@ const BusinessDashboard = () => {
 
       {tab === "leads" && (
         <>
+          <HeldRequestsCard />
           {!isLive && leads.length === 0 ? (
             <LockedTab title="No leads yet" body="Referrals land here once your page is live and customers start sending people your way." />
           ) : (

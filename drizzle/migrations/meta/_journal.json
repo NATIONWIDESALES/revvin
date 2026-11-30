@@ -540,6 +540,20 @@
       "when": 1795981786939,
       "tag": "0076_failure_alert_skip_chunk_reload",
       "breakpoints": true
+    },
+    {
+      "idx": 77,
+      "version": "7",
+      "when": 1796056134261,
+      "tag": "0077_funnel_events_claim_and_marketplace",
+      "breakpoints": true
+    },
+    {
+      "idx": 78,
+      "version": "7",
+      "when": 1796056151528,
+      "tag": "0078_directory_held_requests",
+      "breakpoints": true
     }
   ]
 }

@@ -109,6 +109,13 @@ export function requestRemoval(slug: string, name: string, email: string, reason
 export function referralInterest(slug: string, email?: string) {
   return rpc<number>("fn_directory_referral_interest", { p_slug: slug, p_email: email?.trim() || null });
 }
+/** Holds a quote request or recommendation for an unclaimed listing. The server rate limits, bot checks and emails the team. */
+export function holdRequest(slug: string, kind: "quote" | "recommend", f: { name: string; email: string; phone?: string; message?: string; website?: string }) {
+  return rpc<boolean>("fn_directory_hold_request", {
+    p_slug: slug, p_kind: kind, p_name: f.name.trim(), p_email: f.email.trim(), p_phone: f.phone?.trim() || null,
+    p_message: f.message?.trim() || null, p_consent: true, p_website: f.website || null,
+  });
+}
 export const interestCount = (slug: string) => rpc<number>("fn_directory_interest_count", { p_slug: slug });
 
 /** Marks a listing claimed after its owner signs up from /b/:slug. The server checks the signup came from that page. */

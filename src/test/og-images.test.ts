@@ -17,7 +17,7 @@ describe("Open Graph image build", () => {
   it("writes a PNG per card and reports which paths were written", async () => {
     const dist = fs.mkdtempSync(path.join(os.tmpdir(), "revvin-og-"));
     const cards = [
-      { path: "/", title: "Revvin | Free referral program for home-service businesses", kind: "Revvin" },
+      { path: "/", title: "Revvin | Free business profile and referral program", kind: "Revvin" },
       { path: "/pricing", title: "Pricing | Revvin", kind: "Pricing" },
     ];
     const result = await writeOgImages(dist, cards);

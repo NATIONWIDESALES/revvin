@@ -4,7 +4,9 @@ import { Check, Globe, Phone } from "lucide-react";
 import { tradeIcon } from "@/components/marketplace/DirectoryCard";
 import { Breadcrumb, NearbyStrip } from "@/components/profile/ProfileParts";
 import { ClaimPreview, ReferInterest } from "@/components/profile/ClaimPreview";
-import GetQuotes from "@/components/marketplace/GetQuotes";
+import GetQuotes, { type QuoteStart } from "@/components/marketplace/GetQuotes";
+import { HeldRequest, ShareToOwner, type HeldContact } from "@/components/profile/HeldRequest";
+import { SITE_URL } from "@/config/brand";
 import { isQuoteTrade, quoteDemand } from "@/lib/quotes";
 import { lazyWithChunkRecovery as lazy } from "@/lib/chunkRecovery";
 import SEOHead from "@/components/SEOHead";
@@ -66,6 +68,7 @@ export default function DirectoryListingPage() {
   const [interest, setInterest] = useState(0);
   const [demand, setDemand] = useState(0);
   const [quoteOpen, setQuoteOpen] = useState(false);
+  const [prefill, setPrefill] = useState<QuoteStart["prefill"]>(undefined);
   const [desktop, setDesktop] = useState(true);
   useEffect(() => { const mq = window.matchMedia("(min-width: 1024px)"); setDesktop(mq.matches); }, []);
   useEffect(() => {
@@ -134,6 +137,9 @@ export default function DirectoryListingPage() {
             <Button className="mt-5 h-12" onClick={claim}>Claim this business free</Button>
             <p className="mt-2 text-sm text-muted-foreground">We confirm ownership before a profile shows as owner-claimed or receives quote requests.</p>
           </div>
+          <HeldRequest slug={listing.slug} name={listing.name} canBroadcast={isQuoteTrade(listing.category) && listing.lat != null && listing.lng != null}
+            onBroadcast={(c: HeldContact) => { setPrefill({ name: c.name, email: c.email, phone: c.phone, details: c.message }); setQuoteOpen(true); track("cta_clicked", { cta: "listing_get_quotes" }); }} />
+          <ShareToOwner url={`${SITE_URL}/b/${listing.slug}`} name={listing.name} />
           <ClaimPreview listing={listing} onClaim={claim} />
           <ReferInterest slug={listing.slug} onCount={setInterest} />
           <div className="flex flex-col gap-3 sm:flex-row">
@@ -150,9 +156,9 @@ export default function DirectoryListingPage() {
           {isQuoteTrade(listing.category) && listing.lat != null && listing.lng != null && (
             <div className="rounded-xl border border-line bg-card p-4" data-testid="unclaimed-quote-box">
               <p className="text-sm">This business has not claimed its profile, so it cannot receive requests here. Get quotes from claimed {listing.category} businesses nearby.</p>
-              <Button className="mt-3 h-11 w-full" onClick={() => { setQuoteOpen(true); track("cta_clicked", { cta: "listing_get_quotes" }); }}>Get quotes</Button>
+              <Button className="mt-3 h-11 w-full" onClick={() => { setPrefill(undefined); setQuoteOpen(true); track("cta_clicked", { cta: "listing_get_quotes" }); }}>Get quotes</Button>
               <GetQuotes open={quoteOpen} onOpenChange={setQuoteOpen} desktop={desktop}
-                start={{ trade: listing.category, lat: listing.lat, lng: listing.lng, city: (listing.city ?? "").split(",")[0] || null }} />
+                key={prefill ? "prefill" : "blank"} start={{ trade: listing.category, lat: listing.lat, lng: listing.lng, city: (listing.city ?? "").split(",")[0] || null, prefill }} />
             </div>
           )}
           {(listing.phone || listing.website) && (
@@ -168,7 +174,7 @@ export default function DirectoryListingPage() {
           )}
         </aside>
       </div>
-      {listing.lat != null && listing.lng != null && <NearbyStrip lat={listing.lat} lng={listing.lng} category={listing.category} exclude={listing.slug} />}
+      {listing.lat != null && listing.lng != null && <NearbyStrip lat={listing.lat} lng={listing.lng} category={listing.category} exclude={listing.slug} claimedOnly />}
     </main>
   );
 }
