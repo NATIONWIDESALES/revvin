@@ -30,12 +30,12 @@ describe("invite landing sale signup", () => {
   it("carries the live offer to signup and leaves invite code capture unchanged", async () => {
     show("2026-11-20T03:47:00Z");
     const cta = await screen.findByRole("link", { name: FREE_CTA_LABEL });
-    expect(screen.getByRole("complementary", { name: "Early Black Friday sale" })).toBeTruthy();
+    expect(screen.getByRole("complementary", { name: "Cyber Monday sale" })).toBeTruthy();
     expect(cta.getAttribute("href")).toBe("/signup?offer=bf2026");
     expect(invite.set).toHaveBeenCalledWith("LAUNCH");
     expect(invite.set).toHaveBeenCalledTimes(1);
     fireEvent.click(cta);
-    await waitFor(() => expect(screen.getByLabelText("Early Black Friday offer")).toBeTruthy());
+    await waitFor(() => expect(screen.getByLabelText("Cyber Monday offer")).toBeTruthy());
     expect(invite.set).toHaveBeenCalledTimes(1);
   });
   it("keeps the original embedded-form button after expiry", async () => {

@@ -13,7 +13,7 @@ const before = new Date("2026-12-01T06:58:59.999Z");
 const end = new Date("2026-12-01T06:59:00.000Z");
 afterEach(() => vi.useRealTimers());
 
-describe("Black Friday server rules", () => {
+describe("Cyber Monday server rules", () => {
   it.each([["monthly", "xH7aouoN"], ["annual", "oe2UDUt4"]] as const)("selects the %s coupon before expiry", (plan, coupon) => {
     expect(promo.saleCouponFor(plan, before, prices.CHECKOUT_PRICE_VERSION)).toBe(coupon);
   });
@@ -114,6 +114,6 @@ describe("trial-ending email only", () => {
     vi.useFakeTimers(); vi.setSystemTime(before);
     expect(render(today)).toContain("Pro is $67.90 a month or $582 a year");
     vi.setSystemTime(end);
-    expect(render(today)).not.toContain("Early Black Friday");
+    expect(render(today)).not.toContain("Cyber Monday");
   });
 });

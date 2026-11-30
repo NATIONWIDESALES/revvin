@@ -121,7 +121,7 @@ def reel_bf(t):
         img = bg(FOREST); cta(img, t, 9.0); return img
     img = bg(FOREST)
     p = ease(prog(t, 0.1, 0.5))
-    text_layer(img, (M, 330 - (1 - p) * 40), "Early Black Friday", font("disp", 115), SIGN, p)
+    text_layer(img, (M, 330 - (1 - p) * 40), "Cyber Monday", font("disp", 115), SIGN, p)
     text_layer(img, (M, 450 - (1 - p) * 40), "Revvin Pro", font("disp", 160), WHITE, ease(prog(t, 0.35, 0.5)))
     price_row(img, t, 1.0, 700, "$97/mo", "$67.90", "/mo", "30% off")
     price_row(img, t, 2.6, 1060, "$970/yr", "$582", "/yr", "40% off")
@@ -141,7 +141,7 @@ def story_bf(t):
     img = bg(FOREST)
     p = ease(prog(t, 0.1, 0.5))
     text_layer(img, (M, 380 - (1 - p) * 40), "New", font("bold", 56), SIGN, p)
-    pop_lines(img, t, 0.25, ["Early", "Black Friday"], 460, font("disp", 175), WHITE, gap=0.92)
+    pop_lines(img, t, 0.25, ["Cyber", "Monday"], 460, font("disp", 175), WHITE, gap=0.92)
     pop_lines(img, t, 1.2, ["Revvin Pro 30% off monthly.", "40% off yearly.", "Locked in."], 960, font("semi", 64), WHITE, gap=1.25)
     pe = back(prog(t, 2.4, 0.5))
     if pe > 0:

@@ -3,7 +3,7 @@ import { isMarketingPath } from "@/lib/supabaseLazy";
 export const SALE_BANNER_SESSION_KEY = "revvin_bf2026_banner_dismissed";
 export const SALE_POPUP_KEY = "revvin_bf2026_popup_seen";
 export const SALE_PAID_AD_SESSION_KEY = "revvin_bf2026_paid_ad";
-export const SALE_CTA_LABEL = "Get the Black Friday price";
+export const SALE_CTA_LABEL = "Get the Cyber Monday price";
 
 let paidAdThisSession = false;
 
@@ -40,7 +40,7 @@ export function withSaleOffer(destination: string, search: string) {
 
 export function saleCountdown(serverNow: number, end: string) {
   const day = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Vancouver", year: "numeric", month: "2-digit", day: "2-digit" });
-  if (day.format(serverNow) === day.format(Date.parse(end))) return "Ends tonight";
+  if (day.format(serverNow) === day.format(Date.parse(end))) return "Ends tonight at midnight Pacific";
   const days = Math.max(1, Math.ceil((Date.parse(end) - serverNow) / 86400000));
   return `Ends in ${days} ${days === 1 ? "day" : "days"}`;
 }

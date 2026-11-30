@@ -19,7 +19,7 @@ describe("server-clock sale UI", () => {
     vi.useFakeTimers(); vi.setSystemTime("2026-12-01T06:58:00Z");
     vi.stubGlobal("fetch", vi.fn().mockImplementation(() => Promise.resolve(response(new Date().toISOString()))));
     const { container } = render(<Surface />); await flush();
-    expect(screen.getByRole("complementary", { name: "Early Black Friday sale" })).toBeTruthy();
+    expect(screen.getByRole("complementary", { name: "Cyber Monday sale" })).toBeTruthy();
     expect(screen.getByRole("radio", { name: /67.90/ })).toBeTruthy();
     expect(screen.getByRole("radio", { name: /582/ })).toBeTruthy();
     expect(container.querySelectorAll(".line-through")).toHaveLength(2);

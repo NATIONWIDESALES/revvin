@@ -55,15 +55,15 @@ describe("sale presentation eligibility and continuity", () => {
   });
   it("still opens for an organic campaign visit", async () => {
     await surface("/?utm_source=google&utm_medium=organic"); await flush(); await popupWait();
-    await waitFor(() => expect(screen.getByRole("dialog", { name: "Early Black Friday" })).toBeTruthy());
+    await waitFor(() => expect(screen.getByRole("dialog", { name: "Cyber Monday" })).toBeTruthy());
     expect(sessionStorage.getItem("revvin_bf2026_paid_ad")).toBeNull();
   });
   it.each(["/r/acme", "/r/status/token", "/print/qr", "/earn", "/earn/dallas", "/me", "/referrer/123", "/auth/callback", "/feedback/token", "/offer/acme/1", "/partners/dashboard"])("excludes %s", (path) => { expect(isSaleSurface(path)).toBe(false); });
   it.each(["/", "/pricing", "/how-it-works", "/guides/guide", "/referral-program/roofing", "/dashboard", "/i/LAUNCH", "/i/OTHER/"])("includes %s", (path) => { expect(isSaleSurface(path)).toBe(true); });
   it("shows only the existing banner on invite pages during the sale", async () => {
     await surface("/i/LAUNCH"); await flush(); await popupWait();
-    expect(screen.getByRole("complementary", { name: "Early Black Friday sale" })).toBeTruthy();
-    expect(screen.getByRole("link", { name: /Get the Black Friday price/ }).getAttribute("href")).toBe("/signup?offer=bf2026");
+    expect(screen.getByRole("complementary", { name: "Cyber Monday sale" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: /Get the Cyber Monday price/ }).getAttribute("href")).toBe("/signup?offer=bf2026");
     expect(screen.queryByRole("dialog")).toBeNull();
   });
   it("hides the invite banner after the sale end", async () => {
@@ -82,14 +82,14 @@ describe("sale presentation eligibility and continuity", () => {
   });
   it("uses server time for countdown including November 30 tonight", () => {
     expect(saleCountdown(Date.parse("2026-11-16T21:56:00Z"), SALE_END_ISO)).toBe("Ends in 15 days");
-    expect(saleCountdown(Date.parse("2026-11-30T18:00:00Z"), SALE_END_ISO)).toBe("Ends tonight");
+    expect(saleCountdown(Date.parse("2026-11-30T18:00:00Z"), SALE_END_ISO)).toBe("Ends tonight at midnight Pacific");
   });
   it("shows once and does not return after navigation or a new mount", async () => {
     const view = await surface(); await flush(); await popupWait();
-    await waitFor(() => expect(screen.queryByRole("dialog", { name: "Early Black Friday" })).not.toBeNull(), { timeout: 5000 });
-    expect(screen.getByRole("dialog", { name: "Early Black Friday" })).toBeTruthy();
+    await waitFor(() => expect(screen.queryByRole("dialog", { name: "Cyber Monday" })).not.toBeNull(), { timeout: 5000 });
+    expect(screen.getByRole("dialog", { name: "Cyber Monday" })).toBeTruthy();
     expect(localStorage.getItem("revvin_bf2026_popup_seen")).toBe("1");
-    expect(screen.getAllByRole("link", { name: /Get the Black Friday price/ })[0].getAttribute("href")).toBe("/signup?offer=bf2026");
+    expect(screen.getAllByRole("link", { name: /Get the Cyber Monday price/ })[0].getAttribute("href")).toBe("/signup?offer=bf2026");
     fireEvent.click(screen.getByRole("button", { name: "Maybe later" })); await flush();
     fireEvent.click(screen.getByRole("link", { name: "Browse guides" })); await popupWait();
     expect(screen.queryByRole("dialog")).toBeNull();
@@ -116,7 +116,7 @@ describe("sale presentation eligibility and continuity", () => {
   it("links signed-in owners to billing but never interrupts a paid owner", async () => {
     auth.user = { id: "owner" }; auth.userRole = "business";
     await surface(); await flush(); await popupWait();
-    expect(screen.getByRole("link", { name: /Get the Black Friday price/ }).getAttribute("href")).toBe("/dashboard?tab=billing&offer=bf2026");
+    expect(screen.getByRole("link", { name: /Get the Cyber Monday price/ }).getAttribute("href")).toBe("/dashboard?tab=billing&offer=bf2026");
     expect(screen.queryByRole("dialog")).toBeNull();
   });
   it("never advertises SaaS to a signed-in referrer, even on marketing pages", async () => {
