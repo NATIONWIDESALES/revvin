@@ -83,6 +83,7 @@ describe("sale presentation eligibility and continuity", () => {
   it("uses server time for countdown including November 30 tonight", () => {
     expect(saleCountdown(Date.parse("2026-11-16T21:56:00Z"), SALE_END_ISO)).toBe("Ends in 15 days");
     expect(saleCountdown(Date.parse("2026-11-30T18:00:00Z"), SALE_END_ISO)).toBe("Ends tonight at midnight Pacific");
+    expect(saleCountdown(Date.parse("2026-12-01T07:59:00Z"), SALE_END_ISO)).toBe("Ends tonight at midnight Pacific");
   });
   it("shows once and does not return after navigation or a new mount", async () => {
     const view = await surface(); await flush(); await popupWait();

@@ -9,7 +9,7 @@
 // to the annual price would charge $418, which is not the promotion.
 import { CHECKOUT_PRICE_VERSION } from "./stripe-prices.ts";
 
-export const SALE_END_ISO = "2026-12-01T06:59:00.000Z";
+export const SALE_END_ISO = "2026-12-01T08:00:00.000Z";
 export const SALE_MONTHLY_PERCENT = 30;
 export const SALE_ANNUAL_PERCENT = 40;
 export const SALE_BANNER_COPY = "Cyber Monday: 30% off monthly, 40% off yearly. Locked in for as long as you stay subscribed. Ends tonight at midnight Pacific.";

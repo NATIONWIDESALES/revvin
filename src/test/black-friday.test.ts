@@ -7,13 +7,19 @@ import { renderToStaticMarkup } from "react-dom/server";
 import * as promo from "../../supabase/functions/_shared/promo";
 import * as prices from "../../supabase/functions/_shared/stripe-prices";
 import * as emailPrices from "../../supabase/functions/_shared/pricing-copy";
-import { SALE_PRICE_TEXT, MONTHLY_PRICE, ANNUAL_PRICE } from "@/config/pricing";
+import { SALE_END_ISO, SALE_PRICE_TEXT, MONTHLY_PRICE, ANNUAL_PRICE } from "@/config/pricing";
 
-const before = new Date("2026-12-01T06:58:59.999Z");
-const end = new Date("2026-12-01T06:59:00.000Z");
+const before = new Date("2026-12-01T07:59:59.999Z");
+const end = new Date("2026-12-01T08:00:00.000Z");
 afterEach(() => vi.useRealTimers());
 
 describe("Cyber Monday server rules", () => {
+  it("shares the midnight PST deadline with the client and ends exactly at 08:00 UTC", () => {
+    expect(promo.SALE_END_ISO).toBe("2026-12-01T08:00:00.000Z");
+    expect(SALE_END_ISO).toBe(promo.SALE_END_ISO);
+    expect(promo.isSaleLive(new Date("2026-12-01T07:59:00Z"))).toBe(true);
+    expect(promo.isSaleLive(new Date("2026-12-01T08:00:00Z"))).toBe(false);
+  });
   it.each([["monthly", "xH7aouoN"], ["annual", "oe2UDUt4"]] as const)("selects the %s coupon before expiry", (plan, coupon) => {
     expect(promo.saleCouponFor(plan, before, prices.CHECKOUT_PRICE_VERSION)).toBe(coupon);
   });

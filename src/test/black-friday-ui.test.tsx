@@ -16,14 +16,14 @@ const flush = async () => { await act(async () => { await Promise.resolve(); awa
 
 describe("server-clock sale UI", () => {
   it("renders sale banner and both discounted prices, then removes them at expiry in the same tab", async () => {
-    vi.useFakeTimers(); vi.setSystemTime("2026-12-01T06:58:00Z");
+    vi.useFakeTimers(); vi.setSystemTime("2026-12-01T07:59:00Z");
     vi.stubGlobal("fetch", vi.fn().mockImplementation(() => Promise.resolve(response(new Date().toISOString()))));
     const { container } = render(<Surface />); await flush();
     expect(screen.getByRole("complementary", { name: "Cyber Monday sale" })).toBeTruthy();
     expect(screen.getByRole("radio", { name: /67.90/ })).toBeTruthy();
     expect(screen.getByRole("radio", { name: /582/ })).toBeTruthy();
     expect(container.querySelectorAll(".line-through")).toHaveLength(2);
-    await act(async () => { vi.advanceTimersByTime(60001); }); await flush();
+    await act(async () => { vi.advanceTimersByTime(60000); }); await flush();
     expect(screen.queryByRole("complementary")).toBeNull();
     expect(screen.queryByRole("radio", { name: /67.90|582/ })).toBeNull();
     expect(container.querySelectorAll(".line-through")).toHaveLength(0);

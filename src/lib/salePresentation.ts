@@ -40,7 +40,7 @@ export function withSaleOffer(destination: string, search: string) {
 
 export function saleCountdown(serverNow: number, end: string) {
   const day = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Vancouver", year: "numeric", month: "2-digit", day: "2-digit" });
-  if (day.format(serverNow) === day.format(Date.parse(end))) return "Ends tonight at midnight Pacific";
+  if (day.format(serverNow) === day.format(Date.parse(end) - 1)) return "Ends tonight at midnight Pacific";
   const days = Math.max(1, Math.ceil((Date.parse(end) - serverNow) / 86400000));
   return `Ends in ${days} ${days === 1 ? "day" : "days"}`;
 }

@@ -22,7 +22,7 @@ describe("signup Cyber Monday offer note", () => {
     expect(fetch).not.toHaveBeenCalled();
   });
   it("does not render after the end date", async () => {
-    serve("2026-12-01T07:00:00Z", true);
+    serve("2026-12-01T08:00:00Z", true);
     await show("/signup?offer=bf2026");
     expect(screen.queryByLabelText("Cyber Monday offer")).toBeNull();
   });
