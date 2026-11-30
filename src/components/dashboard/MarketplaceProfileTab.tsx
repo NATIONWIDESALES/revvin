@@ -1,18 +1,19 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { ArrowDown, ArrowUp, ExternalLink, Flag, GripVertical, Lock, Trash2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
-import { Progress } from "@/components/ui/progress";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useToast } from "@/hooks/use-toast";
 import { uploadUserImage } from "@/lib/imageUpload";
 import Stars from "@/components/profile/Stars";
 import { InvitedLabel } from "@/components/profile/ProfileParts";
+import ProfileStrength from "@/components/dashboard/grow/ProfileStrength";
+import AskForReview from "@/components/dashboard/grow/AskForReview";
 import OwnershipCard, { useOwnershipState } from "@/components/dashboard/OwnershipCard";
-import { PHOTO_BUCKET, photoUrls, profileCompleteness, type Hours, type SocialLinks } from "@/lib/profile";
+import { PHOTO_BUCKET, photoUrls, type Hours, type SocialLinks } from "@/lib/profile";
 import { PROFILE_LIMITS, PROFILE_UPGRADE_LINES, photoLimit, profileAllows, type ProfileFeature } from "@/config/planFeatures";
 import { reviewBody, reviewSubject } from "../../../supabase/functions/_shared/reviews";
 import type { DashTab } from "@/lib/dashboardHome";
@@ -69,7 +70,6 @@ export default function MarketplaceProfileTab({ businessId, isPro, isDemo, onGo 
   }, [businessId, isPro]);
   useEffect(() => { void load(); }, [load]);
 
-  const meter = useMemo(() => biz ? profileCompleteness({ ...biz, photos: photos.length, reviews: reviews.length }) : null, [biz, photos.length, reviews.length]);
   if (!biz) return <div className="h-40 animate-pulse rounded-xl bg-muted motion-reduce:animate-none" />;
   const set = <K extends keyof Biz>(k: K, v: Biz[K]) => setBiz({ ...biz, [k]: v });
 
@@ -136,15 +136,13 @@ export default function MarketplaceProfileTab({ businessId, isPro, isDemo, onGo 
           <h1 className="text-2xl font-bold text-forest">Marketplace profile</h1>
           {publicHref && <a href={publicHref} target="_blank" rel="noopener" className="inline-flex items-center gap-1 text-sm font-semibold text-primary underline underline-offset-4">View my public profile<ExternalLink className="h-4 w-4" aria-hidden /></a>}
         </div>
-        {meter && (<>
-          <div className="mt-4 flex items-center gap-3"><Progress value={meter.percent} className="h-2 flex-1" aria-label="Profile completeness" /><span className="text-sm font-semibold">{meter.percent}%</span></div>
-          <p className="mt-2 text-sm text-muted-foreground">{meter.next ? `Next: ${meter.next}.` : "Your profile is complete."}</p>
-        </>)}
       </div>
 
-      {ownership.state && <OwnershipCard state={ownership.state} reload={ownership.reload} />}
+      {!isDemo && <ProfileStrength businessId={biz.id} isPro={isPro} onGo={onGo} reloadKey={photos.length + reviews.length} />}
 
-      <Section title="Basics">
+      {ownership.state && <div id="ownership" className="scroll-mt-20"><OwnershipCard state={ownership.state} reload={ownership.reload} /></div>}
+
+      <Section title="Basics" id="profile-basics">
         <div className="grid gap-4">
           <div className="grid gap-1.5"><Label htmlFor="pf-desc">About your business</Label><Textarea id="pf-desc" rows={5} maxLength={2000} value={biz.description ?? ""} onChange={(e) => set("description", e.target.value)} /></div>
           <div className="grid gap-4 sm:grid-cols-2">
@@ -175,7 +173,7 @@ export default function MarketplaceProfileTab({ businessId, isPro, isDemo, onGo 
         </div>
       </Section>
 
-      <Section title={`Photos (${photos.length} of ${photoLimit(isPro)})`}>
+      <Section id="profile-photos" title={`Photos (${photos.length} of ${photoLimit(isPro)})`}>
         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {photos.map((p, i) => (
             <li key={p.id} draggable onDragStart={() => setDrag(i)} onDragOver={(e) => e.preventDefault()} onDrop={() => { if (drag !== null) void reorder(drag, i); setDrag(null); }}
@@ -198,7 +196,7 @@ export default function MarketplaceProfileTab({ businessId, isPro, isDemo, onGo 
         {photoPrompt && <div className="mt-3"><UpgradeLine feature="photo_gallery" onGo={onGo} /></div>}
       </Section>
 
-      <Section title="Services, history and links">
+      <Section title="Services, history and links" id="profile-details">
         {locked("services") ? <UpgradeLine feature="services" onGo={onGo} /> : (
           <div className="grid gap-4">
             <div className="grid gap-1.5"><Label htmlFor="pf-svc">Services (comma separated)</Label><Input id="pf-svc" className="h-11" value={(biz.services ?? []).join(", ")} onChange={(e) => set("services", e.target.value.split(",").map((s) => s.trimStart().slice(0, 60)).slice(0, 30))} /></div>
@@ -217,6 +215,7 @@ export default function MarketplaceProfileTab({ businessId, isPro, isDemo, onGo 
       <div className="sticky bottom-2 z-10"><Button className="h-12 w-full sm:w-auto" onClick={() => void save()} disabled={saving}>{saving ? "Saving" : "Save profile"}</Button></div>
 
       <Section title={`Reviews (${reviews.length})`} id="reviews">
+        {!isDemo && <div className="mb-4"><AskForReview businessName={biz.name} /></div>}
         <AskForReviews businessId={biz.id} businessName={biz.name} isPro={isPro} isDemo={isDemo} />
         {!isPro && reviews.length > PROFILE_LIMITS.free.reviewsShown && <div className="mt-3"><UpgradeLine feature="all_reviews" onGo={onGo} /></div>}
         <ul className="mt-4 grid gap-3">

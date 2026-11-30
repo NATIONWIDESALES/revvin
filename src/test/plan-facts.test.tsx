@@ -40,7 +40,7 @@ describe("Free", () => {
 describe("Pro", () => {
   it("lists exactly the approved Pro features, mirrored in email copy", () => {
     const labels = PRO_FEATURES.map((f) => f.label);
-    expect(labels).toEqual(["Unlimited customers", "Unlimited launch campaigns", "Automatic ask after each job", "Win-back email campaigns", "ROI reporting and monthly recap", "Custom page branding", "Full marketplace profile: cover photo, photo gallery, all reviews with stars, quote requests, featured placement, no competitors on your page"]);
+    expect(labels).toEqual(["Unlimited customers", "Unlimited launch campaigns", "Automatic ask after each job", "Win-back email campaigns", "ROI reporting and monthly recap", "Custom page branding", "Full marketplace profile: cover photo, photo gallery, all reviews with stars, quote requests, featured placement, no competitors on your page", "First look at marketplace quote requests"]);
     expect(PRO_FEATURE_LABELS).toEqual(labels);
     expect(PLAN_SPLIT.proDetail).toMatch(/Job done, job software, API or Zapier/);
   });

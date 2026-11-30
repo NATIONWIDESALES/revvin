@@ -15,6 +15,7 @@ import { template as freeD10Template } from './free-d10.tsx'
 import { template as freeD14Template } from './free-d14.tsx'
 import { template as freeD21Template } from './free-d21.tsx'
 import { template as firstLeadNextDayTemplate } from './first-lead-next-day.tsx'
+import { template as weeklyDigestTemplate } from './weekly-digest.tsx'
 import { template as winbackD30Template } from './winback-d30.tsx'
 import { template as partnerApplicationReceivedTemplate } from './partner-application-received.tsx'
 import { template as partnerApprovedTemplate } from './partner-approved.tsx'
@@ -64,6 +65,7 @@ export const TEMPLATES: Record<string, TemplateEntry> = {
   free_d21: freeD21Template,
   first_lead_next_day: firstLeadNextDayTemplate,
   winback_d30: winbackD30Template,
+  weekly_digest: weeklyDigestTemplate,
   // Partner Program. Transactional: each one answers something the partner did.
   partner_application_received: partnerApplicationReceivedTemplate,
   partner_approved: partnerApprovedTemplate,

@@ -15,6 +15,7 @@ import { realTrade, referralSentence } from "@/lib/directory";
 import { loadProfile, loadReviews, photoUrls, profileTitle, stateCode, type BusinessProfile, type Hours, type PublicReview } from "@/lib/profile";
 import { profileAllows } from "@/config/planFeatures";
 import { track } from "@/lib/track";
+import { recordBusinessView } from "@/lib/businessViews";
 
 const DirectoryMap = lazy(() => import("@/components/marketplace/DirectoryMap"));
 const noop = () => {};
@@ -44,6 +45,7 @@ export default function BusinessProfilePage() {
   useEffect(() => {
     if (!profile) return;
     track("listing_viewed");
+    if (!profile.is_owner_preview) recordBusinessView(profile.slug, "profile");
     loadReviews(profile.slug, 0, 10).then((r) => setReviews(r ?? [])).catch(() => {});
     photoUrls(profile.photos.map((p) => p.path)).then(setUrls).catch(() => {});
   }, [profile]);

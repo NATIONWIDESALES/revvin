@@ -5,6 +5,10 @@ import { copyText } from "@/lib/clipboard";
 import { useToast } from "@/hooks/use-toast";
 import { FREE_CONTACT_LIMIT } from "@/config/planFeatures";
 import ReferralKitHome from "@/components/dashboard/ReferralKitHome";
+import ProfileStrength, { useStrength } from "@/components/dashboard/grow/ProfileStrength";
+import WeekCard from "@/components/dashboard/grow/WeekCard";
+import AskForReview from "@/components/dashboard/grow/AskForReview";
+import UpgradePrompts from "@/components/dashboard/grow/UpgradePrompts";
 import type { SheetBusiness } from "@/components/print/AssetSheet";
 import {
   computeStats, homeLayout, leadsToCall, money, nextStep, relativeTime, setupDone,
@@ -113,11 +117,26 @@ const HomeView = ({ businessId, businessName, slug, publicUrl, isPro, isDemo, se
     } else { await copy(); }
   };
 
+  const strength = useStrength(businessId, isPro);
+  const grow = !isDemo && (
+    <div className="space-y-6">
+      <UpgradePrompts isPro={isPro} onGo={onGo} />
+      <WeekCard businessId={businessId} nextStep={strength?.next?.label ?? null} />
+      <ProfileStrength businessId={businessId} isPro={isPro} onGo={onGo} />
+      <section className="rounded-[14px] border border-line bg-card p-5">
+        <h2 className="text-lg font-bold text-forest">Reviews</h2>
+        <p className="mb-3 text-sm text-muted-foreground">Send a review link from your phone. Published reviews show on your marketplace profile.</p>
+        <AskForReview businessName={businessName} />
+      </section>
+    </div>
+  );
   const layout = kit ? homeLayout({ isDemo, hasLaunchCampaign: setup.hasLaunchCampaign, leadsCount: leads.length, preview: kit.preview }) : "standard";
   if (layout === "kit" && kit) {
-    return (
+    return (<div className="space-y-6">
       <ReferralKitHome biz={kit.biz} publicUrl={publicUrl} displayUrl={displayUrl} isLive={setup.isLive}
         customersTotal={setup.customersTotal} onCopy={() => void copy()} onGo={onGo} onPublished={kit.onPublished} renderIntake={kit.renderIntake} trialNote={kit.trialNote} />
+      {grow}
+    </div>
     );
   }
 
@@ -145,6 +164,8 @@ const HomeView = ({ businessId, businessName, slug, publicUrl, isPro, isDemo, se
         </div>
         <p className="mt-2 text-sm text-white/80">{doneCount} of 5 setup steps done</p>
       </section>
+
+      {grow}
 
       <section className="grid grid-cols-2 gap-3 lg:grid-cols-4 sm:gap-4" aria-label="Your numbers">
         <Tile label="Referrals this month" value={String(stats.referralsThisMonth)} />

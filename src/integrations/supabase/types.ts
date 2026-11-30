@@ -155,6 +155,42 @@ export type Database = {
         }
         Relationships: []
       }
+      business_daily_views: {
+        Row: {
+          business_id: string
+          day: string
+          kind: string
+          views: number
+        }
+        Insert: {
+          business_id: string
+          day: string
+          kind: string
+          views?: number
+        }
+        Update: {
+          business_id?: string
+          day?: string
+          kind?: string
+          views?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "business_daily_views_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "business_daily_views_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses_public"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       business_lifecycle_emails: {
         Row: {
           business_id: string
@@ -1880,6 +1916,7 @@ export type Database = {
           lead_id: string | null
           next_attempt_at: string
           provider_message_id: string | null
+          quote_request_id: string | null
           sent_at: string | null
           status: string
           updated_at: string
@@ -1897,6 +1934,7 @@ export type Database = {
           lead_id?: string | null
           next_attempt_at?: string
           provider_message_id?: string | null
+          quote_request_id?: string | null
           sent_at?: string | null
           status?: string
           updated_at?: string
@@ -1914,6 +1952,7 @@ export type Database = {
           lead_id?: string | null
           next_attempt_at?: string
           provider_message_id?: string | null
+          quote_request_id?: string | null
           sent_at?: string | null
           status?: string
           updated_at?: string
@@ -1938,6 +1977,13 @@ export type Database = {
             columns: ["lead_id"]
             isOneToOne: false
             referencedRelation: "leads"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notification_jobs_quote_request_id_fkey"
+            columns: ["quote_request_id"]
+            isOneToOne: false
+            referencedRelation: "quote_requests"
             referencedColumns: ["id"]
           },
         ]
@@ -2903,33 +2949,39 @@ export type Database = {
           business_id: string
           created_at: string
           email: string
+          first_look_delayed: boolean
           id: string
           message: string | null
           name: string
           phone: string | null
           status: string
+          visible_at: string
         }
         Insert: {
           broadcast_id?: string | null
           business_id: string
           created_at?: string
           email: string
+          first_look_delayed?: boolean
           id?: string
           message?: string | null
           name: string
           phone?: string | null
           status?: string
+          visible_at?: string
         }
         Update: {
           broadcast_id?: string | null
           business_id?: string
           created_at?: string
           email?: string
+          first_look_delayed?: boolean
           id?: string
           message?: string | null
           name?: string
           phone?: string | null
           status?: string
+          visible_at?: string
         }
         Relationships: [
           {
@@ -4287,6 +4339,7 @@ export type Database = {
           submitted_at: string
         }[]
       }
+      fn_business_week_stats: { Args: { p_business_id: string }; Returns: Json }
       fn_campaign_click: {
         Args: { p_token: string; p_ua: string }
         Returns: boolean
@@ -4333,6 +4386,7 @@ export type Database = {
           lead_id: string | null
           next_attempt_at: string
           provider_message_id: string | null
+          quote_request_id: string | null
           sent_at: string | null
           status: string
           updated_at: string
@@ -4932,6 +4986,10 @@ export type Database = {
         Args: { p_event: string; p_path: string }
         Returns: boolean
       }
+      fn_record_business_view: {
+        Args: { p_kind: string; p_slug: string }
+        Returns: boolean
+      }
       fn_record_satisfaction: {
         Args: { p_happy: boolean; p_token: string }
         Returns: Json
@@ -5010,6 +5068,7 @@ export type Database = {
         Args: { p_reply: string; p_review_id: string }
         Returns: boolean
       }
+      fn_review_share_link: { Args: never; Returns: string }
       fn_review_submit: {
         Args: {
           p_body: string
@@ -5112,6 +5171,7 @@ export type Database = {
           email: string
         }[]
       }
+      fn_upgrade_signals: { Args: never; Returns: Json }
       fn_upsert_referrer: {
         Args: {
           p_business_id: string

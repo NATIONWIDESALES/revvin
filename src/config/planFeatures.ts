@@ -71,6 +71,10 @@ export const PRO_FEATURES = [
     label: "Full marketplace profile: cover photo, photo gallery, all reviews with stars, quote requests, featured placement, no competitors on your page",
     description: "Pro businesses are listed first with a Pro badge, and their profile adds up to 30 photos, services, licence and social links, every review with your average rating, and a quote form that emails you.",
   },
+  {
+    label: "First look at marketplace quote requests",
+    description: "Quote requests sent to several businesses through the Revvin marketplace reach Pro businesses right away and Free businesses 2 hours later.",
+  },
 ] as const satisfies readonly PlanFeature[];
 
 /**
@@ -78,6 +82,9 @@ export const PRO_FEATURES = [
  * "is this allowed?". A business on an active Pro trial counts as Pro.
  * The database enforces the same photo limits.
  */
+/** Hours a Free business waits for a marketplace broadcast quote request. Mirrors fn_quote_deliver_one. */
+export const FIRST_LOOK_DELAY_HOURS = 2;
+
 export const PROFILE_LIMITS = {
   free: { photos: 3, reviewsShown: 3, reviewRequestsPerMonth: 50 },
   pro: { photos: 30, reviewsShown: Infinity, reviewRequestsPerMonth: Infinity },

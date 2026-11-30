@@ -34,6 +34,7 @@ export const PRO_FEATURE_LABELS: string[] = [
   "ROI reporting and monthly recap",
   "Custom page branding",
   "Full marketplace profile: cover photo, photo gallery, all reviews with stars, quote requests, featured placement, no competitors on your page",
+  "First look at marketplace quote requests",
 ];
 
 /** Mirrors TRIAL_LINE in src/config/planFeatures.ts. */

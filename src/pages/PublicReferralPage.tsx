@@ -22,6 +22,7 @@ import { referrerInstallLine } from "@/config/installCopy";
 import { isClickToken } from "../../supabase/functions/_shared/referral-launch";
 import { buildBusinessManifest, businessManifestPath } from "@/lib/webManifest";
 import { applyPageManifest } from "@/lib/pageManifest";
+import { recordBusinessView } from "@/lib/businessViews";
 
 
 interface Business {
@@ -85,6 +86,7 @@ const PublicReferralPage = () => {
   const [myLink, setMyLink] = useState<string | null>(null);
   const [earnMetro, setEarnMetro] = useState<string | null>(ssr?.earnMetro ?? null);
   useEffect(() => { if (slug) void businessMetro(slug).then(setEarnMetro); }, [slug]);
+  useEffect(() => { recordBusinessView(slug, "referral"); }, [slug]);
 
   useEffect(() => {
     if (!slug) return;

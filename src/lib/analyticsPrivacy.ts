@@ -94,6 +94,8 @@ const MILESTONE_EVENTS = new Set([
   "kit_ready_viewed", "kit_send_clicked", "intake_opened", "intake_send_us_clicked", "intake_import_succeeded",
   // Print pack on /dashboard. Meta is at most one fixed print piece id.
   "print_pdf_downloaded", "print_kit_downloaded", "print_kit_emailed", "print_pdf_failed",
+  // Upgrade prompts on /dashboard. Meta is at most one fixed prompt label.
+  "upgrade_prompt_shown", "upgrade_prompt_clicked",
 ]);
 const MILESTONE_PATHS = new Set(["/signup", "/auth", "/welcome", "/dashboard"]);
 
@@ -186,6 +188,8 @@ const CARD_KINDS = new Set(["business", "listing"]);
 const PUBLISH_SURFACES = new Set(["onboarding", "dashboard_banner", "share_tools", "checklist", "home_kit"]);
 const PUBLISH_REASONS = new Set<string>(PUBLISH_FAILURE_REASONS);
 const SIGNUP_REASONS = new Set<string>(SIGNUP_FAILURE_REASONS);
+export const UPGRADE_PROMPT_LABELS = ["first_look_delay", "profile_limit", "customer_cap", "launch_used"] as const;
+const UPGRADE_PROMPT_SET = new Set<string>(UPGRADE_PROMPT_LABELS);
 export function safeAnalyticsMeta(event: string, context: AnalyticsContext, input?: Record<string, unknown>) {
   const demo = context.traffic === "demo" || event.startsWith("demo_") || input?.cta === "demo_signup";
   const result: Record<string, string | boolean> = { traffic: demo ? "demo" : context.traffic, is_demo: demo };
@@ -198,6 +202,7 @@ export function safeAnalyticsMeta(event: string, context: AnalyticsContext, inpu
   if (typeof input?.source === "string" && SOURCE_LABELS.has(input.source)) result.source = input.source;
   if (typeof input?.surface === "string" && (SURFACE_LABELS.has(input.surface as never) || PUBLISH_SURFACES.has(input.surface))) result.surface = input.surface;
   if (typeof input?.segment === "string" && CAMPAIGN_SEGMENTS.has(input.segment)) result.segment = input.segment;
+  if ((event === "upgrade_prompt_shown" || event === "upgrade_prompt_clicked") && typeof input?.prompt === "string" && UPGRADE_PROMPT_SET.has(input.prompt)) result.prompt = input.prompt;
   if (event === "intake_opened" && typeof input?.method === "string" && INTAKE_METHOD_SET.has(input.method)) result.method = input.method;
   if ((event === "print_pdf_downloaded" || event === "print_pdf_failed") && typeof input?.asset === "string" && PRINT_ASSET_SET.has(input.asset)) result.asset = input.asset;
   if ((event === "launch_sent" || event === "intake_import_succeeded") && typeof input?.recipients === "string" && RECIPIENT_BUCKETS.has(input.recipients)) result.recipients = input.recipients;

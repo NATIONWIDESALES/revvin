@@ -26,7 +26,7 @@ export interface NotificationWorkerDependencies {
   }) => Promise<void>;
 }
 
-type Job = { id: string; business_id: string; lead_id: string | null; event: string; attempts: number; claim_token: string };
+type Job = { id: string; business_id: string; lead_id: string | null; quote_request_id?: string | null; event: string; attempts: number; claim_token: string };
 type Outcome = { outcome: "sent"; messageId: string } | { outcome: "retry" | "failed"; error: string } | { outcome: "stale" };
 const esc = (value: unknown) => String(value ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
@@ -71,7 +71,56 @@ function buildHtml(biz: Record<string, any>, lead: Record<string, any>, dashboar
 </body></html>`;
 }
 
+/** Free owners get a broadcast quote request 2 hours after Pro owners. The email says so plainly. */
+export const FIRST_LOOK_LINE = "Pro businesses saw this request 2 hours ago.";
+
+export function firstLookHtml(biz: Record<string, any>, q: Record<string, any>, dashboardUrl: string, pricingUrl: string): string {
+  return `<!doctype html><html><body style="margin:0;padding:0;background:#ffffff;font-family:-apple-system,BlinkMacSystemFont,'Inter',Segoe UI,Roboto,sans-serif;color:#0f172a">
+  <div style="max-width:560px;margin:0 auto;padding:32px 24px">
+    <div style="font-size:13px;color:#15803d;font-weight:600">Revvin</div>
+    <h1 style="margin:8px 0 6px;font-size:22px;line-height:1.3">New quote request for ${esc(biz.name)}</h1>
+    <div style="background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:20px;margin:16px 0">
+      <div style="font-size:16px;font-weight:600">${esc(q.name)}</div>
+      <div style="font-size:14px;color:#334155;margin-top:4px">${esc(q.email)}${q.phone ? ` · ${esc(q.phone)}` : ""}</div>
+      <div style="font-size:14px;color:#334155;margin-top:12px;white-space:pre-wrap">${esc(q.message)}</div>
+    </div>
+    <p style="font-size:14px;color:#334155">Sent through the Revvin marketplace. Up to 2 other local businesses may also have received this request. Reply to this email to answer ${esc(q.name)} directly.</p>
+    <p style="font-size:14px;color:#334155;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:12px">${esc(FIRST_LOOK_LINE)} <a href="${pricingUrl}" style="color:#15803d;font-weight:600">See Revvin Pro</a></p>
+    <a href="${dashboardUrl}?tab=profile" style="display:inline-block;background:#15803d;color:#fff;text-decoration:none;padding:12px 22px;border-radius:10px;font-weight:600;font-size:14px">Open dashboard</a>
+  </div></body></html>`;
+}
+
+async function runFirstLook(db: any, job: Job, deps: NotificationWorkerDependencies): Promise<Outcome> {
+  if (!job.quote_request_id) return { outcome: "failed", error: "job has no quote request" };
+  const { data: qs, error: qErr } = await db.from("quote_requests").select("id, name, email, phone, message").eq("id", job.quote_request_id).limit(1);
+  if (qErr) return { outcome: "retry", error: `quote read failed: ${qErr.message}` };
+  const q = qs?.[0];
+  if (!q) return { outcome: "failed", error: "quote request no longer exists" };
+  const { data: bizRows, error: bizErr } = await db.from("businesses").select("id, name, user_id, business_email, is_demo, is_internal").eq("id", job.business_id).limit(1);
+  if (bizErr) return { outcome: "retry", error: `business read failed: ${bizErr.message}` };
+  const biz = bizRows?.[0];
+  if (!biz) return { outcome: "failed", error: "business no longer exists" };
+  if (biz.is_demo === true || biz.is_internal === true) return { outcome: "failed", error: "demo or internal business, not sent" };
+  const { data: settingsRows } = await db.from("notification_settings").select("email_notifications_enabled, notification_email").eq("business_id", biz.id).limit(1);
+  const settings = settingsRows?.[0];
+  if (settings?.email_notifications_enabled === false) return { outcome: "failed", error: "owner disabled email notifications" };
+  const to = settings?.notification_email || biz.business_email || null;
+  if (!to) return { outcome: "failed", error: "no recipient on file for this business" };
+  const pricingUrl = deps.dashboardUrl.replace(/\/dashboard$/, "/pricing");
+  const idempotencyKey = `quote-first-look-${q.id}`;
+  const result = await deps.sendEmail({
+    from: deps.fromAddress, to, reply_to: q.email || deps.replyTo,
+    subject: `New quote request from ${q.name}`,
+    html: firstLookHtml(biz, q, deps.dashboardUrl, pricingUrl), idempotencyKey,
+  });
+  const messageId = typeof result.id === "string" ? result.id.trim() : "";
+  if (!(result.success === true && messageId)) return { outcome: "retry", error: String(result.error || "provider response omitted message id").slice(0, 500) };
+  await db.from("email_send_log").insert({ message_id: messageId, template_name: "quote-first-look", recipient_email: to, status: "sent", metadata: { business_id: biz.id, quote_request_id: q.id } });
+  return { outcome: "sent", messageId };
+}
+
 async function runJob(db: any, job: Job, deps: NotificationWorkerDependencies): Promise<Outcome> {
+  if (job.event === "quote_first_look") return runFirstLook(db, job, deps);
   if (!job.lead_id) return { outcome: "failed", error: "job has no lead" };
   const { data: leads, error: leadErr } = await db.from("leads").select("*").eq("id", job.lead_id).limit(1);
   if (leadErr) return { outcome: "retry", error: `lead read failed: ${leadErr.message}` };

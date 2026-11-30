@@ -18,6 +18,7 @@ import ServiceAreaAutocomplete, { type PlaceSelection } from "@/components/Servi
 import { Loader2, ArrowRight, Check } from "lucide-react";
 import { track } from "@/lib/track";
 import { BUSINESS_CATEGORIES, isRestrictedCategory, normalizeRewardAmount } from "@/lib/offerUtils";
+import { rewardChips, rewardProblem, suggestedRewardFor } from "@/lib/rewardSuggest";
 import { resolveAvailableSlug, suggestSlug, slugRejectionMessage, type SlugRejection } from "@/lib/slugRules";
 import { friendlyError } from "@/lib/errors";
 import { publishPage, PUBLISH_FAILED_MESSAGE } from "@/lib/publishPage";
@@ -121,7 +122,10 @@ const Onboarding = () => {
         setServiceArea(storedArea || (preview?.city ? [preview.city, preview.region?.replace(/^(US|CA)-/i, "")].filter(Boolean).join(", ") : ""));
         // An area built from the stored city keeps the stored map location unless the owner edits it.
         loadedAreaRef.current = storedArea;
-        setOfferAmount(b.offer_amount || (preview ? `$${preview.reward}` : ""));
+        {
+          const cat = b.category || (preview ? previewCategory(preview.trade) : "");
+          setOfferAmount(b.offer_amount || (cat && !isRestrictedCategory(cat) ? `$${suggestedRewardFor(cat)}` : preview ? `$${preview.reward}` : ""));
+        }
         setMobile(b.phone || "");
         setExistingSlug(b.slug || null);
         setBusinessEmail(b.business_email || null);
@@ -132,7 +136,16 @@ const Onboarding = () => {
 
   const missingName = !name.trim();
   const missingCategory = !category;
-  const missingReward = !offerAmount.trim();
+  const restricted = isRestrictedCategory(category);
+  const rewardError = restricted ? (offerAmount.trim() ? null : "Enter the reward you pay, for example $100.") : rewardProblem(offerAmount);
+  const missingReward = Boolean(rewardError);
+  const suggested = suggestedRewardFor(category);
+  const pickCategory = (next: string) => {
+    // Swap the prefilled suggestion along with the trade; never overwrite a reward the owner typed.
+    const prev = `$${suggestedRewardFor(category)}`;
+    setCategory(next);
+    if (!isRestrictedCategory(next) && (!offerAmount.trim() || offerAmount.trim() === prev)) setOfferAmount(`$${suggestedRewardFor(next)}`);
+  };
 
   /** Saves, picks a free link, publishes. One tap. */
   const publishNow = async () => {
@@ -299,7 +312,7 @@ const Onboarding = () => {
                   </div>
                   <div>
                     <Label htmlFor="biz-trade">Trade</Label>
-                    <Select value={category} onValueChange={setCategory}>
+                    <Select value={category} onValueChange={pickCategory}>
                       <SelectTrigger id="biz-trade" ref={categoryRef} className="mt-1.5" aria-invalid={showReasons && missingCategory}><SelectValue placeholder="Pick one" /></SelectTrigger>
                       <SelectContent>{BUSINESS_CATEGORIES.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent>
                     </Select>
@@ -319,8 +332,18 @@ const Onboarding = () => {
                     <Label htmlFor="payout-amount">Reward</Label>
                     <Input id="payout-amount" ref={offerAmountRef} value={offerAmount} onChange={(e) => setOfferAmount(e.target.value)}
                       aria-invalid={showReasons && missingReward} className="mt-1.5" placeholder="$100" />
-                    <p className="mt-1.5 text-xs text-muted-foreground">A fixed dollar amount you pay when a referred job closes.</p>
-                    {showReasons && missingReward && <p role="alert" className="mt-1.5 text-sm font-medium text-destructive">Enter the reward you pay, for example $100.</p>}
+                    {!restricted && category && (
+                      <div className="mt-2 flex flex-wrap gap-2" data-testid="reward-chips">
+                        {rewardChips(suggested).map((n) => (
+                          <button key={n} type="button" onClick={() => setOfferAmount(`$${n}`)}
+                            className={`min-h-9 rounded-full border px-3 text-sm font-semibold ${offerAmount.trim() === `$${n}` ? "border-forest bg-forest text-primary-foreground" : "border-line bg-card text-forest"}`}>
+                            ${n}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                    <p className="mt-1.5 text-xs text-muted-foreground">{!restricted && category ? `Suggested for ${category}: $${suggested}. Change it to anything you like. ` : ""}A fixed dollar amount or reward you pay when a referred job closes.</p>
+                    {showReasons && rewardError && <p role="alert" className="mt-1.5 text-sm font-medium text-destructive">{rewardError}</p>}
                   </div>
                   <div>
                     <Label htmlFor="owner-mobile">Mobile number (optional)</Label>

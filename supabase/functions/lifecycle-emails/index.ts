@@ -12,6 +12,8 @@ import { ownerEmail, sendLifecycleEmail } from "../_shared/lifecycle-email.ts";
 import { hoursSince, pickCandidate, withinFrequencyCap, type Candidate } from "../_shared/lifecycle-rules.ts";
 import { effectivePlan } from "../_shared/effective-plan.ts";
 import { trialNotice, trialEmailData } from "../_shared/trial-notices.ts";
+import { inWeeklyWindow, profileStrength, shouldSendWeekly, weeklyKey, type WeekStats } from "../_shared/profile-strength.ts";
+import { directoryRegulated } from "../_shared/directory.ts";
 
 // Hourly cron worker. For each business it works out the single most important
 // lifecycle email still owed, then sends that one. Guardrails:
@@ -31,7 +33,7 @@ const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
 
 const BIZ_COLUMNS =
-  "id, name, slug, user_id, business_email, is_published, is_demo, is_disabled, first_share_at, offer_amount, created_at, plan, subscription_status, promo_emails_opt_out, pro_trial_ends_at";
+  "id, name, slug, user_id, business_email, is_published, is_demo, is_disabled, first_share_at, offer_amount, created_at, plan, subscription_status, promo_emails_opt_out, pro_trial_ends_at, is_internal, logo_url, services, hours, service_area, ownership_status, category";
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
@@ -76,6 +78,40 @@ Deno.serve(async (req) => {
       if (!withinFrequencyCap(rows.map((r: any) => String(r.sent_at)), now)) {
         capped++;
         continue;
+      }
+
+      // Weekly "your profile this week": Monday morning US Central, once per week
+      // (ledger key per Monday), same sender, suppression and caps as every lifecycle email.
+      if (inWeeklyWindow(new Date(now)) && !biz.is_internal && biz.is_published) {
+        const key = weeklyKey(new Date(now));
+        if (!sentTemplates.includes(key)) {
+          const { data: statsRaw } = await supabase.rpc("fn_business_week_stats", { p_business_id: biz.id });
+          const stats = statsRaw as WeekStats | null;
+          if (stats) {
+            const weekPlan = await effectivePlan(supabase, biz.id);
+            const strength = profileStrength({
+              ...biz, restricted: directoryRegulated(String(biz.category ?? "")), isPro: weekPlan === "pro",
+              photos: await count("business_photos", (q) => q.eq("business_id", biz.id)),
+              contacts: await count("referral_contacts", (q) => q.eq("business_id", biz.id)),
+              reviews: await count("business_reviews", (q) => q.eq("business_id", biz.id).eq("status", "published")),
+            });
+            const remaining = strength.total - strength.done;
+            if (shouldSendWeekly(stats, remaining)) {
+              const to = await ownerEmail(supabase, biz);
+              const { error: weekClaim } = to
+                ? await supabase.from("business_lifecycle_emails").insert({ business_id: biz.id, template: key })
+                : { error: true };
+              if (to && !weekClaim) {
+                const r = await sendLifecycleEmail({
+                  supabase, businessId: biz.id, templateName: "weekly_digest", to,
+                  data: { businessName: biz.name, stats, nextStep: strength.next ? `${strength.next.label}. ${strength.next.payoff}` : null, dashboardUrl: appUrl("/dashboard") },
+                  idempotencyKey: `${key}-${biz.id}`, plan: weekPlan, subscriptionStatus: String(biz.subscription_status ?? "").toLowerCase(), promoOptOut: biz.promo_emails_opt_out,
+                });
+                if (r.sent) { sentCounts.weekly_digest = (sentCounts.weekly_digest ?? 0) + 1; continue; }
+              }
+            }
+          }
+        }
       }
 
       const inCohort = new Date(biz.created_at).getTime() >= new Date(LIFECYCLE_COHORT_START).getTime();

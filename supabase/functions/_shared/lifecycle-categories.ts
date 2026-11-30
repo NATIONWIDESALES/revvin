@@ -24,6 +24,8 @@ export const LIFECYCLE_CATEGORIES: Record<string, LifecycleCategory> = {
   pro_no_import_d2: "setup",
   pro_no_ask_d7: "setup",
   cancel_feedback: "setup",
+  // Activity report on the owner's own profile, no Pro pitch inside.
+  weekly_digest: "setup",
   free_d5: "promo",
   free_d10: "promo",
   free_d14: "promo",
