@@ -46,6 +46,5 @@
 - Security dependency overrides pin patched transitive packages; deployment-specific remote imports must be reviewed separately. Why: a browser lockfile does not update remote edge dependencies.
 - Lazy/Vite recovery uses a 30s path guard and deferred chunk_reload reports (session correlated in build_id); crash stacks keep bounded file:line; main supplies missing ResizeObserver before rendering and Slider retains a fallback. Why: recover safely on every page in reduced-feature browsers.
 - signup_failed meta: signupErrors.ts reason only; chunk_reload never emails. Why: no free text; no deploy noise.
-- Marketplace broadcast requests reach Pro/trial owners at once and Free owners 2 hours later via quote_requests.visible_at plus a quote_first_look notification job; direct profile requests never pass through fn_quote_deliver_one. Why: first look is a Pro benefit without delaying direct customers.
-- Profile strength, weekly digest rules and upgrade-prompt conditions are pure modules in supabase/functions/_shared (profile-strength, upgrade-prompts, reward-suggest) re-exported to src/lib. Why: dashboard and emails cannot disagree.
-- Business views are counted only through fn_record_business_view into business_daily_views (business/day/kind/count, no visitor ids, bot and owner excluded). Why: real numbers without storing visitors.
+- Broadcast quotes: Pro/trial at once, Free after 2h (visible_at + quote_first_look job); direct requests never delayed. Why: Pro benefit without slowing direct customers.
+- Profile strength, weekly digest and upgrade-prompt rules live in pure _shared modules re-exported to src/lib; views counted only via fn_record_business_view (daily counts, no visitor ids). Why: one rule set, no visitor storage.
