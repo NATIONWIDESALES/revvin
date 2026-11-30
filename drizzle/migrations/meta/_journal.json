@@ -603,6 +603,13 @@
       "when": 1796059096560,
       "tag": "0085_earn_get_link_single_signature",
       "breakpoints": true
+    },
+    {
+      "idx": 86,
+      "version": "7",
+      "when": 1796059644085,
+      "tag": "0086_boost_requests_and_team_links",
+      "breakpoints": true
     }
   ]
 }

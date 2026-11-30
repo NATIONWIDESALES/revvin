@@ -36,6 +36,8 @@ const About = lazy(() => import("./pages/About"));
 const Earn = lazy(() => import("./pages/Earn"));
 const Claim = lazy(() => import("./pages/Claim"));
 const Me = lazy(() => import("./pages/Me"));
+const Boost = lazy(() => import("./pages/Boost"));
+const TeamMemberPage = lazy(() => import("./pages/TeamMemberPage"));
 const EarnMetro = lazy(() => import("./pages/EarnMetro"));
 const ReferrerProfile = lazy(() => import("./pages/ReferrerProfile"));
 const Auth = lazy(() => import("./pages/Auth"));
@@ -164,6 +166,8 @@ const App = ({ Router = BrowserRouter as RouterComponent, location }: { Router?:
                   <Route path="/earn" element={<Earn />} />
                   <Route path="/earn/:metro" element={<EarnMetro />} />
                   <Route path="/me" element={<Me />} />
+                  <Route path="/boost" element={<Boost />} />
+                  <Route path="/team/:token" element={<TeamMemberPage />} />
                   <Route path="/partners" element={<Partners />} />
                   <Route path="/partners/terms" element={<PartnerTerms />} />
                   <Route path="/partners/dashboard" element={<PartnerDashboard />} />

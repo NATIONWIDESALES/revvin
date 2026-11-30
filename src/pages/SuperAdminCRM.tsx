@@ -20,6 +20,7 @@ import ProspectsPanel from "@/components/admin/ProspectsPanel";
 import MetrosPanel from "@/components/admin/MetrosPanel";
 import SecurityPanel from "@/components/admin/SecurityPanel";
 import FailuresPanel from "@/components/admin/FailuresPanel";
+import BoostsPanel from "@/components/admin/BoostsPanel";
 import OwnershipReviewsPanel from "@/components/admin/OwnershipReviewsPanel";
 import { format } from "date-fns";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -136,7 +137,7 @@ const SuperAdminCRM = () => {
   const [stageFilter, setStageFilter] = useState("all");
   const [activeTab, setActiveTab] = useState(() => {
     const tab = new URLSearchParams(window.location.search).get("tab");
-    return tab === "failures" || tab === "ownership" ? tab : "overview";
+    return tab === "failures" || tab === "ownership" || tab === "boosts" ? tab : "overview";
   });
   const [expandedBiz, setExpandedBiz] = useState<Record<string, boolean>>({});
   const [bizReferrals, setBizReferrals] = useState<Record<string, Referral[]>>({});
@@ -496,6 +497,7 @@ const SuperAdminCRM = () => {
                   {businesses.filter(b => (b as any).account_status === "pending_approval").length > 0 && <span className="absolute -top-1 -right-1 h-4 w-4 rounded-full bg-destructive text-xs text-destructive-foreground flex items-center justify-center font-bold">{businesses.filter(b => (b as any).account_status === "pending_approval").length}</span>}
                 </TabsTrigger>
                 <TabsTrigger value="ownership" className="gap-1"><Shield className="h-3.5 w-3.5" /> Ownership reviews</TabsTrigger>
+                <TabsTrigger value="boosts" className="gap-1">Boosts</TabsTrigger>
                 <TabsTrigger value="payments" className="gap-1">
                   <DollarSign className="h-3.5 w-3.5" /> Payments
                 </TabsTrigger>
@@ -656,6 +658,7 @@ const SuperAdminCRM = () => {
               </TabsContent>
 
               <TabsContent value="ownership"><OwnershipReviewsPanel /></TabsContent>
+              <TabsContent value="boosts"><BoostsPanel /></TabsContent>
 
               {/* VERIFICATION TAB */}
               <TabsContent value="verification">

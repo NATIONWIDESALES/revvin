@@ -24,6 +24,7 @@ interface RewardRow {
   id: string;
   lead_id: string;
   referrer_name: string | null;
+  is_team?: boolean;
   referrer_contact: string | null;
   amount: number;
   status: "pending" | "paid";
@@ -149,7 +150,7 @@ const PayoutsPage = ({ businessId }: Props) => {
                 {filtered.map((r) => (
                   <tr key={r.id} className="grid min-w-0 rounded-lg border border-border bg-card p-3 md:table-row md:rounded-none md:border-0 md:border-t md:p-0">
                     <td className="block min-w-0 break-words px-4 py-3 md:table-cell">
-                      <div className="font-medium text-foreground">{r.referrer_name || "·"}</div>
+                      <div className="font-medium text-foreground">{r.referrer_name || "·"}</div>{r.is_team && <div className="text-xs font-semibold text-forest">Team reward</div>}
                       <div className="text-xs text-muted-foreground">{r.referrer_contact || ""}</div>
                     </td>
                     <td className="block min-w-0 break-words px-4 py-3 md:table-cell">

@@ -312,3 +312,36 @@ export function kitZip(files: Array<{ name: string; bytes: Uint8Array }>, assets
   entries["print-specs.txt"] = strToU8(printSpecsText(assets, slug));
   return zipSync(entries, { level: 0 });
 }
+
+/** Team member "ask me" card: member name and role, the member's own QR, the business name. */
+export async function renderTeamCardPdf(biz: SheetBusiness, member: { name: string; role?: string | null }, url: string): Promise<Uint8Array> {
+  const P = PT_PER_IN;
+  const W = 3.5 * P, H = 2 * P, pad = 0.16 * P;
+  const pdf = await PDFDocument.create();
+  pdf.setTitle(pdfSafe(`${biz.name} team card ${member.name}`));
+  pdf.setCreator("Revvin");
+  const page = pdf.addPage([W, H]);
+  page.setTrimBox(0, 0, W, H);
+  const bold = await pdf.embedFont(StandardFonts.HelveticaBold);
+  const reg = await pdf.embedFont(StandardFonts.Helvetica);
+  const pal = brandPalette(biz.brand_color);
+  page.drawRectangle({ x: 0, y: 0, width: W, height: H, color: hex(WHITE) });
+  page.drawRectangle({ x: 0, y: H - 0.12 * P, width: W, height: 0.12 * P, color: hex(pal.dark) });
+  const qrSize = 1.1 * P;
+  const qrX = W - pad - qrSize, qrTop = H - 0.12 * P - (H - 0.12 * P - qrSize) / 2;
+  drawQr(page, qrMatrix(url), qrX, qrTop, qrSize);
+  const textW = qrX - pad * 2;
+  const put = (t: string, y: number, size: number, font: PDFFont, color: string) => {
+    const fitted = fitSize(t, font, size, size * 0.6, textW, 1);
+    page.drawText(t, { x: pad, y, size: fitted, font, color: hex(color) });
+  };
+  const first = pdfSafe(member.name.trim().split(/\s+/)[0] ?? "");
+  put("Ask me about", H - 0.42 * P, 0.11 * P, bold, MUTED);
+  put("referrals", H - 0.62 * P, 0.17 * P, bold, INK);
+  put(first, H - 0.98 * P, 0.2 * P, bold, pal.amountOnWhite);
+  const role = pdfSafe(member.role?.trim() ?? "");
+  if (role) put(role, H - 1.16 * P, 0.1 * P, reg, MUTED);
+  put(pdfSafe(biz.name), 0.36 * P, 0.1 * P, bold, INK);
+  put("Scan to refer", 0.2 * P, 0.08 * P, reg, MUTED);
+  return pdf.save();
+}

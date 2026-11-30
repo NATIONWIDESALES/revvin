@@ -15,6 +15,7 @@ export const NAV_GROUPS: NavGroup[] = [
     { tab: "campaigns", label: "Ask your customers" },
     { tab: "profile", label: "Marketplace profile" },
     { tab: "referrers", label: "Referrers" },
+    { tab: "team", label: "Team" },
     { tab: "payouts", label: "Rewards" },
   ] },
   { title: "Your page", items: [

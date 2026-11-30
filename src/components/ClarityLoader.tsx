@@ -13,6 +13,7 @@ const ALLOWED = (path: string) =>
   !path.startsWith("/dashboard") &&
   !path.startsWith("/r/") &&
   !path.startsWith("/me") &&
+  !path.startsWith("/team/") &&
   !path.startsWith("/__");
 
 const ClarityLoader = () => {

@@ -10,6 +10,7 @@ import { useToast } from "@/hooks/use-toast";
 import { uploadUserImage } from "@/lib/imageUpload";
 import Stars from "@/components/profile/Stars";
 import { InvitedLabel } from "@/components/profile/ProfileParts";
+import BoostCard from "@/components/boost/BoostCard";
 import ProfileStrength from "@/components/dashboard/grow/ProfileStrength";
 import AskForReview from "@/components/dashboard/grow/AskForReview";
 import OwnershipCard, { useOwnershipState } from "@/components/dashboard/OwnershipCard";
@@ -139,6 +140,7 @@ export default function MarketplaceProfileTab({ businessId, isPro, isDemo, onGo 
       </div>
 
       {!isDemo && <ProfileStrength businessId={biz.id} isPro={isPro} onGo={onGo} reloadKey={photos.length + reviews.length} />}
+      {!isDemo && <BoostCard showResults={false} />}
 
       {ownership.state && <div id="ownership" className="scroll-mt-20"><OwnershipCard state={ownership.state} reload={ownership.reload} /></div>}
 

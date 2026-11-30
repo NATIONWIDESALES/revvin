@@ -155,6 +155,81 @@ export type Database = {
         }
         Relationships: []
       }
+      boost_requests: {
+        Row: {
+          business_id: string
+          clicks: number | null
+          created_at: string
+          ended_at: string | null
+          id: string
+          impressions: number | null
+          note: string | null
+          profile_views: number | null
+          quote_requests: number | null
+          referrals: number | null
+          service_area: string
+          spend: number | null
+          start_date: string
+          started_at: string | null
+          status: string
+          trade: string
+          updated_at: string
+        }
+        Insert: {
+          business_id: string
+          clicks?: number | null
+          created_at?: string
+          ended_at?: string | null
+          id?: string
+          impressions?: number | null
+          note?: string | null
+          profile_views?: number | null
+          quote_requests?: number | null
+          referrals?: number | null
+          service_area: string
+          spend?: number | null
+          start_date: string
+          started_at?: string | null
+          status?: string
+          trade: string
+          updated_at?: string
+        }
+        Update: {
+          business_id?: string
+          clicks?: number | null
+          created_at?: string
+          ended_at?: string | null
+          id?: string
+          impressions?: number | null
+          note?: string | null
+          profile_views?: number | null
+          quote_requests?: number | null
+          referrals?: number | null
+          service_area?: string
+          spend?: number | null
+          start_date?: string
+          started_at?: string | null
+          status?: string
+          trade?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "boost_requests_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "boost_requests_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses_public"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       business_daily_views: {
         Row: {
           business_id: string
@@ -491,6 +566,7 @@ export type Database = {
           stripe_customer_id: string | null
           stripe_subscription_id: string | null
           subscription_status: string | null
+          team_reward_amount: number | null
           testimonials: Json | null
           trigger_delay_hours: number
           trigger_email_enabled: boolean
@@ -576,6 +652,7 @@ export type Database = {
           stripe_customer_id?: string | null
           stripe_subscription_id?: string | null
           subscription_status?: string | null
+          team_reward_amount?: number | null
           testimonials?: Json | null
           trigger_delay_hours?: number
           trigger_email_enabled?: boolean
@@ -661,6 +738,7 @@ export type Database = {
           stripe_customer_id?: string | null
           stripe_subscription_id?: string | null
           subscription_status?: string | null
+          team_reward_amount?: number | null
           testimonials?: Json | null
           trigger_delay_hours?: number
           trigger_email_enabled?: boolean
@@ -3482,8 +3560,12 @@ export type Database = {
           created_at: string
           email: string | null
           id: string
+          is_team: boolean
+          member_token: string | null
           name: string
           phone: string | null
+          team_added_at: string | null
+          team_role: string | null
           token: string
         }
         Insert: {
@@ -3491,8 +3573,12 @@ export type Database = {
           created_at?: string
           email?: string | null
           id?: string
+          is_team?: boolean
+          member_token?: string | null
           name: string
           phone?: string | null
+          team_added_at?: string | null
+          team_role?: string | null
           token?: string
         }
         Update: {
@@ -3500,8 +3586,12 @@ export type Database = {
           created_at?: string
           email?: string | null
           id?: string
+          is_team?: boolean
+          member_token?: string | null
           name?: string
           phone?: string | null
+          team_added_at?: string | null
+          team_role?: string | null
           token?: string
         }
         Relationships: [
@@ -3555,6 +3645,7 @@ export type Database = {
           created_at: string
           created_notified_at: string | null
           id: string
+          is_team: boolean
           lead_id: string
           marked_paid_at: string | null
           paid_notified_at: string | null
@@ -3568,6 +3659,7 @@ export type Database = {
           created_at?: string
           created_notified_at?: string | null
           id?: string
+          is_team?: boolean
           lead_id: string
           marked_paid_at?: string | null
           paid_notified_at?: string | null
@@ -3581,6 +3673,7 @@ export type Database = {
           created_at?: string
           created_notified_at?: string | null
           id?: string
+          is_team?: boolean
           lead_id?: string
           marked_paid_at?: string | null
           paid_notified_at?: string | null
@@ -4311,6 +4404,11 @@ export type Database = {
         Args: { payload: Json; queue_name: string }
         Returns: number
       }
+      fn_admin_boost_update: {
+        Args: { p_id: string; p_results: Json; p_status: string }
+        Returns: boolean
+      }
+      fn_admin_boosts: { Args: never; Returns: Json }
       fn_admin_core_numbers: { Args: never; Returns: Json }
       fn_admin_failures: { Args: never; Returns: Json }
       fn_admin_metros: {
@@ -4347,6 +4445,20 @@ export type Database = {
       }
       fn_admin_update_business: {
         Args: { p_business_id: string; p_patch: Json }
+        Returns: Json
+      }
+      fn_boost_ready: { Args: { p_business_id: string }; Returns: string[] }
+      fn_boost_request: {
+        Args: {
+          p_note: string
+          p_service_area: string
+          p_start_date: string
+          p_trade: string
+        }
+        Returns: string
+      }
+      fn_boost_window_stats: {
+        Args: { p_business_id: string; p_from: string; p_to: string }
         Returns: Json
       }
       fn_bot_reason: {
@@ -4931,6 +5043,7 @@ export type Database = {
       fn_me_email_eligible: { Args: { p_email: string }; Returns: boolean }
       fn_monitor_health: { Args: never; Returns: Json }
       fn_monitor_scheduled_http: { Args: never; Returns: Json }
+      fn_my_boosts: { Args: never; Returns: Json }
       fn_my_joined_invites: { Args: never; Returns: Json }
       fn_my_referrals: { Args: never; Returns: Json }
       fn_my_reward_alerts: { Args: { p_on?: boolean }; Returns: Json }
@@ -5273,6 +5386,19 @@ export type Database = {
           email: string
         }[]
       }
+      fn_team_add_member: {
+        Args: {
+          p_email: string
+          p_name: string
+          p_phone: string
+          p_role: string
+        }
+        Returns: Json
+      }
+      fn_team_board: { Args: never; Returns: Json }
+      fn_team_member_page: { Args: { p_member_token: string }; Returns: Json }
+      fn_team_remove_member: { Args: { p_id: string }; Returns: boolean }
+      fn_team_set_reward: { Args: { p_amount: number }; Returns: boolean }
       fn_upgrade_signals: { Args: never; Returns: Json }
       fn_upsert_referrer: {
         Args: {
@@ -5286,8 +5412,12 @@ export type Database = {
           created_at: string
           email: string | null
           id: string
+          is_team: boolean
+          member_token: string | null
           name: string
           phone: string | null
+          team_added_at: string | null
+          team_role: string | null
           token: string
         }
         SetofOptions: {

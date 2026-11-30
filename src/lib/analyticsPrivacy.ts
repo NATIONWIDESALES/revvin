@@ -16,7 +16,7 @@ const PRODUCTION_HOSTS = new Set(["revvin.co", "www.revvin.co"]);
 const PUBLIC_PATHS = new Set([
   "/", "/pricing", "/how-it-works", "/for-businesses", "/for-referrers",
   "/browse", "/marketplace", "/sample", "/ask-kit", "/guides",
-  "/referral-programs", "/about-revvin-llm", "/trust", "/about", "/earn", "/claim", "/terms", "/privacy",
+  "/referral-programs", "/about-revvin-llm", "/trust", "/about", "/earn", "/claim", "/boost", "/terms", "/privacy",
   "/referral-agreement", "/docs/zapier",
   // Free toolkit. The tools never put input in the URL, so an approved path here
   // can only ever be one of these four fixed strings.
@@ -100,8 +100,11 @@ const MILESTONE_EVENTS = new Set([
   "upgrade_prompt_shown", "upgrade_prompt_clicked",
   // Referrer home on /me and business-to-business referring from /dashboard. No meta.
   "me_viewed", "earn_refer_started", "earn_link_created", "earn_invite_started", "earn_invite_shared",
+  // Boost requests on /boost and /dashboard, Team tab on /dashboard. No meta.
+  "boost_page_viewed", "boost_request_started", "boost_request_submitted",
+  "team_member_added", "team_link_shared", "team_leaderboard_viewed",
 ]);
-const MILESTONE_PATHS = new Set(["/signup", "/auth", "/welcome", "/dashboard", "/me"]);
+const MILESTONE_PATHS = new Set(["/signup", "/auth", "/welcome", "/dashboard", "/me", "/boost"]);
 
 /**
  * Signup form steps. Their own narrow lane: admitted only from the literal
@@ -182,7 +185,7 @@ const CAMPAIGN_SEGMENTS = new Set(["m24_plus", "m12_24", "m6_12", "recent", "unk
 export const LAUNCH_RECIPIENT_BUCKETS = ["1-10", "11-50", "51-200", "201-500"] as const;
 const RECIPIENT_BUCKETS = new Set<string>(LAUNCH_RECIPIENT_BUCKETS);
 export const recipientBucket = (n: number) => (n <= 10 ? "1-10" : n <= 50 ? "11-50" : n <= 200 ? "51-200" : "201-500");
-const PRINT_ASSET_SET = new Set(["yard-sign", "door-hanger", "invoice-insert", "card-back", "truck-magnet"]);
+const PRINT_ASSET_SET = new Set(["yard-sign", "door-hanger", "invoice-insert", "card-back", "truck-magnet", "team-ask-me-card"]);
 const INTAKE_METHOD_SET = new Set(["upload", "paste", "export_help", "send_us", "quick_add", "contact_picker"]);
 // Marketplace map zoom, bucketed. Card kind is one of two fixed strings.
 export const ZOOM_BUCKETS = ["continent", "region", "city", "street"] as const;
@@ -192,7 +195,7 @@ const CARD_KINDS = new Set(["business", "listing"]);
 const PUBLISH_SURFACES = new Set(["onboarding", "dashboard_banner", "share_tools", "checklist", "home_kit"]);
 const PUBLISH_REASONS = new Set<string>(PUBLISH_FAILURE_REASONS);
 const SIGNUP_REASONS = new Set<string>(SIGNUP_FAILURE_REASONS);
-export const UPGRADE_PROMPT_LABELS = ["first_look_delay", "profile_limit", "customer_cap", "launch_used"] as const;
+export const UPGRADE_PROMPT_LABELS = ["first_look_delay", "profile_limit", "customer_cap", "launch_used", "team_limit"] as const;
 const UPGRADE_PROMPT_SET = new Set<string>(UPGRADE_PROMPT_LABELS);
 export function safeAnalyticsMeta(event: string, context: AnalyticsContext, input?: Record<string, unknown>) {
   const demo = context.traffic === "demo" || event.startsWith("demo_") || input?.cta === "demo_signup";
@@ -217,7 +220,7 @@ export function safeAnalyticsMeta(event: string, context: AnalyticsContext, inpu
   return result;
 }
 
-const PUBLIC_EVENTS = new Set(["claim_page_viewed", "claim_search", "claim_result_clicked", "claim_add_clicked", "listing_quote_held", "listing_recommend_clicked", "home_find_business_search", "home_find_business_claim_click", "home_find_business_add_click", "marketplace_viewed", "marketplace_map_moved", "marketplace_card_clicked", "listing_viewed", "listing_claim_clicked", "listing_removal_requested", "listing_interest_clicked", "listing_interest_email", "earn_alert_signup", "quote_broadcast_sent", "quote_broadcast_saved", "page_viewed", "cta_clicked", "demo_started", "demo_completed", "sample_page_viewed", "email_lead_submitted", "referral_submitted", "referral_page_load_failed", "promo_popup_shown", "promo_cta_clicked", "pwa_install_cta_shown", "pwa_install_cta_clicked"]);
+const PUBLIC_EVENTS = new Set(["boost_page_viewed", "claim_page_viewed", "claim_search", "claim_result_clicked", "claim_add_clicked", "listing_quote_held", "listing_recommend_clicked", "home_find_business_search", "home_find_business_claim_click", "home_find_business_add_click", "marketplace_viewed", "marketplace_map_moved", "marketplace_card_clicked", "listing_viewed", "listing_claim_clicked", "listing_removal_requested", "listing_interest_clicked", "listing_interest_email", "earn_alert_signup", "quote_broadcast_sent", "quote_broadcast_saved", "page_viewed", "cta_clicked", "demo_started", "demo_completed", "sample_page_viewed", "email_lead_submitted", "referral_submitted", "referral_page_load_failed", "promo_popup_shown", "promo_cta_clicked", "pwa_install_cta_shown", "pwa_install_cta_clicked"]);
 export function analyticsEventAllowed(event: string, context: AnalyticsContext): boolean {
   if (context.traffic === "product") {
     if (SIGNUP_STEP_EVENTS.has(event)) return context.path === SIGNUP_PATH;

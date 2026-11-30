@@ -30,6 +30,9 @@ import QRCodeStyling from "qr-code-styling";
 import { useRef } from "react";
 import CustomersTab from "@/components/dashboard/CustomersTab";
 import ReferrersTab from "@/components/dashboard/ReferrersTab";
+import TeamTab from "@/components/team/TeamTab";
+import BoostCard from "@/components/boost/BoostCard";
+import { teamCredit } from "@/lib/team";
 import AutoAskTab from "@/components/dashboard/AutoAskTab";
 import CampaignsTab from "@/components/dashboard/CampaignsTab";
 import AdvancedSettings from "@/components/dashboard/AdvancedSettings";
@@ -108,6 +111,7 @@ interface Lead {
   status: string;
   notes: string | null;
   deal_value?: number | null;
+  referrer_id?: string | null;
   status_token?: string | null;
 }
 
@@ -164,6 +168,7 @@ const BusinessDashboard = () => {
     return () => { current = false; clearInterval(timer); window.removeEventListener("focus", refresh); };
   }, [biz?.id]);
   const [leads, setLeads] = useState<Lead[]>([]);
+  const [teamById, setTeamById] = useState<Record<string, { name: string; role: string | null }>>({});
   const [marketplaceReferrals, setMarketplaceReferrals] = useState<MarketplaceReferral[]>([]);
   const [offers, setOffers] = useState<OfferRow[]>([]);
   const [customersKey, setCustomersKey] = useState(0);
@@ -171,6 +176,15 @@ const BusinessDashboard = () => {
   const [contactStats, setContactStats] = useState<{ total: number; sent: number; pending: number }>({ total: 0, sent: 0, pending: 0 });
   const [searchParams, setSearchParams] = useSearchParams();
   const [activeTab, setActiveTab] = useState<DashTab>(resolveTab(searchParams.get("tab")));
+  // "via Mike, tech" on leads that came through a team member's link.
+  useEffect(() => {
+    if (!biz?.id || activeTab !== "leads") return;
+    let live = true;
+    void supabase.from("referrers").select("id, name, team_role").eq("business_id", biz.id).eq("is_team", true).then(({ data }) => {
+      if (live) setTeamById(Object.fromEntries((data ?? []).map((r) => [r.id, { name: r.name, role: r.team_role }])));
+    });
+    return () => { live = false; };
+  }, [biz?.id, activeTab]);
   const [showIosSteps, setShowIosSteps] = useState(false);
   const [loading, setLoading] = useState(true);
   const [showWelcome, setShowWelcome] = useState(searchParams.get("welcome") === "1");
@@ -426,6 +440,7 @@ const BusinessDashboard = () => {
           {!isPro && !biz.is_demo && contactStats.total >= FREE_CONTACT_LIMIT && (
             <div className="mt-6"><ProUpsell title={FREE_LIMIT_COPY.reachedTitle} body={PRO_COPY.customers.body} /></div>
           )}
+          {!biz.is_demo && <div className="mt-6"><BoostCard /></div>}
           {isLive && <div className="mt-6"><PushSettings businessId={biz.id} compact /></div>}
           <div className="mt-6 flex flex-wrap gap-2">
             <Button variant="outline" asChild>
@@ -454,6 +469,7 @@ const BusinessDashboard = () => {
       ))}
 
       {tab === "referrers" && <ReferrersTab publicUrl={publicUrl} />}
+      {tab === "team" && <TeamTab biz={biz} onGo={changeTab} />}
 
       {tab === "jobdone" && (!isLive ? (
         <LockedTab title="Publish your page to run the auto-ask" body="Once your referral page is live, logging a finished job schedules a personalized referral ask to that customer." />
@@ -476,7 +492,7 @@ const BusinessDashboard = () => {
           {!isLive && leads.length === 0 ? (
             <LockedTab title="No leads yet" body="Referrals land here once your page is live and customers start sending people your way." />
           ) : (
-            <LeadsTab leads={leads} reload={loadAll} />
+            <LeadsTab leads={leads} reload={loadAll} teamById={teamById} />
           )}
           {marketplaceReferrals.length > 0 && (
             <button type="button" onClick={() => changeTab("referrals")} className="mt-4 text-sm font-semibold text-primary">
@@ -506,7 +522,7 @@ const BusinessDashboard = () => {
 };
 
 const TAB_TITLE: Record<DashTab, string> = {
-  home: "Home", leads: "Leads", customers: "Customers", referrers: "Referrers", payouts: "Rewards",
+  home: "Home", team: "Team", leads: "Leads", customers: "Customers", referrers: "Referrers", payouts: "Rewards",
   page: "Edit page", share: "Print pack and QR", jobdone: "Job done asks", campaigns: "Ask your customers", profile: "Marketplace profile",
   reports: "Reports", account: "Settings", billing: "Billing", offers: "Offers",
   referrals: "Marketplace referrals", integrations: "Settings",
@@ -625,7 +641,7 @@ const OffersTab = ({ offers }: { offers: OfferRow[] }) => {
 };
 
 // ============= LEADS TAB =============
-const LeadsTab = ({ leads, reload }: { leads: Lead[]; reload: () => void }) => {
+const LeadsTab = ({ leads, reload, teamById = {} }: { leads: Lead[]; reload: () => void; teamById?: Record<string, { name: string; role: string | null }> }) => {
   const { toast } = useToast();
   const [expanded, setExpanded] = useState<string | null>(null);
   const [editingNotes, setEditingNotes] = useState<Record<string, string>>({});
@@ -812,7 +828,7 @@ const LeadsTab = ({ leads, reload }: { leads: Lead[]; reload: () => void }) => {
                       <div className="mt-3 text-sm md:hidden"><span className="text-muted-foreground">What they need:</span> {l.lead_need}</div>
                     </td>
                     <td className="order-1 block min-w-0 break-words py-2 md:table-cell md:px-4 md:py-3"><div className="font-medium text-foreground">{l.lead_name}</div><div className="text-xs text-muted-foreground">{l.lead_phone}</div></td>
-                    <td className="order-2 block min-w-0 break-words py-2 md:table-cell md:px-4 md:py-3"><span className="text-xs text-muted-foreground md:hidden">Referrer</span><div className="text-foreground">{l.referrer_name}</div><div className="text-xs text-muted-foreground">{l.referrer_email}</div></td>
+                    <td className="order-2 block min-w-0 break-words py-2 md:table-cell md:px-4 md:py-3"><span className="text-xs text-muted-foreground md:hidden">Referrer</span><div className="text-foreground">{l.referrer_name}</div>{l.referrer_id && teamById[l.referrer_id] && <div className="text-xs font-semibold text-forest" data-testid="lead-team-credit">{teamCredit(teamById[l.referrer_id])}</div>}<div className="text-xs text-muted-foreground">{l.referrer_email}</div></td>
                     <td className="order-4 block py-2 md:table-cell md:px-4 md:py-3">
                       <Select value={l.status} onValueChange={(v) => updateStatus(l.id, v)}>
                         <SelectTrigger aria-label={`Status for ${l.lead_name}`} className="h-11 w-full text-xs md:h-8 md:w-36"><SelectValue /></SelectTrigger>

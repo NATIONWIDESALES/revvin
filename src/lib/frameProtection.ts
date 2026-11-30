@@ -1,5 +1,5 @@
 export function protectedFramePath(path: string): boolean {
-  return /^\/(dashboard|welcome|me|__sa|__health|reset-password|auth|login|signup|checkout|billing|r|feedback|preview|earn|referrer)(\/|$)/.test(path) || path.startsWith("/partners/dashboard");
+  return /^\/(dashboard|welcome|me|__sa|__health|reset-password|auth|login|signup|checkout|billing|r|feedback|preview|earn|referrer|team)(\/|$)/.test(path) || path.startsWith("/partners/dashboard");
 }
 
 export function blockFramedPage(path: string, host: Window = window): boolean {

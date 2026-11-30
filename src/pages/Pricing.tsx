@@ -20,10 +20,9 @@ import {
 } from "@/components/ui/accordion";
 import { LAUNCH_PACKAGE_ENABLED } from "@/config/featureFlags";
 import { PRICE_TEXT, ANNUAL_TERMS_COPY, type BillingPlan } from "@/config/pricing";
-import LeadCaptureForm from "@/components/marketing/LeadCaptureForm";
 import HowPayoutsWork from "@/components/marketing/HowPayoutsWork";
 import WorksWithJobSoftware from "@/components/marketing/WorksWithJobSoftware";
-import { FREE_FEATURES, PRO_FEATURES, PLAN_SPLIT, FREE_CTA_LABEL, TRIAL_LINE } from "@/config/planFeatures";
+import { FREE_FEATURES, PRO_FEATURES, PLAN_SPLIT, FREE_CTA_LABEL, TRIAL_LINE, TEAM_FEATURE } from "@/config/planFeatures";
 import { SETUP_CALL_URL } from "@/config/setupCall";
 import { APP_ID, ORG_ID, SITE_URL } from "@/config/brand";
 import { MONTHLY_PRICE, ANNUAL_PRICE } from "@/config/pricing";
@@ -227,16 +226,13 @@ const Pricing = () => {
               <PlanFeatureList features={PRO_FEATURES} />
             </div>
 
-            {/* Team, not built yet. Waitlist only. */}
-            <div className="relative flex min-w-0 flex-col rounded-[18px] border border-dashed border-line bg-transparent p-8 md:col-span-2 lg:col-span-1">
+            {/* Team: included in Pro, Free can try one member. */}
+            <div className="relative flex min-w-0 flex-col rounded-[18px] border border-line bg-transparent p-8 md:col-span-2 lg:col-span-1">
               <p className="font-display text-2xl font-bold text-forest">Team</p>
-              <h2 className="mt-1 text-xl">Coming soon</h2>
-              <p className="mt-6 text-sm text-muted-foreground">
-                Rep and tech links with a leaderboard, so everyone on your crew can share their own link. Not available yet.
-              </p>
-              <div className="mt-6">
-                <LeadCaptureForm source="team_waitlist" idPrefix="team" submitLabel="Join the waitlist" />
-              </div>
+              <h2 className="mt-1 text-xl">Included in Pro</h2>
+              <p className="mt-6 text-sm text-muted-foreground">{TEAM_FEATURE.description}</p>
+              <p className="mt-3 text-sm text-muted-foreground">Free includes 1 team member so you can try it.</p>
+              <Button asChild variant="outline" className="mt-6 h-11"><Link to="/dashboard?tab=team">Add your team</Link></Button>
             </div>
           </div>
 

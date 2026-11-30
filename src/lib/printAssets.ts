@@ -99,3 +99,17 @@ export const PRINT_ASSETS: PrintAsset[] = [
 
 export const getPrintAsset = (id: string | undefined) =>
   PRINT_ASSETS.find((a) => a.id === id) ?? null;
+
+/** Team member "ask me" card. Kept out of PRINT_ASSETS so the business kit zip is unchanged; one per member from the Team tab. */
+export const TEAM_CARD_ASSET: PrintAsset = {
+  id: "team-ask-me-card",
+  name: "Team \"ask me\" card",
+  widthIn: 3.5,
+  heightIn: 2,
+  qrIn: 1.1,
+  headlineIn: 0.17,
+  scanDistance: "close up, in the hand",
+  where: "Handed over by a team member at the end of a job, or clipped to their badge.",
+  say: "\"If you know anyone who needs the same job, scan my code. It tells us you sent them.\"",
+  printNote: "Print at 3.5 by 2 inches on 14pt card, like a business card.",
+};

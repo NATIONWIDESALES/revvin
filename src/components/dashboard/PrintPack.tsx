@@ -8,7 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useToast } from "@/hooks/use-toast";
-import { PRINT_ASSETS, type PrintAsset } from "@/lib/printAssets";
+import { PRINT_ASSETS, TEAM_CARD_ASSET, type PrintAsset } from "@/lib/printAssets";
 import AssetSheet, { type SheetBusiness } from "@/components/print/AssetSheet";
 import { kitZipName, printFileName } from "@/lib/printKit";
 import { track } from "@/lib/track";
@@ -150,6 +150,8 @@ const PrintPack = ({ biz, publicUrl, businessId, onDownloaded }: Props) => {
         </Button>
       </div>
       {failed.kit && <p className="mt-2 text-sm text-muted-foreground">Open each piece below, choose Print, then Save as PDF.</p>}
+
+      <p className="mt-4 text-sm text-muted-foreground" data-testid="team-card-note">{TEAM_CARD_ASSET.name}: a {TEAM_CARD_ASSET.widthIn} by {TEAM_CARD_ASSET.heightIn} inch card with a team member's own QR. Download one for each member from <a className="font-semibold underline" href="/dashboard?tab=team">Team</a>.</p>
 
       <div className="mt-5 grid items-start gap-5 sm:grid-cols-2">
         {PRINT_ASSETS.map((asset) => {

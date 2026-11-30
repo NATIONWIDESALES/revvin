@@ -4,11 +4,11 @@
 export type DashTab =
   | "home" | "leads" | "customers" | "referrers" | "payouts"
   | "page" | "share" | "jobdone" | "campaigns" | "reports"
-  | "account" | "billing" | "offers" | "referrals" | "integrations" | "profile";
+  | "account" | "billing" | "offers" | "referrals" | "integrations" | "profile" | "team";
 
 export const VALID_TABS: DashTab[] = [
   "home", "leads", "customers", "referrers", "payouts", "page", "share", "jobdone",
-  "campaigns", "reports", "account", "billing", "offers", "referrals", "integrations", "profile",
+  "campaigns", "reports", "account", "billing", "offers", "referrals", "integrations", "profile", "team",
 ];
 
 /** Older links used names that now live elsewhere in the rail. */

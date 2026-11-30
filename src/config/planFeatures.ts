@@ -75,6 +75,10 @@ export const PRO_FEATURES = [
     label: "First look at marketplace quote requests",
     description: "Quote requests sent to several businesses through the Revvin marketplace reach Pro businesses right away and Free businesses 2 hours later.",
   },
+  {
+    label: "Team links and leaderboard",
+    description: "Every tech, rep and office member gets their own referral link, QR card and page, with a leaderboard and an optional team reward you pay directly.",
+  },
 ] as const satisfies readonly PlanFeature[];
 
 /**
@@ -149,3 +153,7 @@ export const PLAN_SPLIT = {
   proDetail: "Unlimited customers, unlimited launch campaigns to your whole list, an automatic review and referral ask after every job through Job done, job software, API or Zapier, win-back email campaigns, ROI reporting and monthly recap, and custom page branding.",
   proLead: "Revvin keeps asking for you: unlimited campaigns to your whole list, from your business name, and an automatic ask after every job.",
 } as const;
+
+export const TEAM_FEATURE = PRO_FEATURES.find((f) => f.label === "Team links and leaderboard")!;
+/** Team members a Free business can add to try Team. */
+export const FREE_TEAM_MEMBERS = 1;
