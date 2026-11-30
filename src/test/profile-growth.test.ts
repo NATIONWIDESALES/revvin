@@ -19,11 +19,15 @@ describe("broken rewards are rejected", () => {
 
 describe("profile strength", () => {
   const base = { photos: 0, contacts: 0, reviews: 0 };
-  it("lists the nine lines and completes them from real values", () => {
+  it("lists the ten lines and completes them from real values", () => {
     const empty = profileStrength(base);
-    expect(empty.total).toBe(9); expect(empty.done).toBe(0);
-    const full = profileStrength({ logo_url: "x", services: ["Roof"], hours: { mon: "8-5" }, service_area: "Boise", offer_amount: "$250", ownership_status: "verified", photos: 3, contacts: 1, reviews: 1 });
-    expect(full.done).toBe(9); expect(full.next).toBeNull();
+    expect(empty.total).toBe(10); expect(empty.done).toBe(0);
+    const full = profileStrength({ logo_url: "x", services: ["Roof"], hours: { mon: "8-5" }, service_area: "Boise", offer_amount: "$250", ownership_status: "verified", site_opened_at: "2026-11-30T00:00:00Z", photos: 3, contacts: 1, reviews: 1 });
+    expect(full.done).toBe(10); expect(full.next).toBeNull();
+  });
+  it("website line completes only once the owner opened or shared it", () => {
+    expect(profileStrength(base).lines.find((l) => l.key === "website")?.done).toBe(false);
+    expect(profileStrength({ ...base, site_opened_at: "2026-11-30T00:00:00Z" }).lines.find((l) => l.key === "website")?.done).toBe(true);
   });
   it("regulated trades have no reward line", () => expect(profileStrength({ ...base, restricted: true }).lines.some((l) => l.key === "reward")).toBe(false));
   it("payoffs make no performance claims", () => {

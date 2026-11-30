@@ -15,7 +15,7 @@ export function useStrength(businessId: string, isPro: boolean, reloadKey = 0) {
     let live = true;
     void (async () => {
       const [{ data: b }, { data: sig }] = await Promise.all([
-        supabase.from("businesses").select("logo_url,services,hours,service_area,offer_amount,ownership_status,category").eq("id", businessId).limit(1),
+        supabase.from("businesses").select("logo_url,services,hours,service_area,offer_amount,ownership_status,category,site_opened_at").eq("id", businessId).limit(1),
         supabase.rpc("fn_upgrade_signals"),
       ]);
       const row = b?.[0];

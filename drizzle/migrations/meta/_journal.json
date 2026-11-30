@@ -610,6 +610,20 @@
       "when": 1796059644085,
       "tag": "0086_boost_requests_and_team_links",
       "breakpoints": true
+    },
+    {
+      "idx": 87,
+      "version": "7",
+      "when": 1796061502425,
+      "tag": "0087_business_mini_website",
+      "breakpoints": true
+    },
+    {
+      "idx": 88,
+      "version": "7",
+      "when": 1796061755693,
+      "tag": "0088_site_sitemap_index_approved",
+      "breakpoints": true
     }
   ]
 }

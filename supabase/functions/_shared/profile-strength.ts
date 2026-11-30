@@ -3,10 +3,12 @@
 // worker share one definition and vitest covers it.
 import { rewardProblem } from "./reward-suggest.ts";
 
-export type StrengthKey = "logo" | "photos" | "services" | "hours" | "service_area" | "reward" | "customer" | "review" | "ownership";
+export type StrengthKey = "logo" | "photos" | "services" | "hours" | "service_area" | "reward" | "customer" | "review" | "ownership" | "website";
 export interface StrengthInput {
   logo_url?: string | null; services?: string[] | null; hours?: unknown; service_area?: string | null;
   offer_amount?: string | null; ownership_status?: string | null; restricted?: boolean;
+  /** Set the first time the owner opens, copies or shares their website. */
+  site_opened_at?: string | null;
   photos: number; contacts: number; reviews: number; isPro?: boolean;
 }
 export interface StrengthLine { key: StrengthKey; label: string; payoff: string; done: boolean; tab: "profile" | "customers" | "home"; anchor?: string }
@@ -25,13 +27,14 @@ export function profileStrength(b: StrengthInput): { lines: StrengthLine[]; done
     { key: "customer", label: "Add your first customer", payoff: "Lets Revvin send your referral ask for you.", done: b.contacts > 0, tab: "customers" },
     { key: "review", label: "Collect your first review", payoff: "Shows on your marketplace profile.", done: b.reviews > 0, tab: "profile", anchor: "ask-review" },
     { key: "ownership", label: "Verify you own this business", payoff: "Unlocks your owner badge and marketplace quote requests.", done: b.ownership_status === "verified", tab: "profile", anchor: "ownership" },
+    { key: "website", label: "Open or share your website", payoff: "Your profile doubles as a one-page website you can send to customers.", done: !!b.site_opened_at, tab: "home", anchor: "your-website" },
   ];
   const done = lines.filter((l) => l.done).length;
   return { lines, done, total: lines.length, percent: Math.round((done / lines.length) * 100), next: lines.find((l) => !l.done) ?? null };
 }
 
-export interface WeekStats { profile_views: number; referral_views: number; quote_requests: number; referrals: number; new_reviews: number }
-export const weekActivity = (s: WeekStats) => s.profile_views + s.referral_views + s.quote_requests + s.referrals + s.new_reviews;
+export interface WeekStats { profile_views: number; referral_views: number; site_views?: number; quote_requests: number; referrals: number; new_reviews: number }
+export const weekActivity = (s: WeekStats) => s.profile_views + s.referral_views + Number(s.site_views ?? 0) + s.quote_requests + s.referrals + s.new_reviews;
 
 /** Skip only when there was no activity AND nothing is left to complete. */
 export const shouldSendWeekly = (s: WeekStats, remaining: number) => weekActivity(s) > 0 || remaining > 0;

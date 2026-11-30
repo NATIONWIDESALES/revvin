@@ -74,6 +74,7 @@ export const FUNNEL_EVENTS = [
   "upgrade_prompt_shown", "upgrade_prompt_clicked",
   "earn_search", "earn_card_clicked", "earn_refer_started", "earn_link_created", "earn_invite_started", "earn_invite_shared", "me_viewed",
   "boost_page_viewed", "boost_request_started", "boost_request_submitted", "team_member_added", "team_link_shared", "team_leaderboard_viewed",
+  "site_viewed", "site_call_clicked", "site_quote_started", "site_share_clicked", "site_style_changed", "domain_request_submitted",
 ] as const;
 
 export type FunnelEvent = (typeof FUNNEL_EVENTS)[number];

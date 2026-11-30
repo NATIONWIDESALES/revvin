@@ -37,6 +37,10 @@ export const FREE_FEATURES = [
     description: "Ask any customer from your own phone or email app whenever you like.",
   },
   {
+    label: "One-page website from your profile",
+    description: "A clean website at revvin.co/site with your logo, call button, services, 3 photos and 3 reviews, and a small Free website by Revvin link.",
+  },
+  {
     label: "Marketplace profile with logo, 3 photos and 3 reviews shown",
     description: "Your business profile in the Revvin marketplace, with reviews collected from your own customers and a link to your referral page.",
   },
@@ -74,6 +78,10 @@ export const PRO_FEATURES = [
   {
     label: "First look at marketplace quote requests",
     description: "Quote requests sent to several businesses through the Revvin marketplace reach Pro businesses right away and Free businesses 2 hours later.",
+  },
+  {
+    label: "Website on your own domain",
+    description: "Your one-page website without the Revvin link, with your full gallery and every review, and a request to use your own domain. The domain is bought from a registrar and is not included.",
   },
   {
     label: "Team links and leaderboard",
@@ -153,6 +161,10 @@ export const PLAN_SPLIT = {
   proDetail: "Unlimited customers, unlimited launch campaigns to your whole list, an automatic review and referral ask after every job through Job done, job software, API or Zapier, win-back email campaigns, ROI reporting and monthly recap, and custom page branding.",
   proLead: "Revvin keeps asking for you: unlimited campaigns to your whole list, from your business name, and an automatic ask after every job.",
 } as const;
+
+/** Website card lines, one per plan. */
+export const WEBSITE_FREE_LINE = "Free shows 3 photos and 3 reviews and a small Free website by Revvin link. Pro shows your full gallery and every review, without the link.";
+export const WEBSITE_PRO_LINE = "Pro shows your full gallery and every review, with no Revvin link.";
 
 export const TEAM_FEATURE = PRO_FEATURES.find((f) => f.label === "Team links and leaderboard")!;
 /** Team members a Free business can add to try Team. */

@@ -6,6 +6,7 @@ import { useToast } from "@/hooks/use-toast";
 import { FREE_CONTACT_LIMIT } from "@/config/planFeatures";
 import ReferralKitHome from "@/components/dashboard/ReferralKitHome";
 import ProfileStrength, { useStrength } from "@/components/dashboard/grow/ProfileStrength";
+import WebsiteCard from "@/components/dashboard/WebsiteCard";
 import WeekCard from "@/components/dashboard/grow/WeekCard";
 import AskForReview from "@/components/dashboard/grow/AskForReview";
 import UpgradePrompts from "@/components/dashboard/grow/UpgradePrompts";
@@ -126,6 +127,7 @@ const HomeView = ({ businessId, businessName, slug, publicUrl, isPro, isDemo, se
       <UpgradePrompts isPro={isPro} onGo={onGo} />
       <WeekCard businessId={businessId} nextStep={strength?.next?.label ?? null} />
       <ProfileStrength businessId={businessId} isPro={isPro} onGo={onGo} />
+      <WebsiteCard businessId={businessId} slug={slug} businessName={businessName} isPro={isPro} onGo={onGo} />
       <section className="rounded-[14px] border border-line bg-card p-5">
         <h2 className="text-lg font-bold text-forest">Reviews</h2>
         <p className="mb-3 text-sm text-muted-foreground">Send a review link from your phone. Published reviews show on your marketplace profile.</p>

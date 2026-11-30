@@ -3,6 +3,7 @@ import { render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { computeStats, leadsToCall, nextStep, resolveTab, setupDone, type SetupState } from "@/lib/dashboardHome";
 
+vi.mock("@/components/dashboard/WebsiteCard", () => ({ default: () => null }));
 vi.mock("@/integrations/supabase/client", () => {
   const chain: any = { select: () => chain, eq: () => Promise.resolve({ data: [] }) };
   return { supabase: { from: () => chain, rpc: () => Promise.resolve({ data: [] }) } };

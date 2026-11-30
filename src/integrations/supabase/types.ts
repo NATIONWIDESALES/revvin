@@ -557,6 +557,9 @@ export type Database = {
           services: string[] | null
           show_on_earn: boolean
           signup_notified_at: string | null
+          site_header: string | null
+          site_opened_at: string | null
+          site_style: string | null
           slug: string | null
           social_links: Json | null
           state: string | null
@@ -643,6 +646,9 @@ export type Database = {
           services?: string[] | null
           show_on_earn?: boolean
           signup_notified_at?: string | null
+          site_header?: string | null
+          site_opened_at?: string | null
+          site_style?: string | null
           slug?: string | null
           social_links?: Json | null
           state?: string | null
@@ -729,6 +735,9 @@ export type Database = {
           services?: string[] | null
           show_on_earn?: boolean
           signup_notified_at?: string | null
+          site_header?: string | null
+          site_opened_at?: string | null
+          site_style?: string | null
           slug?: string | null
           social_links?: Json | null
           state?: string | null
@@ -1290,6 +1299,51 @@ export type Database = {
           is_chain?: boolean | null
         }
         Relationships: []
+      }
+      domain_requests: {
+        Row: {
+          business_id: string
+          created_at: string
+          domain: string
+          id: string
+          notes: string | null
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          business_id: string
+          created_at?: string
+          domain: string
+          id?: string
+          notes?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          business_id?: string
+          created_at?: string
+          domain?: string
+          id?: string
+          notes?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "domain_requests_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "domain_requests_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses_public"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       email_leads: {
         Row: {
@@ -4410,6 +4464,11 @@ export type Database = {
       }
       fn_admin_boosts: { Args: never; Returns: Json }
       fn_admin_core_numbers: { Args: never; Returns: Json }
+      fn_admin_domain_requests: { Args: never; Returns: Json }
+      fn_admin_domain_update: {
+        Args: { p_id: string; p_notes: string; p_status: string }
+        Returns: boolean
+      }
       fn_admin_failures: { Args: never; Returns: Json }
       fn_admin_metros: {
         Args: never
@@ -4923,6 +4982,7 @@ export type Database = {
           count: number
         }[]
       }
+      fn_domain_request: { Args: { p_domain: string }; Returns: string }
       fn_earn_businesses: {
         Args: { p_metro_slug: string }
         Returns: {
@@ -5335,6 +5395,23 @@ export type Database = {
         Returns: {
           published: boolean
           slug: string
+        }[]
+      }
+      fn_site: { Args: { p_slug: string }; Returns: Json }
+      fn_site_eligible: {
+        Args: { b: Database["public"]["Tables"]["businesses"]["Row"] }
+        Returns: boolean
+      }
+      fn_site_mark_opened: { Args: never; Returns: boolean }
+      fn_site_settings: {
+        Args: { p_header: string; p_style: string }
+        Returns: boolean
+      }
+      fn_site_sitemap: {
+        Args: never
+        Returns: {
+          slug: string
+          updated_at: string
         }[]
       }
       fn_slug_available: { Args: { p_slug: string }; Returns: boolean }

@@ -3,12 +3,13 @@ import { Text } from 'npm:@react-email/components@0.0.22'
 import type { TemplateEntry } from './registry.ts'
 import { RevvinShell, ctaButton, heading, paragraph } from './revvin-shell.tsx'
 
-interface Stats { profile_views: number; referral_views: number; quote_requests: number; referrals: number; new_reviews: number }
+interface Stats { profile_views: number; referral_views: number; site_views?: number; quote_requests: number; referrals: number; new_reviews: number }
 interface Props { businessName?: string; stats?: Stats; nextStep?: string | null; dashboardUrl?: string; unsubscribeUrl?: string }
 
 const LINES: [keyof Stats, string][] = [
   ['profile_views', 'Marketplace profile views'],
   ['referral_views', 'Referral page views'],
+  ['site_views', 'Website views'],
   ['quote_requests', 'Quote requests'],
   ['referrals', 'Referrals'],
   ['new_reviews', 'New reviews'],
@@ -40,7 +41,7 @@ export const template = {
   displayName: 'Weekly profile digest',
   previewData: {
     businessName: 'Summit Roofing',
-    stats: { profile_views: 4, referral_views: 2, quote_requests: 1, referrals: 0, new_reviews: 0 },
+    stats: { profile_views: 4, referral_views: 2, site_views: 3, quote_requests: 1, referrals: 0, new_reviews: 0 },
     nextStep: 'Add 3 photos of your work. Fills the photo row on your marketplace profile.',
     dashboardUrl: 'https://revvin.co/dashboard',
     unsubscribeUrl: 'https://revvin.co/unsubscribe?token=sample',

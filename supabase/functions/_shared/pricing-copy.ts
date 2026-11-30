@@ -35,6 +35,7 @@ export const PRO_FEATURE_LABELS: string[] = [
   "Custom page branding",
   "Full marketplace profile: cover photo, photo gallery, all reviews with stars, quote requests, featured placement, no competitors on your page",
   "First look at marketplace quote requests",
+  "Website on your own domain",
   "Team links and leaderboard",
 ];
 

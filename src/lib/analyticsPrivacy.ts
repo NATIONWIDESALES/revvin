@@ -48,6 +48,7 @@ function approvedPath(path: string): string | null {
   if (/^\/r\/(?!status$)[a-z0-9-]{1,80}$/.test(normalized)) return "/r/:business";
   if (/^\/earn\/[a-z0-9-]{1,40}$/.test(normalized)) return "/earn/:metro";
   if (/^\/b\/[a-z0-9-]{1,100}$/.test(normalized)) return "/b/:listing";
+  if (/^\/site\/[a-z0-9-]{1,100}$/.test(normalized)) return "/site/:business";
   if (/^\/offer\/[a-z0-9-]{1,80}(?:\/[a-z0-9-]{1,80})?$/.test(normalized)) return "/offer/:offer";
   return null;
 }
@@ -103,6 +104,8 @@ const MILESTONE_EVENTS = new Set([
   // Boost requests on /boost and /dashboard, Team tab on /dashboard. No meta.
   "boost_page_viewed", "boost_request_started", "boost_request_submitted",
   "team_member_added", "team_link_shared", "team_leaderboard_viewed",
+  // Website card on /dashboard. No meta.
+  "site_share_clicked", "site_style_changed", "domain_request_submitted",
 ]);
 const MILESTONE_PATHS = new Set(["/signup", "/auth", "/welcome", "/dashboard", "/me", "/boost"]);
 
@@ -220,7 +223,7 @@ export function safeAnalyticsMeta(event: string, context: AnalyticsContext, inpu
   return result;
 }
 
-const PUBLIC_EVENTS = new Set(["boost_page_viewed", "claim_page_viewed", "claim_search", "claim_result_clicked", "claim_add_clicked", "listing_quote_held", "listing_recommend_clicked", "home_find_business_search", "home_find_business_claim_click", "home_find_business_add_click", "marketplace_viewed", "marketplace_map_moved", "marketplace_card_clicked", "listing_viewed", "listing_claim_clicked", "listing_removal_requested", "listing_interest_clicked", "listing_interest_email", "earn_alert_signup", "quote_broadcast_sent", "quote_broadcast_saved", "page_viewed", "cta_clicked", "demo_started", "demo_completed", "sample_page_viewed", "email_lead_submitted", "referral_submitted", "referral_page_load_failed", "promo_popup_shown", "promo_cta_clicked", "pwa_install_cta_shown", "pwa_install_cta_clicked"]);
+const PUBLIC_EVENTS = new Set(["site_viewed", "site_call_clicked", "site_quote_started", "boost_page_viewed", "claim_page_viewed", "claim_search", "claim_result_clicked", "claim_add_clicked", "listing_quote_held", "listing_recommend_clicked", "home_find_business_search", "home_find_business_claim_click", "home_find_business_add_click", "marketplace_viewed", "marketplace_map_moved", "marketplace_card_clicked", "listing_viewed", "listing_claim_clicked", "listing_removal_requested", "listing_interest_clicked", "listing_interest_email", "earn_alert_signup", "quote_broadcast_sent", "quote_broadcast_saved", "page_viewed", "cta_clicked", "demo_started", "demo_completed", "sample_page_viewed", "email_lead_submitted", "referral_submitted", "referral_page_load_failed", "promo_popup_shown", "promo_cta_clicked", "pwa_install_cta_shown", "pwa_install_cta_clicked"]);
 export function analyticsEventAllowed(event: string, context: AnalyticsContext): boolean {
   if (context.traffic === "product") {
     if (SIGNUP_STEP_EVENTS.has(event)) return context.path === SIGNUP_PATH;

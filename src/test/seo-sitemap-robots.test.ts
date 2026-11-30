@@ -69,16 +69,19 @@ describe("robots.txt", () => {
 
 describe("generated sitemap", () => {
   const xml = renderSitemap(
-    buildSitemapEntries({ buildDate: "2026-10-29", businesses: [{ slug: "good-roof", updated_at: "2026-10-01T00:00:00Z" }], metros: ["fraser-valley"] }),
+    buildSitemapEntries({ buildDate: "2026-10-29", businesses: [{ slug: "good-roof", updated_at: "2026-10-01T00:00:00Z" }], sites: [{ slug: "good-roof", updated_at: "2026-10-02T00:00:00Z" }, { slug: "Bad Slug" }], metros: ["fraser-valley"] }),
   );
   it("contains the key pages and live extras", () => {
     for (const p of ["/", "/about", "/earn", "/pricing"]) expect(xml).toContain(`<loc>https://revvin.co${p}</loc>`);
     expect(xml).toContain("<loc>https://revvin.co/r/good-roof</loc>");
     expect(xml).toContain("<lastmod>2026-10-01</lastmod>");
     expect(xml).toContain("<loc>https://revvin.co/earn/fraser-valley</loc>");
+    expect(xml).toContain("<loc>https://revvin.co/site/good-roof</loc>");
+    expect(xml).toContain("<lastmod>2026-10-02</lastmod>");
+    expect(xml).not.toContain("Bad Slug");
   });
-  it("every URL has a lastmod and no noindex, redirect or private route appears", () => {
-    expect(count(xml, /<url>/g)).toBe(count(xml, /<lastmod>/g));
+  it("no lastmod comes from the build date and no noindex, redirect or private route appears", () => {
+    expect(xml).not.toContain("<lastmod>2026-10-29</lastmod>");
     for (const r of PRERENDER_ROUTES.filter((x) => x.noindex || x.redirectTo)) {
       expect(xml).not.toContain(`<loc>https://revvin.co${r.path}</loc>`);
     }

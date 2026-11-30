@@ -16,7 +16,7 @@
 - Meta registration IDs and payload construction share the pure _shared/meta-registration module; server transport goes only through the linked Meta ads connection gateway (no Meta token in app code) and hashed email stays disabled. Why: browser/server dedup must agree without exposing credentials or enabling unapproved matching.
 - Meta signup eligibility requires a known home-service signup_trade and excludes demos without requiring a business row; metadata never grants access. Why: only qualified signups train ads.
 - Meta click handoff forwards only a validated session fbclid after permission; signup/welcome preview URLs are cleaned only after verified session storage. Why: attribution must not expose personal preview data or lose the fallback handoff.
-- Meta bridges survive eligible SPA navigation; departing bridges drain only already-authorized events until SDK dispatch acknowledgments or a five-second deadline, with independent immediate withdrawal listeners. Why: navigation must not discard queued conversions or let grace periods bypass refusal; acknowledgments do not prove Meta receipt.
+- Meta bridges survive eligible SPA navigation; departing ones drain only authorized events (ack or 5s), withdrawal stays immediate. Why: keep queued conversions without bypassing refusal.
 
 - Security-sensitive submissions and referrer actions use bounded, ownership-checking RPCs; unrestricted writer functions remain service-only. Why: public and authenticated clients cannot forge audit, notification, lead identity or job-ask records.
 - Referrer email trust requires an OTP session or a completed email challenge, not auto-confirmed password signup. Why: preserve instant business signup without exposing another person's referrals.
@@ -29,7 +29,7 @@
 - Temporary sale UI starts hidden and reads server-clock state from checkout GET; promo.ts selects one version-gated coupon. Why: cached pages and client clocks cannot extend sale pricing or stack discounts.
 - Billing pickers share useBillingPlan; pending and explicit choices override asynchronous sale defaults. Why: sale refreshes must not change a customer's selected billing period.
 - Sale chrome lives above navigation in Layout with an explicit marketing/owner route gate; the first-visit dialog is lazy and browser-only. Why: referrer routes and prerendered documents must never show SaaS sale interruptions.
-- Sale popup paid-ad suppression is a session-only boolean in salePresentation, with an in-memory fallback; banner eligibility is independent. Why: paid landing visits must not trigger upgrade interruptions later in navigation or retain click identifiers.
+- Sale popup paid-ad suppression is a session-only boolean in salePresentation (in-memory fallback); banner is independent. Why: no later interruptions or stored click IDs.
 - Automatic job asks use fn_effective_plan at creation and immediately before scheduled delivery; paused rows and connections remain stored. Why: trial expiry cannot silently send a Pro-only ask.
 - Pricing FAQ pairs live in shared content consumed by the page and prerender route; collapsed answers stay mounted but hidden. Why: static HTML and FAQPage schema must describe the same accessible answers.
 - Lifecycle Pro email copy uses trialEmailData from stored plan and future trial end, independently of effective-plan selection. Why: free trials must not be described as purchases without changing delivery rules.
@@ -44,6 +44,7 @@
 - Admin access uses caller-scoped has_role with live verified TOTP factors and JWT AAL2; the UI gates before mounting admin data and allows enrollment before the first verified factor. Why: service-role lookups bypass user assurance and must not authorize admin actions.
 - Private and referral routes block framing before initial React render and on SPA navigation. Why: client guards compensate for missing host frame headers, and no referral embedding feature exists.
 - Security dependency overrides pin patched transitive packages; deployment-specific remote imports must be reviewed separately. Why: a browser lockfile does not update remote edge dependencies.
-- Lazy/Vite recovery uses a 30s path guard and deferred chunk_reload reports (session correlated in build_id); crash stacks keep bounded file:line; main supplies missing ResizeObserver before rendering and Slider retains a fallback. Why: recover safely on every page in reduced-feature browsers.
+- Lazy/Vite recovery: 30s path guard, deferred chunk_reload reports, bounded file:line stacks, ResizeObserver fallback. Why: safe recovery in reduced-feature browsers.
 - signup_failed meta: signupErrors.ts reason only; chunk_reload never emails. Why: no free text; no deploy noise.
 - Broadcast quotes reach Free 2h after Pro (visible_at, quote_first_look job); growth rules live in pure _shared modules. Why: Pro benefit, one rule set.
+- /site/:slug uses fn_site plus src/lib/site.ts (shared with prerender); eligibility only in fn_site_eligible. Why: page, sitemap and heads agree.

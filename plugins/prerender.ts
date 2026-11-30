@@ -12,6 +12,7 @@ import { buildSsrRenderer, type SsrRender } from "./ssr";
 import { FREE_FEATURES, PRO_FEATURES } from "../src/config/planFeatures";
 import { assertPublicBrand, validatePublicBrandSources } from "../src/content/publicBrandGuard";
 import { buildBusinessManifest, businessManifestPath } from "../src/lib/webManifest";
+import { siteDescription, siteImage, siteJsonLd, siteTitle, siteUrl, type SiteFacts } from "../src/lib/site";
 import {
   APP_ID,
   FOUNDING_DATE,
@@ -736,6 +737,39 @@ const fetchPublishedBusinesses = async (
   }
 };
 
+/** Business mini-websites in the sitemap, with their public data, read through the public functions only. */
+const fetchSites = async (supabaseUrl: string, anonKey: string): Promise<{ slug: string; updated_at: string | null; site: SiteFacts | null }[]> => {
+  const call = async (fn: string, body: unknown) => {
+    const res = await fetch(`${supabaseUrl}/rest/v1/rpc/${fn}`, {
+      method: "POST",
+      headers: { apikey: anonKey, Authorization: `Bearer ${anonKey}`, "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    return res.ok ? res.json() : null;
+  };
+  try {
+    const rows = (await call("fn_site_sitemap", {})) as { slug: string; updated_at: string | null }[] | null;
+    const out = [];
+    for (const r of Array.isArray(rows) ? rows : []) {
+      if (!r || typeof r.slug !== "string" || !/^[a-z0-9-]{1,100}$/.test(r.slug)) continue;
+      out.push({ slug: r.slug, updated_at: r.updated_at, site: ((await call("fn_site", { p_slug: r.slug })) as SiteFacts | null) ?? null });
+    }
+    return out;
+  } catch {
+    return [];
+  }
+};
+
+/** Head-only document for /site/:slug so link previews and crawlers see the business, not Revvin. The page renders in the browser. */
+export const renderSiteDoc = (template: string, site: SiteFacts) => {
+  const url = siteUrl(site.slug);
+  let html = setHead(template, { title: siteTitle(site), description: siteDescription(site), url, image: siteImage(site) });
+  html = setCanonical(html, url);
+  html = setRobots(html, "index, follow");
+  html = replaceTag(html, /<script type="application\/ld\+json">[\s\S]*?<\/script>/, `<script type="application/ld+json">${JSON.stringify(siteJsonLd(site)).replace(/</g, "\\u003c")}</script>`);
+  return html;
+};
+
 /** Plain text of /about, /pricing, /how-it-works, /privacy and every guide, for AI readers. */
 export const renderLlmsFull = () => {
   const picked = PRERENDER_ROUTES.filter(
@@ -923,6 +957,13 @@ export default function prerenderPlugin(): Plugin {
         }
       }
 
+      // Business mini-websites: head-only documents, client rendered.
+      let sites: { slug: string; updated_at: string | null; site: SiteFacts | null }[] = [];
+      if (supabaseUrl && anonKey) {
+        sites = (await fetchSites(supabaseUrl, anonKey)).filter((x) => x.site);
+        for (const x of sites) addDoc(`/site/${x.slug}`, renderSiteDoc(template, x.site!));
+      }
+
       // Critical CSS inlining is a performance pass, not a correctness one:
       // if beasties cannot load or run on the hosted builder, the documents
       // are still written with their normal stylesheet link.
@@ -955,7 +996,7 @@ export default function prerenderPlugin(): Plugin {
           }
         }
         // Referral pages show a customer's own business name, which may match a retired term.
-        if (!doc.file.startsWith(path.join(dist, "r") + path.sep)) assertPublicBrand(html, doc.file);
+        if (!doc.file.startsWith(path.join(dist, "r") + path.sep) && !doc.file.startsWith(path.join(dist, "site") + path.sep)) assertPublicBrand(html, doc.file);
         fs.mkdirSync(path.dirname(doc.file), { recursive: true });
         fs.writeFileSync(doc.file, html, "utf8");
       }
@@ -977,6 +1018,7 @@ export default function prerenderPlugin(): Plugin {
       const entries = buildSitemapEntries({
         buildDate: new Date().toISOString().slice(0, 10),
         businesses: businesses.filter(businessIndexable),
+        sites: sites.map((x) => ({ slug: x.slug, updated_at: x.updated_at })),
         metros: metros.map((m) => m.slug),
       });
       fs.writeFileSync(path.join(dist, "sitemap.xml"), renderSitemap(entries), "utf8");

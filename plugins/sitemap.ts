@@ -81,6 +81,8 @@ export const renderSitemap = (entries: SitemapEntry[]) => {
 export const buildSitemapEntries = (input: {
   buildDate: string;
   businesses?: { slug: string; updated_at?: string | null }[];
+  /** Business mini-websites that pass the sitemap rule (see fn_site_sitemap). */
+  sites?: { slug: string; updated_at?: string | null }[];
   metros?: string[];
   routes?: PrerenderRoute[];
   dateFor?: (files: string[]) => string | null;
@@ -89,15 +91,18 @@ export const buildSitemapEntries = (input: {
   const appRoutes = routeComponentFiles(fs.readFileSync(path.resolve(process.cwd(), "src/App.tsx"), "utf8"));
   const pageEntries = indexableRoutes(input.routes).map((r) => ({
     loc: `${SITE}${r.path === "/" ? "/" : r.path}`,
-    lastmod: dateFor(sourceFilesFor(r.path, appRoutes)) ?? input.buildDate,
+    lastmod: dateFor(sourceFilesFor(r.path, appRoutes)) ?? undefined,
   }));
+  // lastmod only from a page-specific timestamp; never the build date.
+  const rowDate = (d?: string | null) => (d && /^\d{4}-\d{2}-\d{2}/.test(d) ? d.slice(0, 10) : undefined);
   const biz = (input.businesses ?? []).map((b) => ({
     loc: `${SITE}/r/${b.slug}`,
-    lastmod: b.updated_at && /^\d{4}-\d{2}-\d{2}/.test(b.updated_at) ? b.updated_at.slice(0, 10) : input.buildDate,
+    lastmod: rowDate(b.updated_at),
   }));
+  const sites = (input.sites ?? []).filter((b) => /^[a-z0-9-]{1,100}$/.test(b.slug)).map((b) => ({ loc: `${SITE}/site/${b.slug}`, lastmod: rowDate(b.updated_at) }));
   const metros = (input.metros ?? []).map((s) => ({
     loc: `${SITE}/earn/${s}`,
-    lastmod: dateFor(["src/pages/EarnMetro.tsx"]) ?? input.buildDate,
+    lastmod: dateFor(["src/pages/EarnMetro.tsx"]) ?? undefined,
   }));
-  return [...pageEntries, ...biz, ...metros];
+  return [...pageEntries, ...biz, ...sites, ...metros];
 };
