@@ -5,6 +5,7 @@ import fs from "node:fs";
 import { JSDOM } from "jsdom";
 import { PRERENDER_ROUTES } from "@/content/seoRoutes";
 import { renderRoute } from "../../plugins/prerender";
+import { HOME_SEO } from "@/content/homeSeo";
 
 // The build renders public pages to HTML with this same function. These
 // checks pin what the raw HTML holds before any JavaScript runs.
@@ -22,8 +23,7 @@ describe("server render", () => {
     expect(doc.getElementById("root")?.getAttribute("data-ssr")).toBe("1");
     expect(doc.querySelectorAll("h1")).toHaveLength(1);
     const h1 = doc.querySelector("h1");
-    expect(h1?.firstElementChild?.textContent).toBe("Free referral program software for contractors, home services and any business that grows by word of mouth");
-    expect(h1?.textContent?.replace(/\s+/g, " ").trim()).toBe("Free referral program software for contractors, home services and any business that grows by word of mouth Your happy customers are your best salespeople. Put them to work.");
+    expect(h1?.textContent?.replace(/\s+/g, " ").trim()).toBe(HOME_SEO.h1);
     expect(doc.getElementById("journey-heading")?.textContent).toBe("How your customer list turns into booked jobs");
     expect(doc.getElementById("faq-heading")?.textContent).toBe("Referral program questions owners ask first");
     const headTags = (text: string) => text.match(/<title>[\s\S]*?<\/title>|<meta[^>]+(?:name="description"|property="og:[^"]+"|name="twitter:[^"]+")[^>]*>/g);

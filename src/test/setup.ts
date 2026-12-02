@@ -1,5 +1,14 @@
 import "@testing-library/jest-dom";
 
+// jsdom has no layout observer; Radix checkbox form inputs subscribe to it.
+if (typeof window !== "undefined" && typeof globalThis.ResizeObserver === "undefined") {
+  globalThis.ResizeObserver = class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  };
+}
+
 // ---------------------------------------------------------------------------
 // Production safety guard.
 //

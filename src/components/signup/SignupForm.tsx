@@ -25,6 +25,8 @@ import { readPreview, storePreview, previewSignupUrl, acquisitionOf } from "@/li
 import { SIGNUP_TRADES, isSignupTrade, isHomeServiceTrade, signupCategory, signupTradeFromPreview } from "@/lib/signupTrade";
 import { withSaleOffer } from "@/lib/salePresentation";
 import { registrationConsent, registrationEventId, reportRegistration } from "@/lib/metaRegistration";
+import { Checkbox } from "@/components/ui/checkbox";
+import { normalizeBusinessWebsite } from "@/lib/businessWebsite";
 
 /**
  * The one signup form. Rendered on /signup and embedded in the invite landing
@@ -50,6 +52,9 @@ const SignupForm = ({
 
   const [businessName, setBusinessName] = useState("");
   const [signupTrade, setSignupTrade] = useState("");
+  const [website, setWebsite] = useState("");
+  const [wantsWebsite, setWantsWebsite] = useState(false);
+  const invalidWebsite = Boolean(website.trim() && !normalizeBusinessWebsite(website));
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -188,6 +193,8 @@ const SignupForm = ({
           full_name: fullName.trim() || email.split("@")[0],
           business_name: businessName.trim(),
           signup_trade: signupTrade,
+          business_website: normalizeBusinessWebsite(website),
+          website_preview_requested: wantsWebsite,
           // Existing insert trigger seeds category from this handoff; no later category overwrite.
           preview_trade: signupCategory(signupTrade),
           preview_reward: preview ? String(preview.reward) : null,
@@ -209,6 +216,7 @@ const SignupForm = ({
       return;
     }
     track("signup_succeeded");
+    if (wantsWebsite && data.user?.id && data.user.identities?.length) track("website_preview_requested", { source: "signup" });
     // Supplied identities are empty for an obfuscated existing-account signup response.
     if (data.user?.id && data.user.identities?.length) void trackGoogleSignup(data.user.id, signupTrade, googleEligibility);
     if (homeService) {
@@ -283,6 +291,7 @@ const SignupForm = ({
       {inviteCode && <InviteBanner code={inviteCode} compact className="mb-3" />}
 
       <form id={formId} method="post" action="" onSubmit={handleSubmit} onFocus={handleFieldFocus} className="space-y-3">
+        <div className="grid grid-cols-2 items-start gap-x-3">
         <div>
           <Label htmlFor={`${formId}-biz`}>Business name</Label>
           <Input id={`${formId}-biz`} autoComplete="organization" value={businessName} onChange={(e) => setBusinessName(e.target.value)} placeholder="Your business name" className="mt-1.5" required />
@@ -297,7 +306,17 @@ const SignupForm = ({
               {SIGNUP_TRADES.map(trade => <SelectItem key={trade} value={trade}>{trade}</SelectItem>)}
             </SelectContent>
           </Select>
-          <p id={`${formId}-trade-note`} className="mt-1.5 text-xs text-muted-foreground">Revvin is built for home-service businesses.</p>
+        </div>
+          <p id={`${formId}-trade-note`} className="col-span-2 mt-1.5 text-xs text-muted-foreground">Revvin is built for home-service businesses.</p>
+        </div>
+        <div>
+          <Label htmlFor={`${formId}-website`}>Business website <span className="text-xs font-normal text-muted-foreground">(optional)</span></Label>
+          <Input id={`${formId}-website`} inputMode="url" autoComplete="url" maxLength={300} value={website} onChange={e => setWebsite(e.target.value)} placeholder="yourbusiness.com" className="mt-1.5" aria-describedby={`${formId}-website-hint`} />
+          {invalidWebsite && <p id={`${formId}-website-hint`} className="mt-1 text-xs text-muted-foreground" aria-live="polite">Check the address. You can still sign up; we will leave this field blank.</p>}
+          <label className={`mt-1.5 flex cursor-pointer items-start gap-2 text-xs leading-4 ${website.trim() ? "text-muted-foreground" : "font-medium text-foreground"}`}>
+            <Checkbox checked={wantsWebsite} onCheckedChange={v => setWantsWebsite(v === true)} className="mt-0.5" />
+            <span>No website, or want a better one? Send me a free preview of a website for my business.</span>
+          </label>
         </div>
         <div>
           <Label htmlFor={`${formId}-name`}>Your name</Label>

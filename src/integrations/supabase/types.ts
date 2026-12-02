@@ -4417,6 +4417,64 @@ export type Database = {
           },
         ]
       }
+      website_requests: {
+        Row: {
+          admin_notes: string | null
+          business_id: string
+          created_at: string
+          current_website: string | null
+          id: string
+          note: string | null
+          quoted_amount: number | null
+          source: string
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          admin_notes?: string | null
+          business_id: string
+          created_at?: string
+          current_website?: string | null
+          id?: string
+          note?: string | null
+          quoted_amount?: number | null
+          source: string
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          admin_notes?: string | null
+          business_id?: string
+          created_at?: string
+          current_website?: string | null
+          id?: string
+          note?: string | null
+          quoted_amount?: number | null
+          source?: string
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "website_requests_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "website_requests_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses_public"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       businesses_public: {
@@ -4607,6 +4665,19 @@ export type Database = {
       fn_admin_update_business: {
         Args: { p_business_id: string; p_patch: Json }
         Returns: Json
+      }
+      fn_admin_website_requests: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      fn_admin_website_update: {
+        Args: {
+          p_admin_notes: string
+          p_id: string
+          p_quoted_amount: number
+          p_status: string
+        }
+        Returns: boolean
       }
       fn_boost_ready: { Args: { p_business_id: string }; Returns: string[] }
       fn_boost_request: {
@@ -5231,6 +5302,10 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: string
       }
+      fn_normalize_business_website: {
+        Args: { p_input: string }
+        Returns: string
+      }
       fn_normalize_slug: { Args: { p_slug: string }; Returns: string }
       fn_offer_is_restricted_category: {
         Args: { p_category: string }
@@ -5649,6 +5724,15 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      fn_website_request: {
+        Args: {
+          p_business_id: string
+          p_current_website?: string
+          p_note?: string
+          p_source: string
+        }
+        Returns: string
       }
       has_role: {
         Args: {

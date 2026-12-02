@@ -246,3 +246,9 @@
 - [x] Homepage eyebrow, hero paragraph and four how-it-works steps; hero marketplace promise removed.
 - [x] Deployed changed functions; lazy chunk check; full suite 1,628 passed, 3 skipped.
 - [ ] Signed-in check of the trial note and a real first-launch trial start. Blocked: no approved test sign-in; covered by database and component tests.
+
+# Website capture, December 2
+- [ ] Add optional signup website and preview opt-in through existing business creation.
+- [ ] Reuse one request action across dashboard, profile, finish and claim success.
+- [ ] Add owner-isolated requests, existing queue notifications and admin Websites tab.
+- [ ] Verify SQL rules, full suite and phone/desktop signup measurements; document remaining checks.

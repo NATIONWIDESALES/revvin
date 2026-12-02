@@ -45,7 +45,7 @@ it("every latest SQL transactional writer supplies the queue delivery contract",
     "fn_admin_ownership_review", "fn_boost_request", "fn_directory_claim", "fn_directory_hold_request", "fn_directory_referral_interest", "fn_directory_request_removal", "fn_domain_request",
     "fn_earn_get_link", "fn_marketplace_reward_alert", "fn_ownership_file_dispute", "fn_ownership_send_code",
     "fn_ownership_set_status", "fn_ownership_submit_document", "fn_prospect_claim", "fn_prospect_view",
-    "fn_quote_broadcast_submit", "fn_quote_deliver_one", "fn_quote_deliver_saved", "fn_report_failure", "fn_review_flag",
+    "fn_quote_broadcast_submit", "fn_quote_deliver_one", "fn_quote_deliver_saved", "fn_report_failure", "fn_review_flag", "fn_website_request_notify",
   ]);
   for (const [, sql] of writers) assertContract(sql);
 });

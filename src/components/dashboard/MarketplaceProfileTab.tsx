@@ -18,6 +18,7 @@ import { PHOTO_BUCKET, photoUrls, type Hours, type SocialLinks } from "@/lib/pro
 import { PROFILE_LIMITS, PROFILE_UPGRADE_LINES, photoLimit, profileAllows, type ProfileFeature } from "@/config/planFeatures";
 import { reviewBody, reviewSubject } from "../../../supabase/functions/_shared/reviews";
 import type { DashTab } from "@/lib/dashboardHome";
+import WebsitePreviewRequest from "./WebsitePreviewRequest";
 
 const DAYS: [keyof Hours, string][] = [["mon", "Monday"], ["tue", "Tuesday"], ["wed", "Wednesday"], ["thu", "Thursday"], ["fri", "Friday"], ["sat", "Saturday"], ["sun", "Sunday"]];
 const SOCIALS: (keyof SocialLinks)[] = ["facebook", "instagram", "linkedin", "youtube", "tiktok"];
@@ -149,7 +150,7 @@ export default function MarketplaceProfileTab({ businessId, isPro, isDemo, onGo 
           <div className="grid gap-1.5"><Label htmlFor="pf-desc">About your business</Label><Textarea id="pf-desc" rows={5} maxLength={2000} value={biz.description ?? ""} onChange={(e) => set("description", e.target.value)} /></div>
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="grid gap-1.5"><Label htmlFor="pf-phone">Phone</Label><Input id="pf-phone" className="h-11" maxLength={40} value={biz.phone ?? ""} onChange={(e) => set("phone", e.target.value)} /></div>
-            <div className="grid gap-1.5"><Label htmlFor="pf-web">Website</Label><Input id="pf-web" className="h-11" maxLength={300} value={biz.website ?? ""} disabled={Boolean(ownership.state?.has_listing && ownership.state.status !== "verified")} onChange={(e) => set("website", e.target.value)} />{ownership.state?.has_listing && ownership.state.status !== "verified" && <p className="text-xs text-muted-foreground">The claimed listing's website is locked while ownership is confirmed. This keeps verification tied to the original business domain.</p>}</div>
+            <div className="grid gap-1.5"><Label htmlFor="pf-web">Website</Label><Input id="pf-web" className="h-11" maxLength={300} value={biz.website ?? ""} disabled={Boolean(ownership.state?.has_listing && ownership.state.status !== "verified")} onChange={(e) => set("website", e.target.value)} />{!isDemo && <WebsitePreviewRequest businessId={biz.id} source="profile" website={biz.website} compact />}{ownership.state?.has_listing && ownership.state.status !== "verified" && <p className="text-xs text-muted-foreground">The claimed listing's website is locked while ownership is confirmed. This keeps verification tied to the original business domain.</p>}</div>
           </div>
           <div className="grid gap-1.5"><Label htmlFor="pf-area">Service area</Label><Input id="pf-area" className="h-11" maxLength={200} value={biz.service_area ?? ""} onChange={(e) => set("service_area", e.target.value)} /></div>
           <fieldset className="grid gap-2"><legend className="mb-1 text-sm font-medium">Hours</legend>

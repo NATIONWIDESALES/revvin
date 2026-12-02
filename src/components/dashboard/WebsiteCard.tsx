@@ -10,6 +10,7 @@ import { copyText } from "@/lib/clipboard";
 import { track } from "@/lib/track";
 import { DOMAIN_HONEST_LINE, DOMAIN_STATUS_LABEL, SITE_HEADERS, SITE_STYLES, cleanDomain, sitePath, siteUrl, type DomainStatus, type SiteHeader, type SiteStyle } from "@/lib/site";
 import { WEBSITE_FREE_LINE, WEBSITE_PRO_LINE } from "@/config/planFeatures";
+import WebsitePreviewRequest from "./WebsitePreviewRequest";
 
 type DomainRow = { id: string; domain: string; status: DomainStatus; created_at: string };
 
@@ -98,6 +99,7 @@ export default function WebsiteCard({ businessId, slug, businessName, isPro, onG
           <button key={o.id} type="button" aria-pressed={header === o.id} className={choice(header === o.id)} onClick={() => header !== o.id && save({ header: o.id })}>{o.label}</button>))}</div>
       </fieldset>
       <p className="mt-3 text-xs text-muted-foreground">{isPro ? WEBSITE_PRO_LINE : WEBSITE_FREE_LINE}</p>
+      <WebsitePreviewRequest businessId={businessId} source="dashboard" />
 
       <div className="mt-5 border-t border-line pt-4">
         <h3 className="font-semibold">Use my own domain</h3>

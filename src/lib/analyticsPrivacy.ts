@@ -106,6 +106,7 @@ const MILESTONE_EVENTS = new Set([
   "team_member_added", "team_link_shared", "team_leaderboard_viewed",
   // Website card on /dashboard. No meta.
   "site_share_clicked", "site_style_changed", "domain_request_submitted",
+  "website_preview_requested",
 ]);
 const MILESTONE_PATHS = new Set(["/signup", "/auth", "/welcome", "/dashboard", "/me", "/boost"]);
 
@@ -203,6 +204,10 @@ const UPGRADE_PROMPT_SET = new Set<string>(UPGRADE_PROMPT_LABELS);
 export function safeAnalyticsMeta(event: string, context: AnalyticsContext, input?: Record<string, unknown>) {
   const demo = context.traffic === "demo" || event.startsWith("demo_") || input?.cta === "demo_signup";
   const result: Record<string, string | boolean> = { traffic: demo ? "demo" : context.traffic, is_demo: demo };
+  if (event === "website_preview_requested") {
+    if (typeof input?.source === "string" && ["signup", "dashboard", "profile", "claim"].includes(input.source)) result.source = input.source;
+    return result;
+  }
   // Signup steps carry no caller properties, except signup_failed's fixed reason code.
   if (SIGNUP_STEP_EVENTS.has(event)) {
     if (event === "signup_failed" && typeof input?.reason === "string" && SIGNUP_REASONS.has(input.reason)) result.reason = input.reason;

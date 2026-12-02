@@ -22,6 +22,7 @@ import SecurityPanel from "@/components/admin/SecurityPanel";
 import FailuresPanel from "@/components/admin/FailuresPanel";
 import BoostsPanel from "@/components/admin/BoostsPanel";
 import DomainRequestsPanel from "@/components/admin/DomainRequestsPanel";
+import WebsiteRequestsPanel from "@/components/admin/WebsiteRequestsPanel";
 import OwnershipReviewsPanel from "@/components/admin/OwnershipReviewsPanel";
 import { format } from "date-fns";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -132,13 +133,14 @@ const SuperAdminCRM = () => {
   const [payouts, setPayouts] = useState<any[]>([]);
   const [auditLog, setAuditLog] = useState<any[]>([]);
   const [coreNumbers, setCoreNumbers] = useState<CoreNumbers | null>(null);
+  const [newWebsiteCount, setNewWebsiteCount] = useState<number | null>(null);
 
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [stageFilter, setStageFilter] = useState("all");
   const [activeTab, setActiveTab] = useState(() => {
     const tab = new URLSearchParams(window.location.search).get("tab");
-    return tab === "failures" || tab === "ownership" || tab === "boosts" || tab === "domains" ? tab : "overview";
+    return tab === "failures" || tab === "ownership" || tab === "boosts" || tab === "domains" || tab === "websites" ? tab : "overview";
   });
   const [expandedBiz, setExpandedBiz] = useState<Record<string, boolean>>({});
   const [bizReferrals, setBizReferrals] = useState<Record<string, Referral[]>>({});
@@ -257,6 +259,8 @@ const SuperAdminCRM = () => {
           headers: { Authorization: `Bearer ${session.access_token}` },
         });
         if (res.data) setOverview(res.data);
+        const { data: websiteRows, error: websiteError } = await supabase.rpc("fn_admin_website_requests");
+        if (!websiteError && Array.isArray(websiteRows)) setNewWebsiteCount(websiteRows.filter(r => r && typeof r === "object" && !Array.isArray(r) && r.status === "new").length);
 
         // Load comprehensive data for tabs
         const [refRes, offRes, roleRes, bizRes, profRes, auditRes, coreRes] = await Promise.all([
@@ -500,6 +504,7 @@ const SuperAdminCRM = () => {
                 <TabsTrigger value="ownership" className="gap-1"><Shield className="h-3.5 w-3.5" /> Ownership reviews</TabsTrigger>
                 <TabsTrigger value="boosts" className="gap-1">Boosts</TabsTrigger>
                 <TabsTrigger value="domains" className="gap-1">Domains</TabsTrigger>
+                <TabsTrigger value="websites" className="gap-1">Websites{newWebsiteCount !== null && ` (${newWebsiteCount})`}</TabsTrigger>
                 <TabsTrigger value="payments" className="gap-1">
                   <DollarSign className="h-3.5 w-3.5" /> Payments
                 </TabsTrigger>
@@ -662,6 +667,7 @@ const SuperAdminCRM = () => {
               <TabsContent value="ownership"><OwnershipReviewsPanel /></TabsContent>
               <TabsContent value="boosts"><BoostsPanel /></TabsContent>
               <TabsContent value="domains"><DomainRequestsPanel /></TabsContent>
+              <TabsContent value="websites"><WebsiteRequestsPanel onCount={setNewWebsiteCount} /></TabsContent>
 
               {/* VERIFICATION TAB */}
               <TabsContent value="verification">

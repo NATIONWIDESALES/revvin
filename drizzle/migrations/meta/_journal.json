@@ -624,6 +624,13 @@
       "when": 1796061755693,
       "tag": "0088_site_sitemap_index_approved",
       "breakpoints": true
+    },
+    {
+      "idx": 89,
+      "version": "7",
+      "when": 1796229269928,
+      "tag": "0089_website_capture_requests",
+      "breakpoints": true
     }
   ]
 }

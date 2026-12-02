@@ -29,6 +29,7 @@ import { readPreview, previewCategory } from "@/lib/instantPreview";
 import { claimProspectPage } from "@/lib/prospects";
 import { claimListing, claimedListingSlug } from "@/lib/directory";
 import { withSaleOffer } from "@/lib/salePresentation";
+import WebsitePreviewRequest from "@/components/dashboard/WebsitePreviewRequest";
 
 const Onboarding = () => {
   const { user, loading: authLoading } = useAuth();
@@ -78,6 +79,7 @@ const Onboarding = () => {
   const [publishError, setPublishError] = useState<string | null>(null);
   const [showReasons, setShowReasons] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [claimedWithoutWebsite, setClaimedWithoutWebsite] = useState(false);
   const nameRef = useRef<HTMLInputElement>(null);
   const categoryRef = useRef<HTMLButtonElement>(null);
   const offerAmountRef = useRef<HTMLInputElement>(null);
@@ -103,7 +105,10 @@ const Onboarding = () => {
         // Claimed from an unclaimed marketplace profile (/b/:slug): link the listing.
         const listingSlug = claimedListingSlug(preview?.landing_path);
         if (listingSlug) void claimListing(listingSlug, b.id).then(async (ok) => {
-          if (!ok || b.service_area || b.city) return;
+          if (!ok) return;
+          const { data: claimed } = await supabase.from("businesses").select("website").eq("id", b.id).limit(1);
+          setClaimedWithoutWebsite(Boolean(claimed?.[0] && !claimed[0].website));
+          if (b.service_area || b.city) return;
           // The claim copies the listing's city; show it so saving does not clear it.
           const { data: fresh } = await supabase.from("businesses").select("city,state").eq("id", b.id).limit(1);
           const f = fresh?.[0];
@@ -364,6 +369,7 @@ const Onboarding = () => {
                   <p className="mt-4"><span data-testid="live-reward-chip" className="inline-block -rotate-2 rounded-[10px] bg-sign px-3 py-1.5 font-display text-3xl font-extrabold text-forest">Get {normalizeRewardAmount(offerAmount)}.</span></p>
                 )}
                 <p className="mt-1 text-sm text-muted-foreground">Anyone with this link can now send you referrals.</p>
+                {claimedWithoutWebsite && bizId && <WebsitePreviewRequest businessId={bizId} source="claim" compact />}
                 <div className="mt-6 rounded-lg border border-border bg-muted/30 px-3 py-2 font-mono text-sm text-foreground break-all">{liveUrl}</div>
                 <div className="mt-3 flex flex-wrap gap-2">
                   <Button variant="outline" onClick={copyLive}>

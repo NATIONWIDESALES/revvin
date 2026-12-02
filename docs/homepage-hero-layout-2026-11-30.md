@@ -5,5 +5,5 @@
 - Get found: same BusinessFinder and events; a static listing chip labelled "Example" fills the height gap at lg and up.
 - Trial line, setup call link, tie line and Earn link moved under the cards as one centered text group (no grey bar).
 - Yard sign moved out of the card into its own band below the hero ("Your sign does the asking"), scaled to 360px (280px on phones). It still mirrors what the visitor types in the hero form; its caption now sits in the text column (HeroYardSign `noCaption`).
-- Elsewhere on the page: Free and Pro plan buttons now share a baseline; the "Coming to your city" column is vertically centred instead of top-heavy.
+- Elsewhere on the page: Free and Pro buttons now share a baseline; the "Coming to your city" column is vertically centred instead of top-heavy.
 - Files: src/pages/Index.tsx, src/components/marketing/InstantPreview.tsx, src/components/marketing/HeroYardSign.tsx, src/index.css, src/test/homepage-reposition.test.tsx, src/test/homepage-demo.test.ts.
