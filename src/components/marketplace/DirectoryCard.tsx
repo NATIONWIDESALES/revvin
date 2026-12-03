@@ -70,20 +70,26 @@ const DirectoryCard = forwardRef<HTMLAnchorElement, Props>(({ entry, selected, c
       className={`group relative flex h-full min-w-0 flex-col overflow-hidden rounded-xl border bg-card transition-shadow hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
         entry.is_pro ? "border-2 border-green" : "border-line"} ${selected ? "ring-2 ring-sign" : ""}`}
     >
+      {media?.kind === "photo" && (
       <span className={`relative flex w-full shrink-0 items-center justify-center ${compact ? "aspect-[16/7]" : "aspect-video"} ${unclaimed ? "bg-muted" : "bg-secondary"}`}>
         {media?.kind === "photo" ? (
           <img src={media.url} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
         ) : media?.kind === "logo" ? (
           <img src={media.url} alt="" loading="lazy" className="max-h-[60%] max-w-[60%] rounded-lg object-contain" />
-        ) : (
-          <Icon className={`h-10 w-10 ${unclaimed ? "text-muted-foreground/60" : "text-forest/70"}`} aria-hidden strokeWidth={1.5} />
-        )}
+        ) : null}
         {entry.is_pro && <span className="absolute left-0 top-0 rounded-br-lg bg-green px-2 py-1 text-[11px] font-bold uppercase tracking-wide text-primary-foreground">Featured</span>}
         {unclaimed && <span className="absolute right-2 top-2 rounded border border-line bg-card px-1.5 py-0.5 text-[11px] text-muted-foreground">Unclaimed</span>}
       </span>
-      <span className="flex min-w-0 flex-1 flex-col p-3">
-        <span className={`line-clamp-2 break-words font-semibold ${unclaimed ? "text-foreground/85" : "text-foreground"}`}>{entry.name}</span>
-        <span className="mt-0.5 block truncate text-sm text-muted-foreground">{tradePlace(entry)}</span>
+      )}
+      <span className="flex min-w-0 flex-1 flex-col p-4">
+        <span className="flex min-w-0 items-start gap-3">
+          {media?.kind !== "photo" && <span className="card-noimg flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-line bg-secondary">{media?.kind === "logo" ? <img src={media.url} alt="" loading="lazy" className="h-full w-full bg-card object-contain p-0.5" /> : <Icon className="h-5 w-5 text-forest/80" aria-hidden strokeWidth={1.5} />}</span>}
+          <span className="min-w-0 flex-1">
+            <span className={`line-clamp-2 break-words font-semibold ${unclaimed ? "text-foreground/85" : "text-foreground"}`}>{entry.name}</span>
+            <span className="mt-0.5 block truncate text-sm text-muted-foreground">{tradePlace(entry)}</span>
+          </span>
+          {media?.kind !== "photo" && entry.is_pro && <span className="shrink-0 rounded bg-green px-1.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-primary-foreground">Featured</span>}
+        </span>
         {(entry.is_pro || entry.is_verified) && (
           <span className="mt-1.5 flex flex-wrap items-center gap-2">
             {entry.is_pro && <span className="rounded bg-forest px-1.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-primary-foreground">Pro</span>}
