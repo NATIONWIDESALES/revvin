@@ -10,6 +10,7 @@ import ReferralWorthCalculator from "@/components/marketing/ReferralWorthCalcula
 import InstantPreview, { FREE_NOTE } from "@/components/marketing/InstantPreview";
 import StepTrack from "@/components/marketing/StepTrack";
 import BusinessFinder, { HOME_FINDER_EVENTS } from "@/components/marketing/BusinessFinder";
+import IndustryShowcase from "@/components/marketing/IndustryShowcase";
 import FinalBand from "@/components/marketing/FinalBand";
 import { useSale } from "@/lib/useSale";
 import { priceTextForSale } from "@/config/pricing";
@@ -199,6 +200,8 @@ const Index = () => {
         <StepTrack />
       </div>
     </section>
+
+    <IndustryShowcase />
 
     {/* Worksheet */}
     <section className="mk-section" aria-labelledby="worth-heading">

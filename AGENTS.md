@@ -48,3 +48,4 @@
 - signup_failed meta: signupErrors.ts reason only; chunk_reload never emails. Why: no free text; no deploy noise.
 - Broadcast quotes reach Free 2h after Pro (visible_at, quote_first_look job); growth rules live in pure _shared modules. Why: Pro benefit, one rule set.
 - /site/:slug uses fn_site plus src/lib/site.ts (shared with prerender); eligibility only in fn_site_eligible. Why: page, sitemap and heads agree.
+- Homepage industry examples live in src/components/marketing/IndustryShowcase.tsx; real estate and mortgage show no reward amounts. Why: RESPA legality is unconfirmed.

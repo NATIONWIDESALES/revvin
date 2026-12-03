@@ -252,3 +252,7 @@
 - [ ] Reuse one request action across dashboard, profile, finish and claim success.
 - [ ] Add owner-isolated requests, existing queue notifications and admin Websites tab.
 - [ ] Verify SQL rules, full suite and phone/desktop signup measurements; document remaining checks.
+
+# Platform polish brief, December 3
+- [x] Homepage industries showcase with labeled example rewards; realty/mortgage without amounts (RESPA unconfirmed).
+- [ ] Remaining brief items (nav, marketplace, profiles, /r pages, pricing, dashboard) to continue next turns.
