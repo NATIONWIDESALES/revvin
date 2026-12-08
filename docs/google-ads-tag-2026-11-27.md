@@ -26,3 +26,8 @@ No publishing, database migrations, edge-function changes, Stripe/billing change
 ## Sign-up conversion action (added 2026-11-30)
 - The account's new `Sign-up` conversion action is reported with label `AW-18599386401/LaRLCJ-PisIdEKG68KRF`, sent once per new account immediately after the existing `sign_up` event under the same permission, consent and once-per-account guards, with no value, transaction id or user data.
 - Set the older URL-based `Sign ups` action (the `/welcome` page view) to Secondary in Google Ads once this is published, so one signup is not counted twice.
+
+## Permit ordinary conversion measurement (2026-12-08)
+- Changed only the `granted` consent object in `src/lib/googleAds.ts`: `ad_user_data` is now `"granted"` when advertising measurement is permitted. Defaults, pause and withdrawal still send `"denied"`, and `ad_personalization` remains `"denied"` in every state.
+- Google requires `ad_user_data` for tag-based conversion measurement. Keeping it denied prevented permitted page-view, sign-up and conversion events from reaching Google Ads.
+- Enhanced conversions remain disabled. No names, email addresses, phone numbers, addresses, account IDs or hashed user-provided data are sent. The existing legal wording already described this measurement accurately, so `src/content/legal.ts` and `public/llms.txt` were unchanged.

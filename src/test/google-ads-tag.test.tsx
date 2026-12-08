@@ -9,7 +9,7 @@ const auth = vi.hoisted(() => ({ user: null as null | { id: string }, loading: f
 vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => auth }));
 import GoogleAdsTag from "@/components/GoogleAdsTag";
 import { GOOGLE_TAG_ID, GOOGLE_ADS_SIGNUP_CONVERSION } from "@/config/brand";
-import { captureGoogleSignupEligibility, trackGoogleSignup, trackGooglePageView } from "@/lib/googleAds";
+import { captureGoogleSignupEligibility, pauseGoogleAds, trackGoogleSignup, trackGooglePageView } from "@/lib/googleAds";
 
 const account = "11111111-1111-4111-8111-111111111111";
 const script = () => document.querySelector('script[src*="googletagmanager.com/"]');
@@ -77,8 +77,11 @@ describe("Google tag permission and SPA page views", () => {
     expect(events("page_view").map(call => (call[2] as { page_path: string }).page_path)).toEqual(["/", "/pricing", "/signup"]);
     expect(events("page_view")[0][2]).toEqual({ page_location: `${location.origin}/?gclid=click&gbraid=braid&wbraid=web`, page_path: "/" });
     expect(calls().find(call => call[0] === "set")?.[1]).toMatchObject({ send_page_view: false, allow_enhanced_conversions: false, allow_google_signals: false });
-    expect(calls().find(call => call[0] === "config")?.[2]).toMatchObject({ send_page_view: false, allow_enhanced_conversions: false, ae_block_history: true, ae_block_form: true });
-    expect(calls().filter(call => call[0] === "consent").every(call => (call[2] as { ad_user_data: string }).ad_user_data === "denied")).toBe(true);
+    expect(calls().find(call => call[0] === "config")?.[2]).toMatchObject({
+      send_page_view: false, allow_enhanced_conversions: false, ae_block_history: true, ae_block_form: true,
+      user_data_settings: { enable_code: false, auto_detect: { email: false, phone: false, address: false } },
+    });
+    expect(calls().filter(call => call[0] === "consent").every(call => (call[2] as { ad_personalization: string }).ad_personalization === "denied")).toBe(true);
   });
   it("starts denied before React and keeps exactly one static tag", async () => {
     expectDenied();
@@ -88,8 +91,13 @@ describe("Google tag permission and SPA page views", () => {
     expect(script()).toBe(existing);
     expect(document.querySelectorAll('script[src*="googletagmanager.com/"]')).toHaveLength(1);
     expect(calls().filter(call => call[0] === "consent" && call[1] === "update")).toEqual([
-      ["consent", "update", { ad_storage: "granted", ad_user_data: "denied", ad_personalization: "denied" }],
+      ["consent", "update", { ad_storage: "granted", ad_user_data: "granted", ad_personalization: "denied" }],
     ]);
+  });
+  it("denies user data and personalization again when paused", async () => {
+    await mount();
+    act(() => pauseGoogleAds());
+    expect(calls().filter(call => call[0] === "consent" && call[1] === "update").at(-1)).toEqual(["consent", "update", defaults]);
   });
   it("never injects a fallback when the static tag is absent", async () => {
     script()?.remove(); await mount();

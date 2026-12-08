@@ -40,7 +40,7 @@ export function setGoogleAdPermission(options: Pick<GoogleState, "permitted" | "
   Object.assign(state(), options);
 }
 const denied = { ad_storage: "denied", ad_user_data: "denied", ad_personalization: "denied", analytics_storage: "denied" };
-const granted = { ad_storage: "granted", ad_user_data: "denied", ad_personalization: "denied" };
+const granted = { ad_storage: "granted", ad_user_data: "granted", ad_personalization: "denied" };
 
 /** Drop queued measurements on withdrawal. No denied/cookieless application events are sent. */
 export function withdrawGoogleAds() {
