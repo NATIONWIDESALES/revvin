@@ -80,7 +80,7 @@ const Navbar = () => {
           </Link>
 
           {/* Center: Nav links */}
-          <div className="hidden md:ml-auto md:flex items-center gap-6 lg:gap-7">
+          <div className="hidden md:ml-auto md:flex items-center gap-7">
             {navLinks.map((link) => (
               <Link
                 key={link.to}
@@ -95,7 +95,7 @@ const Navbar = () => {
           </div>
 
           {/* Right: Controls */}
-          <div className="hidden items-center gap-5 border-l border-line pl-6 md:flex shrink-0">
+          <div className="hidden items-center gap-3 md:flex shrink-0">
             {user ? (
               <>
                 <NotificationBell />
@@ -168,12 +168,12 @@ const Navbar = () => {
               </>
             ) : (
               <>
-                <Link to="/claim" onClick={() => track("cta_clicked", { cta: "nav_list_business" })} className="text-[15px] font-semibold text-forest transition-colors hover:text-green">
+                <Link to="/claim" onClick={() => track("cta_clicked", { cta: "nav_list_business" })} className="text-base font-semibold text-forest transition-colors hover:text-green">
                   Claim your business
                 </Link>
                 <Link
                   to="/auth"
-                  className="text-[15px] font-semibold text-muted-foreground transition-colors hover:text-forest"
+                  className="text-base font-semibold text-forest transition-colors hover:text-green"
                 >
                   Log in
                 </Link>

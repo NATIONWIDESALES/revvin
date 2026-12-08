@@ -5,14 +5,13 @@ import { track } from "@/lib/track";
 
 const TeamSection = () => (
   <section id="team" aria-labelledby="team-heading" className="mk-section scroll-mt-20">
-    <div className="mk-wrap">
-      <div className="grid gap-8 rounded-2xl border border-line bg-card p-7 sm:p-10 md:grid-cols-[minmax(0,.9fr)_minmax(0,1.1fr)] md:gap-14">
-      <div className="min-w-0">
-        <p className="text-xs font-semibold uppercase tracking-wide text-green">The team behind Revvin</p>
-        <h2 id="team-heading" className="mt-3 max-w-[22ch] font-display text-[clamp(30px,3.2vw,44px)] font-bold leading-[1.05] text-forest [text-wrap:balance]">{TEAM_HEADING}</h2>
+    <div className="mk-wrap grid items-center gap-10 md:grid-cols-[auto_minmax(0,1fr)] md:gap-14">
+      <div aria-hidden className="grid h-36 w-36 place-items-center rounded-[18px] bg-green font-display text-2xl font-extrabold text-primary-foreground md:h-[200px] md:w-[200px] md:text-3xl">
+        REVVIN.CO
       </div>
       <div className="min-w-0">
-        <p className="max-w-[36em] text-lg leading-relaxed text-muted-foreground">{TEAM_BIO}</p>
+        <h2 id="team-heading" className="max-w-[24ch] font-display text-[clamp(30px,3.2vw,44px)] font-bold leading-[1.08] text-forest">{TEAM_HEADING}</h2>
+        <p className="mt-6 max-w-[36em] text-lg leading-relaxed text-muted-foreground">{TEAM_BIO}</p>
         <p className="mt-6 font-bold text-foreground">The Revvin team</p>
         {SETUP_CALL_URL && (
           <Button size="lg" variant="line" className="mt-7 h-auto min-h-14 w-full whitespace-normal py-3 sm:w-auto" asChild>
@@ -21,7 +20,6 @@ const TeamSection = () => (
             </a>
           </Button>
         )}
-      </div>
       </div>
     </div>
   </section>
