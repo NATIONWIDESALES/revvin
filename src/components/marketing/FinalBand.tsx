@@ -16,10 +16,10 @@ const FinalBand = ({
   body = "Set up your referral program in 5 minutes. Free for your first 500 customers.",
   cta = "footer_signup",
 }: Props) => (
-  <section className="bg-forest py-24 text-primary-foreground md:py-[120px]">
+  <section className="hero-band bg-forest py-20 text-primary-foreground md:py-24">
     <div className="mk-wrap">
-      <h2 className="max-w-[13ch] font-display text-[clamp(52px,7vw,110px)] font-extrabold leading-[.9] text-primary-foreground">{heading}</h2>
-      <p className="mt-6 max-w-[34em] text-xl text-primary-foreground/80">{body}</p>
+      <h2 className="max-w-[20ch] font-display text-[clamp(40px,5vw,68px)] font-extrabold leading-[.95] text-primary-foreground [text-wrap:balance]">{heading}</h2>
+      <p className="mt-6 max-w-[34em] text-lg text-primary-foreground/80">{body}</p>
       <Button size="lg" variant="sign" className="mt-9 w-full sm:w-auto" asChild>
         <Link to="/signup" onClick={() => track("cta_clicked", { cta })}>{FREE_CTA_LABEL}</Link>
       </Button>

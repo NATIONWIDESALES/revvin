@@ -31,3 +31,7 @@ No publishing, database migrations, edge-function changes, Stripe/billing change
 - Changed only the `granted` consent object in `src/lib/googleAds.ts`: `ad_user_data` is now `"granted"` when advertising measurement is permitted. Defaults, pause and withdrawal still send `"denied"`, and `ad_personalization` remains `"denied"` in every state.
 - Google requires `ad_user_data` for tag-based conversion measurement. Keeping it denied prevented permitted page-view, sign-up and conversion events from reaching Google Ads.
 - Enhanced conversions remain disabled. No names, email addresses, phone numbers, addresses, account IDs or hashed user-provided data are sent. The existing legal wording already described this measurement accurately, so `src/content/legal.ts` and `public/llms.txt` were unchanged.
+
+## Redesign restored on main, unpublished (2026-12-08)
+- Restored byte for byte from commit `b1d8dd2badd4645594e04a5bef10977d91cc56f2`: `src/pages/Index.tsx`, `src/index.css`, `src/components/Navbar.tsx`, `src/components/marketing/FinalBand.tsx`, `src/components/marketing/TeamSection.tsx` and `src/components/marketplace/DirectoryCard.tsx`.
+- The live site intentionally stays on the two-door homepage until the owner approves publishing the redesign. Nothing was published or deployed.

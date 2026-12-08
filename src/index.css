@@ -637,9 +637,9 @@ html:has(.bf-bar), body:has(.bf-bar) { overflow-x: clip; }
 /* ===== Yard-sign marketing system (homepage and referral page) ===== */
 @layer components {
   .mk-wrap { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
-  .mk-h2 { font-family: 'Barlow Condensed', 'Barlow Condensed Fallback', 'Arial Narrow', sans-serif; font-weight: 800; font-size: clamp(40px, 4.6vw, 64px); line-height: .98; color: hsl(var(--forest)); max-width: 16ch; }
-  .mk-intro { margin-top: 18px; font-size: 20px; line-height: 1.55; color: hsl(var(--muted-foreground)); max-width: 36em; }
-  .mk-section { padding: 112px 0; }
+  .mk-h2 { font-family: 'Barlow Condensed', 'Barlow Condensed Fallback', 'Arial Narrow', sans-serif; font-weight: 800; font-size: clamp(34px, 3.6vw, 52px); line-height: 1; letter-spacing: -0.005em; color: hsl(var(--forest)); max-width: 24ch; text-wrap: balance; }
+  .mk-intro { margin-top: 18px; font-size: 18px; line-height: 1.55; color: hsl(var(--muted-foreground)); max-width: 36em; }
+  .mk-section { padding: 96px 0; }
 
   /* Hero yard sign */
   .yard-scene { position: relative; height: 600px; margin: 0; }
@@ -803,4 +803,12 @@ body[data-dash-shell] .app-topbar { display: none; }
 @media (max-width: 640px) {
   .yard-fit { height: 300px; padding-top: 20px; }
   .yard-fit .yard-scene { width: 192.3%; margin-left: -46.15%; transform: scale(.52); height: 540px; }
+}
+
+/* Homepage hero: quiet dot grid and a soft sign-yellow glow on the forest band. */
+@layer components {
+  .hero-band { background-image: radial-gradient(60% 70% at 85% 30%, hsl(var(--green) / 0.55), transparent 70%), radial-gradient(hsl(var(--primary-foreground) / 0.07) 1px, transparent 1px); background-size: auto, 22px 22px; }
+}
+@layer components {
+  .card-noimg { background-image: radial-gradient(hsl(var(--forest) / 0.08) 1px, transparent 1px); background-size: 14px 14px; }
 }
