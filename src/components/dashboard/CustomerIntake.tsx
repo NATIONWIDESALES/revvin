@@ -26,6 +26,8 @@ interface Props {
   onImported?: (total: number) => void;
   /** Opens the referral launch composer. */
   onAskAll: (total: number) => void;
+  /** Scroll to and focus the upload choice, for links that say "Upload my list". */
+  focusUpload?: boolean;
 }
 
 type Done = { added: number; total: number; plan: IntakePlan };
@@ -47,7 +49,7 @@ const Row = ({ icon, title, sub, onClick, open, testId }: { icon: React.ReactNod
   </button>
 );
 
-const CustomerIntake = ({ businessId, businessName, isPro, isDemo, onImported, onAskAll }: Props) => {
+const CustomerIntake = ({ businessId, businessName, isPro, isDemo, onImported, onAskAll, focusUpload = false }: Props) => {
   const { toast } = useToast();
   const fileRef = useRef<HTMLInputElement>(null);
   const [existing, setExisting] = useState<Array<{ email: string | null; phone: string | null }> | null>(null);
@@ -68,6 +70,12 @@ const CustomerIntake = ({ businessId, businessName, isPro, isDemo, onImported, o
     return rows;
   };
   useEffect(() => { void loadExisting(); /* eslint-disable-next-line */ }, [businessId]);
+  useEffect(() => {
+    if (!focusUpload) return;
+    const el = document.querySelector<HTMLElement>('[data-testid="intake-upload"]');
+    el?.scrollIntoView?.({ behavior: "smooth", block: "center" });
+    el?.focus();
+  }, [focusUpload]);
 
   const capped = !isPro && !isDemo;
   const choose = (m: IntakeMethod) => {

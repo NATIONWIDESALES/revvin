@@ -36,6 +36,8 @@ interface Props {
   onPublish: () => void;
   onShared: () => void;
   welcome?: React.ReactNode;
+  /** Go Pro today card, shown below the next step. */
+  goPro?: React.ReactNode;
   /** Data for the first-run referral kit. Without it Home always uses the standard layout. */
   kit?: { biz: SheetBusiness; onPublished: () => Promise<void> | void; renderIntake: () => React.ReactNode; trialNote?: boolean; preview?: boolean };
 }
@@ -87,7 +89,7 @@ const Tile = ({ label, value, sub, warm, children }: { label: string; value: str
   </div>
 );
 
-const HomeView = ({ businessId, businessName, slug, publicUrl, isPro, isDemo, setup, leads, onGo, onPublish, onShared, welcome, kit }: Props) => {
+const HomeView = ({ businessId, businessName, slug, publicUrl, isPro, isDemo, setup, leads, onGo, onPublish, onShared, goPro, welcome, kit }: Props) => {
   const { toast } = useToast();
   const [rewards, setRewards] = useState<RewardLite[]>([]);
   const [referrers, setReferrers] = useState<ReferrerRow[] | null>(null);
@@ -148,6 +150,7 @@ const HomeView = ({ businessId, businessName, slug, publicUrl, isPro, isDemo, se
     return (<div className="space-y-6">
       <ReferralKitHome biz={kit.biz} publicUrl={publicUrl} displayUrl={displayUrl} isLive={setup.isLive}
         customersTotal={setup.customersTotal} onCopy={() => void copy()} onGo={onGo} onPublished={kit.onPublished} renderIntake={kit.renderIntake} trialNote={kit.trialNote} />
+      {goPro}
       {grow}
     </div>
     );
@@ -177,6 +180,8 @@ const HomeView = ({ businessId, businessName, slug, publicUrl, isPro, isDemo, se
         </div>
         <p className="mt-2 text-sm text-white/80">{doneCount} of 5 setup steps done</p>
       </section>
+
+      {goPro}
 
       {grow}
 

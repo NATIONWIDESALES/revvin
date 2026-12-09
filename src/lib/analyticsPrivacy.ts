@@ -199,7 +199,12 @@ const CARD_KINDS = new Set(["business", "listing"]);
 const PUBLISH_SURFACES = new Set(["onboarding", "dashboard_banner", "share_tools", "checklist", "home_kit"]);
 const PUBLISH_REASONS = new Set<string>(PUBLISH_FAILURE_REASONS);
 const SIGNUP_REASONS = new Set<string>(SIGNUP_FAILURE_REASONS);
-export const UPGRADE_PROMPT_LABELS = ["first_look_delay", "profile_limit", "customer_cap", "launch_used", "team_limit"] as const;
+/** Post-publish launch screen and dashboard activation pushes ride on upgrade_prompt_clicked, already in the signed-in lane. */
+export const ACTIVATION_PROMPT_LABELS = [
+  "post_publish_upload", "post_publish_send_us", "post_publish_pro", "post_publish_skip",
+  "dash_upload_banner", "dash_go_pro", "profile_go_pro",
+] as const;
+export const UPGRADE_PROMPT_LABELS = ["first_look_delay", "profile_limit", "customer_cap", "launch_used", "team_limit", ...ACTIVATION_PROMPT_LABELS] as const;
 const UPGRADE_PROMPT_SET = new Set<string>(UPGRADE_PROMPT_LABELS);
 export function safeAnalyticsMeta(event: string, context: AnalyticsContext, input?: Record<string, unknown>) {
   const demo = context.traffic === "demo" || event.startsWith("demo_") || input?.cta === "demo_signup";

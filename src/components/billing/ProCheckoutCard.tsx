@@ -1,20 +1,7 @@
-import { useSale } from "@/lib/useSale";
-import { useBillingPlan } from "@/lib/useBillingPlan";
-import { priceTextForSale } from "@/config/pricing";
-import { CHECKOUT_PRICE_VERSION } from "@/config/pricing";
-import { reportFailure } from "@/lib/reportFailure";
-import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { Loader2, Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import PlanPicker from "@/components/billing/PlanPicker";
-import { useAuth } from "@/contexts/AuthContext";
-import { loadSupabase } from "@/lib/supabaseLazy";
-import { PRICE_TEXT, type BillingPlan } from "@/config/pricing";
-import { setPendingPlan } from "@/lib/pendingPlan";
-import { friendlyError, friendlyInvokeError } from "@/lib/errors";
-import { toast } from "@/hooks/use-toast";
-import { track } from "@/lib/track";
+import { useProCheckout } from "@/lib/useProCheckout";
 import type { ToolkitCta } from "@/lib/toolkit/analytics";
 
 /**
@@ -36,93 +23,7 @@ const ProCheckoutCard = ({
   cta: ToolkitCta;
   className?: string;
 }) => {
-  const { user, userRole } = useAuth();
-  const navigate = useNavigate();
-  const [busy, setBusy] = useState(false);
-  const saleLive = useSale(!!user);
-  const [plan, setPlan] = useBillingPlan(saleLive);
-  const prices = priceTextForSale(saleLive);
-  // null = not checked yet / not applicable. Owners who already pay must never
-  // be able to open a second subscription checkout from a public page.
-  const [alreadyPro, setAlreadyPro] = useState<boolean | null>(null);
-
-  const isBusinessOwner = !!user && userRole === "business";
-
-  useEffect(() => {
-    if (!isBusinessOwner || !user) {
-      setAlreadyPro(null);
-      return;
-    }
-    let cancelled = false;
-    (async () => {
-      const { data } = await (await loadSupabase())
-        .from("businesses")
-        .select("subscription_status")
-        .eq("user_id", user.id)
-        .limit(1);
-      const status = (data?.[0]?.subscription_status || "").toLowerCase();
-      if (!cancelled) setAlreadyPro(!!status && !["none", "canceled"].includes(status));
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, [isBusinessOwner, user?.id]);
-
-  const canCheckOutHere = isBusinessOwner && alreadyPro === false;
-
-  const openPortal = async () => {
-    setBusy(true);
-    const { data, error } = await (await loadSupabase()).functions.invoke("customer-portal");
-    setBusy(false);
-    if (error || !data?.url) {
-      toast({
-        title: "Could not open billing",
-        description: friendlyError(error),
-        variant: "destructive",
-      });
-      return;
-    }
-    window.location.href = data.url;
-  };
-
-  const start = async () => {
-    track("cta_clicked", { cta });
-
-    if (isBusinessOwner) {
-      // Signed-in owner: only ever start checkout when we know they are not
-      // already paying. Anything else is a no-op here.
-      if (!canCheckOutHere) return;
-    } else {
-      setPendingPlan(plan);
-      navigate(`/signup?plan=${plan}`);
-      return;
-    }
-
-    setBusy(true);
-    const { data, error } = await (await loadSupabase()).functions.invoke("create-business-checkout", {
-      body: { includeLaunchPackage: false, plan, price_version: CHECKOUT_PRICE_VERSION },
-    });
-    setBusy(false);
-
-    if (error || !data?.url) {
-      const parsed = await friendlyInvokeError(error);
-      if (parsed.alreadySubscribed) {
-        // Stripe says this owner already pays; swap the card to the
-        // Manage billing view instead of a dead-end error.
-        setAlreadyPro(true);
-        return;
-      }
-      toast({
-        title: "Could not start checkout",
-        description: parsed.message,
-        variant: "destructive",
-      });
-      reportFailure("checkout", { error: error ?? { code: "missing_checkout_url", message: "No checkout URL returned" } });
-      return;
-    }
-    track("checkout_redirected");
-    window.location.href = data.url;
-  };
+  const { plan, setPlan, saleLive, prices, busy, alreadyPro, isBusinessOwner, canCheckOutHere, checking, start, openPortal } = useProCheckout(cta);
 
   // Owners who already pay for Pro see their status and a way to manage
   // billing, never a second checkout.
@@ -145,8 +46,6 @@ const ProCheckoutCard = ({
       </div>
     );
   }
-
-  const checking = isBusinessOwner && alreadyPro === null;
 
   return (
     <div className={`rounded-2xl border border-primary/30 bg-primary/5 p-6 ${className}`}>

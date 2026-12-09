@@ -60,6 +60,10 @@ import { PRICE_TEXT, ANNUAL_TERMS_COPY, type BillingPlan } from "@/config/pricin
 import { friendlyError, friendlyInvokeError } from "@/lib/errors";
 import { loadEffectivePlan, trialDaysLeft } from "@/lib/effectivePlan";
 import { useLaunchTrialAvailable } from "@/lib/launchTrial";
+import GoProTodayCard from "@/components/billing/GoProTodayCard";
+import { PROFILE_PRO_COPY, UPLOAD_BANNER_COPY } from "@/config/upgradePitch";
+import { PROFILE_UPGRADE_LINES } from "@/config/planFeatures";
+import { GO_PRO_LARGE_SHOWN_KEY, UPLOAD_BANNER_DISMISS_KEY, goProSize, showUploadBanner } from "@/lib/dashboardHome";
 
 interface Business {
   brand_color?: string | null;
@@ -174,7 +178,14 @@ const BusinessDashboard = () => {
   const [customersKey, setCustomersKey] = useState(0);
   const [hasLaunchCampaign, setHasLaunchCampaign] = useState<boolean | undefined>(undefined);
   const [contactStats, setContactStats] = useState<{ total: number; sent: number; pending: number }>({ total: 0, sent: 0, pending: 0 });
+  const [contactsLoaded, setContactsLoaded] = useState(false);
+  const readSession = (k: string) => { try { return sessionStorage.getItem(k) === "1"; } catch { return false; } };
+  const writeSession = (k: string) => { try { sessionStorage.setItem(k, "1"); } catch { /* private mode */ } };
+  const [bannerHidden, setBannerHidden] = useState(() => readSession(UPLOAD_BANNER_DISMISS_KEY));
+  const [profileProOpen, setProfileProOpen] = useState(false);
   const [searchParams, setSearchParams] = useSearchParams();
+  const [goProLarge] = useState(() => goProSize(searchParams.get("welcome") === "1", readSession(GO_PRO_LARGE_SHOWN_KEY)) === "large");
+  useEffect(() => { if (goProLarge) writeSession(GO_PRO_LARGE_SHOWN_KEY); }, [goProLarge]);
   const [activeTab, setActiveTab] = useState<DashTab>(resolveTab(searchParams.get("tab")));
   // "via Mike, tech" on leads that came through a team member's link.
   useEffect(() => {
@@ -283,6 +294,7 @@ const BusinessDashboard = () => {
         sent: (cdata ?? []).filter((c) => c.status === "sent").length,
         pending: (cdata ?? []).filter((c) => c.status === "pending").length,
       });
+      setContactsLoaded(true);
       const { data: launchRows, error: launchError } = await supabase.from("campaigns").select("id").eq("business_id", b.id).eq("kind", "referral_launch").limit(1);
       setHasLaunchCampaign(launchError ? undefined : (launchRows?.length ?? 0) > 0);
     }
@@ -384,6 +396,23 @@ const BusinessDashboard = () => {
   };
   const scrollToPublish = () => document.getElementById("publish-prompt")?.scrollIntoView({ behavior: "smooth", block: "center" });
   const tab = activeTab;
+  const notPaying = !subStatus || ["none", "canceled"].includes(subStatus);
+  const goToUpload = () => {
+    track("upgrade_prompt_clicked", { prompt: "dash_upload_banner" });
+    const next = new URLSearchParams(searchParams);
+    next.set("tab", "customers");
+    next.set("intake", "upload");
+    setSearchParams(next, { replace: true });
+  };
+  const uploadBanner = showUploadBanner({ isLive, customersTotal: contactStats.total, isDemo: !!biz.is_demo, loaded: contactsLoaded, dismissed: bannerHidden }) ? (
+    <div data-testid="upload-banner" role="region" aria-label="Add your customers" className="flex flex-wrap items-center gap-3 bg-sign px-4 py-3 text-forest sm:px-8">
+      <p className="min-w-0 flex-1 text-sm font-semibold sm:text-base">{UPLOAD_BANNER_COPY.text}</p>
+      <Button size="sm" className="bg-forest text-white hover:bg-forest/90" onClick={goToUpload}>{UPLOAD_BANNER_COPY.button}</Button>
+      <button type="button" className="text-sm font-semibold underline underline-offset-4" onClick={() => { writeSession(UPLOAD_BANNER_DISMISS_KEY); setBannerHidden(true); }}>
+        {UPLOAD_BANNER_COPY.dismiss}
+      </button>
+    </div>
+  ) : null;
   const attest = (node: React.ReactNode) => (
     <AttestationGate businessId={biz.id} consentedAt={biz.contact_outreach_consent_at ?? null} onConsented={() => loadAll()}>
       {node}
@@ -391,7 +420,7 @@ const BusinessDashboard = () => {
   );
 
   return (
-    <DashboardShell active={tab} onSelect={changeTab} isPro={isPro} newLeads={newLeads}>
+    <DashboardShell active={tab} onSelect={changeTab} isPro={isPro} newLeads={newLeads} banner={uploadBanner}>
       {biz.plan !== "pro" && trialDaysLeft(biz.pro_trial_ends_at) > 0 && <div className="mb-5 flex items-center justify-between gap-3 border-b border-line pb-3 text-sm"><p>Pro trial: {trialDaysLeft(biz.pro_trial_ends_at)} days left.</p><Button variant="link" onClick={() => changeTab("billing")}>Keep Pro</Button></div>}
       <div className="dash-content">
       {!isLive && <div id="publish-prompt"><PublishPrompt surface="dashboard_banner" onPublished={loadAll} missing={missingForPublish(biz)} /></div>}
@@ -413,6 +442,7 @@ const BusinessDashboard = () => {
             onGo={changeTab}
             onPublish={scrollToPublish}
             onShared={markFirstShare}
+            goPro={notPaying && !biz.is_demo ? <GoProTodayCard cta="dash_go_pro" businessId={biz.id} compact={!goProLarge} /> : null}
             kit={{
               preview: searchParams.get("kit") === "1",
               biz: { name: biz.name, logo_url: biz.logo_url, brand_color: biz.brand_color, headline: biz.headline, offer_amount: biz.offer_amount, offer_trigger: biz.offer_trigger, offer_fine_print: biz.offer_fine_print, phone: biz.phone },
@@ -463,7 +493,7 @@ const BusinessDashboard = () => {
       ) : attest(
         <>
         <div className="mb-6"><CustomerIntake businessId={biz.id} businessName={biz.name} isPro={isPro} isDemo={!!biz.is_demo}
-          onImported={(n) => { setContactStats((s) => ({ ...s, total: n })); setCustomersKey((k) => k + 1); }} onAskAll={() => changeTab("campaigns")} /></div>
+          onImported={(n) => { setContactStats((s) => ({ ...s, total: n })); setCustomersKey((k) => k + 1); }} onAskAll={() => changeTab("campaigns")} focusUpload={searchParams.get("intake") === "upload"} /></div>
         <CustomersTab key={customersKey} biz={{ id: biz.id, name: biz.name, offer_amount: biz.offer_amount, offer_trigger: biz.offer_trigger }} publicUrl={publicUrl} isPro={isPro} isDemo={!!biz.is_demo} onCountChange={(n) => setContactStats((s) => ({ ...s, total: n }))} />
         </>
       ))}
@@ -483,6 +513,17 @@ const BusinessDashboard = () => {
         <CampaignsTab biz={{ id: biz.id, name: biz.name, slug: biz.slug, offer_amount: biz.offer_amount, business_email: biz.business_email ?? null }} publicUrl={publicUrl} isPro={isPro} onGo={changeTab} onLaunchSent={() => setHasLaunchCampaign(true)} />
       ))}
 
+      {tab === "profile" && !isPro && !biz.is_demo && notPaying && (
+        <section data-testid="profile-pro-card" className="mb-6 rounded-[14px] border border-line bg-card p-5">
+          <h2 className="text-lg font-bold text-forest dark:text-foreground">{PROFILE_PRO_COPY.title}</h2>
+          <ul className="mt-2 space-y-1 text-sm text-muted-foreground">
+            {[PROFILE_UPGRADE_LINES.cover_photo, PROFILE_UPGRADE_LINES.photo_gallery, PROFILE_UPGRADE_LINES.all_reviews, PROFILE_UPGRADE_LINES.quote_requests].map((l) => <li key={l}>{l}</li>)}
+          </ul>
+          {profileProOpen
+            ? <GoProTodayCard cta="profile_go_pro" businessId={biz.id} compact className="mt-4" />
+            : <Button className="mt-4" onClick={() => setProfileProOpen(true)}>{PROFILE_PRO_COPY.button}</Button>}
+        </section>
+      )}
       {tab === "profile" && <MarketplaceProfileTab businessId={biz.id} isPro={isPro} isDemo={!!biz.is_demo} onGo={changeTab} />}
       {tab === "reports" && (isPro ? <RoiSummaryCard businessId={biz.id} /> : <ProUpsell title={PRO_COPY.reporting.title} body={PRO_COPY.reporting.body} />)}
 

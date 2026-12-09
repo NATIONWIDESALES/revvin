@@ -40,6 +40,8 @@ interface Props {
   onSelect: (t: DashTab) => void;
   isPro: boolean;
   newLeads: number;
+  /** Sticky notice shown above every tab. */
+  banner?: ReactNode;
   children: ReactNode;
 }
 
@@ -80,7 +82,7 @@ const Rail = ({ active, onSelect, isPro, newLeads, onPicked }: Omit<Props, "chil
   );
 };
 
-const DashboardShell = ({ children, ...rail }: Props) => {
+const DashboardShell = ({ children, banner, ...rail }: Props) => {
   const [open, setOpen] = useState(false);
   useEffect(() => {
     document.body.dataset.dashShell = "1";
@@ -111,6 +113,7 @@ const DashboardShell = ({ children, ...rail }: Props) => {
             <div className="mt-4"><Rail {...rail} onPicked={() => setOpen(false)} /></div>
           </SheetContent>
         </Sheet>
+        {banner && <div className="sticky top-14 z-20 lg:top-0">{banner}</div>}
         <main className="mx-auto w-full max-w-[1120px] px-4 py-6 sm:px-8 sm:py-10">{children}</main>
       </div>
     </div>

@@ -30,6 +30,9 @@ import { claimProspectPage } from "@/lib/prospects";
 import { claimListing, claimedListingSlug } from "@/lib/directory";
 import { withSaleOffer } from "@/lib/salePresentation";
 import WebsitePreviewRequest from "@/components/dashboard/WebsitePreviewRequest";
+import GoProTodayCard from "@/components/billing/GoProTodayCard";
+import { POST_PUBLISH_COPY } from "@/config/upgradePitch";
+import { sendUsMailto } from "@/lib/customerIntake";
 
 const Onboarding = () => {
   const { user, loading: authLoading } = useAuth();
@@ -364,24 +367,48 @@ const Onboarding = () => {
 
             {liveUrl && (
               <>
-                <h1 className="text-4xl sm:text-5xl">Your page is live</h1>
+                <h1 className="text-3xl sm:text-4xl">{POST_PUBLISH_COPY.title}</h1>
                 {offerAmount.trim() && (
-                  <p className="mt-4"><span data-testid="live-reward-chip" className="inline-block -rotate-2 rounded-[10px] bg-sign px-3 py-1.5 font-display text-3xl font-extrabold text-forest">Get {normalizeRewardAmount(offerAmount)}.</span></p>
+                  <p className="mt-3"><span data-testid="live-reward-chip" className="inline-block -rotate-2 rounded-[10px] bg-sign px-3 py-1 font-display text-2xl font-extrabold text-forest">Get {normalizeRewardAmount(offerAmount)}.</span></p>
                 )}
-                <p className="mt-1 text-sm text-muted-foreground">Anyone with this link can now send you referrals.</p>
                 {claimedWithoutWebsite && bizId && <WebsitePreviewRequest businessId={bizId} source="claim" compact />}
-                <div className="mt-6 rounded-lg border border-border bg-muted/30 px-3 py-2 font-mono text-sm text-foreground break-all">{liveUrl}</div>
-                <div className="mt-3 flex flex-wrap gap-2">
-                  <Button variant="outline" onClick={copyLive}>
-                    {copied ? <><Check className="mr-2 h-4 w-4" /> Copied</> : "Copy link"}
+                <div className="mt-4 flex flex-wrap items-center gap-2">
+                  <span className="min-w-0 flex-1 truncate rounded-lg border border-border bg-muted/30 px-3 py-2 font-mono text-xs text-foreground">{liveUrl}</span>
+                  <Button size="sm" variant="outline" onClick={copyLive}>
+                    {copied ? <><Check className="mr-1 h-4 w-4" /> Copied</> : "Copy link"}
                   </Button>
-                  <Button variant="outline" asChild>
+                  <Button size="sm" variant="outline" asChild>
                     <a href={liveUrl} target="_blank" rel="noopener noreferrer">Open page</a>
                   </Button>
                 </div>
-                <Button className="mt-8 h-11 w-full" onClick={() => navigate(withSaleOffer(params.get("offer") === "bf2026" ? "/dashboard?welcome=1&tab=billing" : "/dashboard?welcome=1", params.toString()))}>
-                  Go to my dashboard
-                </Button>
+
+                <section data-testid="post-publish-step-1" className="mt-6 rounded-[14px] bg-forest p-6 text-white">
+                  <h2 className="font-display text-2xl font-bold leading-tight sm:text-[28px]">{POST_PUBLISH_COPY.stepOneTitle}</h2>
+                  <p className="mt-2 text-white/85">{POST_PUBLISH_COPY.stepOneBody}</p>
+                  <Button variant="sign" size="lg" className="mt-5 h-12 w-full" onClick={() => {
+                    track("upgrade_prompt_clicked", { prompt: "post_publish_upload" });
+                    navigate(withSaleOffer("/dashboard?welcome=1&tab=customers&intake=upload", params.toString()));
+                  }}>
+                    {POST_PUBLISH_COPY.uploadButton}
+                  </Button>
+                  <a href={sendUsMailto(name || "my business")} className="mt-3 inline-block text-sm text-white/85 underline underline-offset-4 hover:text-white"
+                    onClick={() => { track("upgrade_prompt_clicked", { prompt: "post_publish_send_us" }); track("intake_send_us_clicked"); }}>
+                    {POST_PUBLISH_COPY.sendUsLink}
+                  </a>
+                </section>
+
+                <p className="mt-6 text-sm font-semibold text-muted-foreground">{POST_PUBLISH_COPY.stepTwoLabel}</p>
+                <GoProTodayCard cta="post_publish_pro" businessId={bizId ?? undefined} compact className="mt-2" />
+
+                <div className="mt-6 text-center">
+                  <button type="button" className="text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground"
+                    onClick={() => {
+                      track("upgrade_prompt_clicked", { prompt: "post_publish_skip" });
+                      navigate(withSaleOffer(params.get("offer") === "bf2026" ? "/dashboard?welcome=1&tab=billing" : "/dashboard?welcome=1", params.toString()));
+                    }}>
+                    {POST_PUBLISH_COPY.skipLink}
+                  </button>
+                </div>
               </>
             )}
           </div>

@@ -1,0 +1,1 @@
+- Upgrade pitch copy and unconfirmed-perk flags live in src/config/upgradePitch.ts; Pro checkout logic is the shared useProCheckout hook (src/lib). Why: one review point for sales copy and one checkout path.

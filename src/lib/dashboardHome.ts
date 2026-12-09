@@ -169,3 +169,17 @@ export function kitSendAction(s: { isLive: boolean; customersTotal: number }): K
   if (target === "composer") return { label: `Ask all ${plural(s.customersTotal, "customer", "customers")}`, publishFirst: false, target };
   return { label: "Send to my customers", publishFirst: false, target };
 }
+
+/** Session keys for the activation pushes. Session only, so they come back next visit. */
+export const UPLOAD_BANNER_DISMISS_KEY = "revvin_upload_banner_hidden";
+export const GO_PRO_LARGE_SHOWN_KEY = "revvin_go_pro_large_shown";
+
+/** The sticky "nobody has their link yet" banner: live page, zero customers, not a demo, not hidden this session. */
+export function showUploadBanner(s: { isLive: boolean; customersTotal: number; isDemo: boolean; loaded: boolean; dismissed: boolean }): boolean {
+  return s.loaded && s.isLive && s.customersTotal === 0 && !s.isDemo && !s.dismissed;
+}
+
+/** Go Pro today on Home: large once per session on the first visit after ?welcome=1, compact otherwise. */
+export function goProSize(welcome: boolean, largeShownThisSession: boolean): "large" | "compact" {
+  return welcome && !largeShownThisSession ? "large" : "compact";
+}

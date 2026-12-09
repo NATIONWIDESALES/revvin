@@ -1,3 +1,4 @@
+import { TRIAL_LINE } from "../config/planFeatures";
 // One source for the pricing accordion, client schema and static document.
 import { LAUNCH_GUARANTEE, PRICE_TEXT } from "../config/pricing";
 import { LAUNCH_PACKAGE_ENABLED } from "../config/featureFlags";
@@ -21,7 +22,7 @@ export const PRICING_FAQS = [
   {
     id: "p3",
     q: "What exactly is free?",
-    a: "Your referral page. Create your account, set up your offer, publish the page, share the link and QR code, and take referrals through it without paying anything. You can also bring up to 500 customers and send one launch campaign in which Revvin emails every customer their own referral link from your business name, with two follow-ups. That is not a trial and it does not expire. Referrer accounts are free too: send leads to businesses on Revvin and get paid directly, no card required. Pro is what you pay for: unlimited customers and campaigns and an automatic ask after every job. Pro is free for 14 days, starting when you send your first campaign. No card.",
+    a: "Your referral page. Create your account, set up your offer, publish the page, share the link and QR code, and take referrals through it without paying anything. You can also bring up to 500 customers and send one launch campaign in which Revvin emails every customer their own referral link from your business name, with two follow-ups. That is not a trial and it does not expire. Referrer accounts are free too: send leads to businesses on Revvin and get paid directly, no card required. Pro is what you pay for: unlimited customers and campaigns and an automatic ask after every job. " + TRIAL_LINE,
   },
   {
     id: "p4",
