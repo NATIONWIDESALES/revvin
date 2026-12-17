@@ -1,0 +1,75 @@
+import { Component, useEffect, useState, type ReactNode } from "react";
+import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import "./pilot.css";
+import { PILOT_ROOT } from "./config";
+import { RepoProvider } from "./data/hooks";
+import { createBrowserRepository, type PilotRepository } from "./data/repository";
+import { Shell } from "./ui";
+import Home from "./pages/Home";
+import Work from "./pages/Work";
+import WorkDetail from "./pages/WorkDetail";
+import Pros from "./pages/Pros";
+import RoofersPhoenix from "./pages/RoofersPhoenix";
+import ProjectNew, { SampleProject } from "./pages/ProjectNew";
+import Claim from "./pages/Claim";
+import Review from "./pages/Review";
+import MyPage, { MyProject } from "./pages/MyPage";
+import NotFound from "./pages/NotFound";
+
+class Boundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() { return { failed: true }; }
+  render() {
+    if (!this.state.failed) return this.props.children;
+    return (
+      <div className="pl"><div className="pl-section"><div className="pl-wrap pl-narrow pl-stack">
+        <h1 className="pl-h1">Something went wrong.</h1>
+        <p className="pl-lede">The pilot hit an error. Reloading starts it fresh. Your saved test entries are kept.</p>
+        <a className="pl-btn pl-btn-primary" href={PILOT_ROOT}>Reload the pilot</a>
+      </div></div></div>
+    );
+  }
+}
+
+function DocumentTheme() {
+  useEffect(() => {
+    document.documentElement.classList.add("pl-doc");
+    return () => document.documentElement.classList.remove("pl-doc");
+  }, []);
+  return null;
+}
+
+/** The private pilot under /pilot. Own router, data and styles: nothing from 1.0 or the /v2 app is mounted. */
+export default function PilotRoot({ Router = BrowserRouter, repository }: { Router?: typeof BrowserRouter; repository?: PilotRepository }) {
+  const [repo] = useState(() => repository ?? createBrowserRepository());
+  const [client] = useState(() => new QueryClient({ defaultOptions: { queries: { staleTime: Infinity, retry: false, refetchOnWindowFocus: false } } }));
+  return (
+    <Boundary>
+      <DocumentTheme />
+      <QueryClientProvider client={client}>
+        <RepoProvider repository={repo}>
+          <Router>
+            <Routes>
+              <Route path={PILOT_ROOT} element={<Shell />}>
+                <Route index element={<Home />} />
+                <Route path="work" element={<Work />} />
+                <Route path="work/:slug" element={<WorkDetail />} />
+                <Route path="pros" element={<Pros />} />
+                <Route path="roofers/phoenix" element={<RoofersPhoenix />} />
+                <Route path="projects/new" element={<ProjectNew />} />
+                <Route path="projects/sample" element={<SampleProject />} />
+                <Route path="claim" element={<Claim />} />
+                <Route path="review" element={<Review />} />
+                <Route path="my-page" element={<MyPage />} />
+                <Route path="my-page/:id" element={<MyProject />} />
+                <Route path="*" element={<NotFound />} />
+              </Route>
+              <Route path="*" element={<div className="pl"><NotFound /></div>} />
+            </Routes>
+          </Router>
+        </RepoProvider>
+      </QueryClientProvider>
+    </Boundary>
+  );
+}

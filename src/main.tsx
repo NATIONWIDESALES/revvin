@@ -5,6 +5,7 @@ import { blockFramedPage } from "./lib/frameProtection";
 import { installChunkRecovery } from "./lib/chunkRecovery";
 import { captureFirstTouch } from "./lib/firstTouch";
 import { shouldMountV2 } from "./v2/config";
+import { shouldMountPilot } from "./pilot/config";
 import { ResizeObserver as CompatibleResizeObserver } from "@juggle/resize-observer";
 
 // Radix size measurement is used on pages that never load the slider.
@@ -21,6 +22,9 @@ const root = document.getElementById("root");
 // On the published site this is false and /v2-preview falls through to 404.
 if (root && shouldMountV2(window.location.pathname, window.location.hostname)) {
   void import("./v2/mount").then((m) => m.mountV2(root));
+} else if (root && shouldMountPilot(window.location.pathname, window.location.hostname)) {
+  // Private pilot under /pilot: same preview-only rule, its own module, nothing from 1.0 mounted.
+  void import("./pilot/mount").then((m) => m.mountPilot(root));
 } else {
   captureFirstTouch(window.location.href);
 

@@ -1,0 +1,202 @@
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
+import type { Project } from "@/v2/data/types";
+import { paths } from "./config";
+import { companyOf, placeOf, tradeName, type PageModel } from "./data/catalog";
+import { useAccount, useOffer, useRefresh, useRepo } from "./data/hooks";
+import type { AdModel } from "./data/model";
+import { formatUsd, type Offer } from "./data/offers";
+
+export function usePageTitle(title: string) {
+  useEffect(() => { document.title = `${title} | REVVIN pilot`; }, [title]);
+}
+
+function ScrollReset() {
+  const { pathname, search } = useLocation();
+  useEffect(() => { try { window.scrollTo(0, 0); } catch { /* not available outside a browser */ } }, [pathname, search]);
+  return null;
+}
+
+/** Tester-only controls. They exist because this tree only mounts on preview hosts. */
+function TesterTools() {
+  const repo = useRepo();
+  const offer = useOffer();
+  const refresh = useRefresh();
+  const navigate = useNavigate();
+  return (
+    <details className="pl-tools">
+      <summary>Tester tools</summary>
+      <div className="pl-tools-body">
+        <nav className="pl-tools-links" aria-label="Pilot pages">
+          <Link to={paths.home()}>Homeowner front door</Link>
+          <Link to={paths.work()}>Sample work</Link>
+          <Link to={paths.pros()}>Business front door</Link>
+          <Link to={paths.roofersPhoenix()}>Phoenix roofers page</Link>
+          <Link to={paths.newProject()}>New project</Link>
+          <Link to={paths.sample()}>Sample project</Link>
+          <Link to={paths.myPage()}>My page</Link>
+        </nav>
+        <fieldset>
+          <legend className="pl-sr">Offer shown to this tester</legend>
+          <span>Offer for this browser:</span>
+          {(["B", "A"] as const).map((id) => (
+            <label key={id}><input type="radio" name="pl-offer" checked={offer?.id === id} onChange={async () => { await repo.setOffer(id); await refresh(); }} /> Pilot {id}</label>
+          ))}
+        </fieldset>
+        <div><button type="button" className="pl-linkbtn" onClick={async () => { await repo.reset(); await refresh(); navigate(paths.home()); }}>Clear my test data</button></div>
+      </div>
+    </details>
+  );
+}
+
+export function Shell() {
+  const { data: account } = useAccount();
+  return (
+    <div className="pl">
+      <ScrollReset />
+      <a className="pl-skip" href="#pl-main">Skip to content</a>
+      <p className="pl-bar"><span className="pl-wrap" style={{ display: "block" }}>Private pilot. Sample work and simulated steps. Nothing is charged or sent.</span></p>
+      <header className="pl-header">
+        <div className="pl-wrap pl-header-in">
+          <Link to={paths.home()} className="pl-wordmark" aria-label="REVVIN pilot home">REVVIN</Link>
+          <nav className="pl-nav" aria-label="Main">
+            <NavLink to={paths.work()}>Browse work</NavLink>
+            {account ? <NavLink to={paths.myPage()}>My page</NavLink> : <NavLink to={paths.pros()}>For businesses</NavLink>}
+          </nav>
+        </div>
+      </header>
+      <main id="pl-main" tabIndex={-1}><Outlet /></main>
+      <footer className="pl-footer">
+        <div className="pl-wrap pl-footer-in">
+          <p style={{ maxWidth: "62ch" }}>This pilot is private. The companies shown are invented and the photos were made as samples. Real pages will show approved contractor work only.</p>
+          <TesterTools />
+        </div>
+      </footer>
+    </div>
+  );
+}
+
+export function Badge({ children }: { children: ReactNode }) { return <span className="pl-badge">{children}</span>; }
+
+export function Photo({ src, alt, small, ratio, eager, badge, sizes = "(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" }: { src: string | null | undefined; alt: string; small?: string; ratio?: "4/3" | "16/9"; eager?: boolean; badge?: string; sizes?: string }) {
+  const [failed, setFailed] = useState(false);
+  const ref = useRef<HTMLImageElement>(null);
+  useEffect(() => { setFailed(false); }, [src]);
+  useEffect(() => { const img = ref.current; if (img && img.complete && img.naturalWidth === 0 && src) setFailed(true); }, [src]);
+  return (
+    <span className="pl-photo" data-ratio={ratio}>
+      {!src || failed
+        ? <span className="pl-photo-missing" role="img" aria-label={alt}>Photo unavailable</span>
+        : <img ref={ref} src={src} srcSet={small ? `${small} 840w, ${src} 1400w` : undefined} sizes={small ? sizes : undefined} alt={alt} loading={eager ? "eager" : "lazy"} decoding="async" onError={() => setFailed(true)} />}
+      {badge && <Badge>{badge}</Badge>}
+    </span>
+  );
+}
+
+export function WorkCard({ project, heading: Heading = "h3" }: { project: Project; heading?: "h2" | "h3" }) {
+  return (
+    <article>
+      <Link to={paths.workDetail(project.slug)} aria-label={project.title} tabIndex={-1}>
+        <Photo src={project.hero.src} small={project.hero.small} alt={project.hero.alt} badge="Sample" />
+      </Link>
+      <Heading className="pl-card-title"><Link to={paths.workDetail(project.slug)}>{project.title}</Link></Heading>
+      <p className="pl-card-meta">{tradeName(project.tradeSlug)}. {placeOf(project)}</p>
+      <p className="pl-card-meta">By {companyOf(project)?.name}</p>
+    </article>
+  );
+}
+
+/** The whole price, on the page, before any sign-in. */
+export function OfferBox({ offer, area = "the Phoenix area" }: { offer: Offer; area?: string }) {
+  return (
+    <div className="pl-offer" data-testid="offer">
+      <p className="pl-kicker">Project promotion</p>
+      <p className="pl-offer-price" style={{ marginTop: 8 }}>{formatUsd(offer.priceCents)}<small>once</small></p>
+      <dl>
+        <div><dt>Ad budget</dt><dd>{formatUsd(offer.adsCents)}</dd></div>
+        <div><dt>REVVIN fee</dt><dd>{formatUsd(offer.feeCents)}</dd></div>
+        <div><dt>Active</dt><dd>{offer.activeDays} days</dd></div>
+        <div><dt>Shown in</dt><dd>{area}</dd></div>
+      </dl>
+      <ul className="pl-ticks">
+        <li>One business, one approved project, one eligible area.</li>
+        <li>No subscription. It does not renew.</li>
+        <li>No promised leads. An ad can run and bring no requests.</li>
+      </ul>
+    </div>
+  );
+}
+
+const initials = (name: string) => name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase() ?? "").join("") || "R";
+
+/** REVVIN's own sponsored treatment. It is a proposal, not a copy of any network's ad unit. */
+export function SponsoredAd({ ad, photo, badge }: { ad: AdModel; photo: { src: string; alt: string; small?: string } | null; badge?: string }) {
+  return (
+    <figure className="pl-ad" aria-label="Proposed sponsored placement">
+      <div className="pl-ad-top">
+        <span className="pl-ad-mark" aria-hidden="true">{initials(ad.business)}</span>
+        <div><p className="pl-ad-name">{ad.business}</p><p className="pl-ad-spon">Sponsored. Shown with REVVIN</p></div>
+      </div>
+      <p className="pl-ad-body">{ad.body}</p>
+      <Photo src={photo?.src} small={photo?.small} alt={photo?.alt ?? ""} ratio="4/3" badge={badge} sizes="(min-width: 640px) 420px, 100vw" />
+      <div className="pl-ad-foot">
+        <div><p className="pl-ad-head">{ad.headline}</p><p className="pl-ad-dest">Opens {ad.destination}</p></div>
+        <span className="pl-ad-cta" aria-hidden="true">See the job</span>
+      </div>
+    </figure>
+  );
+}
+
+/** A finished job and the business that did it. Sections with nothing to say are not rendered. */
+export function ProjectPageView({ model, heading: Heading = "h2" }: { model: PageModel; heading?: "h1" | "h2" | "h3" }) {
+  const Sub = Heading === "h1" ? "h2" : Heading === "h2" ? "h3" : "h4";
+  return (
+    <article>
+      <Photo src={model.photo?.src} small={model.photo?.small} alt={model.photo?.alt ?? ""} eager badge={model.badge ? `${model.badge} photo` : undefined} sizes="(min-width: 1024px) 60vw, 100vw" />
+      <div style={{ marginTop: 20 }}>
+        <Heading className="pl-page-title">{model.title}</Heading>
+        <p className="pl-page-by">By <strong>{model.business}</strong></p>
+        {model.place && <p className="pl-page-by">{model.place}</p>}
+      </div>
+      <div className="pl-page-body">
+        {model.problem && <section><Sub className="pl-page-sub">What was wrong</Sub><p>{model.problem}</p></section>}
+        <section><Sub className="pl-page-sub">What we did</Sub><p>{model.work}</p></section>
+        {model.kept && <section><Sub className="pl-page-sub">What stayed</Sub><p>{model.kept}</p></section>}
+        {model.before && (
+          <section><Sub className="pl-page-sub">Before and after</Sub>
+            <div className="pl-pair"><Photo src={model.before.src} alt={model.before.alt} ratio="4/3" /><Photo src={model.photo?.src} alt={model.photo?.alt ?? ""} ratio="4/3" /></div>
+          </section>
+        )}
+        {model.materials.length > 0 && <section><Sub className="pl-page-sub">Materials</Sub><ul className="pl-ticks">{model.materials.map((m) => <li key={m}>{m}</li>)}</ul></section>}
+        {model.facts.length > 0 && <dl className="pl-facts">{model.facts.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>}
+      </div>
+    </article>
+  );
+}
+
+interface FieldProps { label: string; optional?: boolean; hint?: string; error?: string; value: string; onChange: (v: string) => void }
+
+function FieldShell({ id, label, optional, hint, error, children }: Omit<FieldProps, "value" | "onChange"> & { id: string; children: ReactNode }) {
+  return (
+    <div className="pl-field">
+      <label htmlFor={id}>{label}{optional && <span className="pl-opt"> (optional)</span>}</label>
+      {hint && <p className="pl-hint" id={`${id}-hint`}>{hint}</p>}
+      {children}
+      {error && <p className="pl-error" id={`${id}-error`} role="alert">{error}</p>}
+    </div>
+  );
+}
+const described = (id: string, hint?: string, error?: string) => [hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(" ") || undefined;
+
+export function TextField({ label, optional, hint, error, value, onChange, ...rest }: FieldProps & Omit<React.ComponentProps<"input">, "value" | "onChange">) {
+  const id = useId();
+  return <FieldShell id={id} label={label} optional={optional} hint={hint} error={error}><input id={id} className="pl-input" value={value} onChange={(e) => onChange(e.target.value)} aria-invalid={error ? true : undefined} aria-describedby={described(id, hint, error)} {...rest} /></FieldShell>;
+}
+export function TextArea({ label, optional, hint, error, value, onChange, ...rest }: FieldProps & Omit<React.ComponentProps<"textarea">, "value" | "onChange">) {
+  const id = useId();
+  return <FieldShell id={id} label={label} optional={optional} hint={hint} error={error}><textarea id={id} className="pl-textarea" value={value} onChange={(e) => onChange(e.target.value)} aria-invalid={error ? true : undefined} aria-describedby={described(id, hint, error)} {...rest} /></FieldShell>;
+}
+export function SelectField({ label, optional, hint, error, value, onChange, children }: FieldProps & { children: ReactNode }) {
+  const id = useId();
+  return <FieldShell id={id} label={label} optional={optional} hint={hint} error={error}><select id={id} className="pl-select" value={value} onChange={(e) => onChange(e.target.value)} aria-invalid={error ? true : undefined} aria-describedby={described(id, hint, error)}>{children}</select></FieldShell>;
+}

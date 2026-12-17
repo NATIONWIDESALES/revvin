@@ -269,3 +269,7 @@
 - [x] Step 3 of 3: admin console, verified reviews, job-site sign, Pro tools, Growth view, draft legal pages, SEO basics, polish. /v2-preview retired (redirects to /v2). Overview: docs/revvin-2-build.md.
 - [ ] Draft preview address showed the 1.0 not-found page for the owner: the gate already accepts that host and it could not be reproduced here. Waits on the owner retrying after this turn.
 - [ ] Launch work listed in docs/revvin-2-build.md waits on the owner (real integrations, lawyer review, real content).
+
+## REVVIN pilot (private, /pilot, draft only)
+- [x] Step 1 of 4: front doors (/pilot, /pilot/pros, /pilot/roofers/phoenix), sample work, project form, private preview, simulated claim, free page. Details: docs/pilot-front-door-2026-12-17.md. Not published, draft not accepted.
+- [ ] Steps 2 to 4: waiting on the owner's next briefs (extended sample work, payment in step 3).
