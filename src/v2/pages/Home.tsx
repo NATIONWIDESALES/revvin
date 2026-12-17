@@ -62,7 +62,7 @@ export default function Home() {
           {lead && (
             <figure className="r2-hero-figure">
               <Link to={paths.project(lead.slug)} aria-label={`${lead.title}, ${catalog.cityLabel(lead.citySlug)}`}>
-                <Photo src={lead.hero.src} alt={lead.hero.alt} ratio="4/3" eager />
+                <Photo src={lead.hero.src} small={lead.hero.small} sizes="(min-width: 960px) 42vw, 100vw" alt={lead.hero.alt} ratio="4/3" eager />
               </Link>
               <figcaption>
                 <strong>{lead.title}</strong>
@@ -96,7 +96,7 @@ export default function Home() {
               const sample = projects.find((p) => p.tradeSlug === t.slug);
               return (
                 <Link key={t.slug} className="r2-tile" to={paths.explore({ trade: t.slug })}>
-                  <Photo src={sample?.hero.src ?? ""} alt="" ratio="4/3" />
+                  <Photo src={sample?.hero.src ?? ""} small={sample?.hero.small} sizes="(min-width: 960px) 16vw, (min-width: 640px) 33vw, 50vw" alt="" ratio="4/3" />
                   <span className="r2-tile-body">
                     <span className="r2-tile-name">{t.name}</span>
                     <span className="r2-small r2-muted">{plural(counts.byTrade[t.slug] ?? 0, "project")}</span>

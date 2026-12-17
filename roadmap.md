@@ -265,5 +265,7 @@
 - [x] Step 1 of 3: /v2 foundation, design system and homeowner side on local fixtures. Details: docs/revvin-2-step1-2026-12-17.md. No publication, no database change.
 - [x] Google tag skip extended to /v2 (owner approved, path check only).
 - [x] Step 2 of 3: contractor side and the paid offer under /v2 (marketing home, preview tool, setup, contractor app, pricing), all simulated. Details: docs/revvin-2-step2-2026-12-17.md.
-- [ ] Owner to confirm the figures I had to choose: CAD splits for Boost and Boost Plus, CAD prices for Pro and Growth, Growth's split, what Pro includes, the ad radius, and the founder note wording.
-- [ ] Step 3 waits on the owner's brief. The earlier walkthrough stays at /v2-preview until then.
+- [x] Owner confirmed the step 2 figures for the draft (CAD splits, Pro and Growth CAD, Growth split, ad radius, start date).
+- [x] Step 3 of 3: admin console, verified reviews, job-site sign, Pro tools, Growth view, draft legal pages, SEO basics, polish. /v2-preview retired (redirects to /v2). Overview: docs/revvin-2-build.md.
+- [ ] Draft preview address showed the 1.0 not-found page for the owner: the gate already accepts that host and it could not be reproduced here. Waits on the owner retrying after this turn.
+- [ ] Launch work listed in docs/revvin-2-build.md waits on the owner (real integrations, lawyer review, real content).

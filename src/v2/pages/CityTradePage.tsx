@@ -13,7 +13,7 @@ export default function CityTradePage() {
   const { data: page, isLoading } = useCityTradePage(city, trade);
   const { data: all } = useCityTradePages();
   const quote = useQuote();
-  usePageTitle(page ? `${page.label} in ${page.city.name}` : undefined);
+  usePageTitle(page ? `${page.label} in ${page.city.name}` : undefined, page ? `Finished ${page.label.toLowerCase()} in ${page.city.name}, ${page.market.region}, and the local companies that did the work. Ask any of them for a quote.` : undefined, page?.projects[0]?.hero.src);
 
   if (!catalog || isLoading) return <Loading />;
   // A page exists only where there is finished work to show.
@@ -35,7 +35,7 @@ export default function CityTradePage() {
           const company = catalog.contractor(p.contractorId)!;
           return (
             <article className="r2-row" key={p.id}>
-              <Link to={paths.project(p.slug)} tabIndex={-1} aria-hidden="true"><Photo src={p.hero.src} alt="" /></Link>
+              <Link to={paths.project(p.slug)} tabIndex={-1} aria-hidden="true"><Photo src={p.hero.src} small={p.hero.small} alt="" /></Link>
               <div className="r2-row-body">
                 <p className="r2-kicker">{p.neighbourhood && <>{p.neighbourhood}<span aria-hidden="true"> · </span></>}{formatMonth(p.completed)}</p>
                 <h2 className="r2-h3" style={{ fontSize: 26, lineHeight: "32px" }}><Link to={paths.project(p.slug)} style={{ textDecoration: "none" }}>{p.title}</Link></h2>

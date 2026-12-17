@@ -1,16 +1,11 @@
 /**
- * REVVIN 2.0 demo. Everything under src/v2 is a self-contained, unpublished
+ * REVVIN 2.0. Everything under src/v2 is a self-contained, unpublished
  * product preview: local fixtures, in-memory state, no backend, no tracking.
  */
-/** Legacy single-flow demo (Project Boost walkthrough). Kept until the contractor side is rebuilt under /v2. */
+/** The retired first demo. In previews it now redirects to /v2; it stays gated so the published site never mounts it. */
 export const V2_BASE = "/v2-preview";
 /** REVVIN 2.0 route tree. */
 export const V2_ROOT = "/v2";
-
-export const PRICE = 399;
-export const MEDIA = 245;
-export const SERVICE = 154;
-export const ACTIVE_DAYS = 7;
 
 export function isV2Path(pathname: string): boolean {
   return isLegacyPath(pathname) || isRootPath(pathname);

@@ -21,7 +21,7 @@ export function VerifiedTag() {
 type Ratio = "3/2" | "4/3" | "4/5" | "1/1";
 
 /** A photo with a quiet tone while loading and a plain fallback if the file fails. */
-export function Photo({ src, alt, ratio = "3/2", eager, sample = true, className }: { src: string; alt: string; ratio?: Ratio; eager?: boolean; sample?: boolean; className?: string }) {
+export function Photo({ src, alt, ratio = "3/2", eager, sample = true, className, small, sizes = "(min-width: 960px) 34vw, (min-width: 640px) 50vw, 100vw" }: { src: string; alt: string; ratio?: Ratio; eager?: boolean; sample?: boolean; className?: string; /** An 840 px wide copy. The browser picks it on small screens. */ small?: string; sizes?: string }) {
   const [failed, setFailed] = useState(!src);
   const ref = useRef<HTMLImageElement>(null);
   useEffect(() => {
@@ -33,7 +33,7 @@ export function Photo({ src, alt, ratio = "3/2", eager, sample = true, className
     <span className={cn("r2-photo", className)} data-ratio={ratio}>
       {failed
         ? <span className="r2-photo-missing" role="img" aria-label={alt}>Photo unavailable</span>
-        : <img ref={ref} src={src} alt={alt} loading={eager ? "eager" : "lazy"} decoding="async" onError={() => setFailed(true)} />}
+        : <img ref={ref} src={src} srcSet={small ? `${small} 840w, ${src} 1400w` : undefined} sizes={small ? sizes : undefined} alt={alt} loading={eager ? "eager" : "lazy"} decoding="async" {...(eager ? { fetchpriority: "high" } : {})} onError={() => setFailed(true)} />}
       {sample && <SampleBadge>Sample photo</SampleBadge>}
     </span>
   );
@@ -109,5 +109,18 @@ export function CheckField({ label, checked, onChange, error }: { label: ReactNo
       </div>
       {error && <p className="r2-error" id={`${id}-error`}>{error}</p>}
     </div>
+  );
+}
+
+/** Shown when data could not be read. The page offers one way forward: try again. */
+export function LoadError({ onRetry }: { onRetry?: () => void }) {
+  return (
+    <div className="r2-section"><div className="r2-wrap r2-narrow">
+      <div className="r2-empty" role="alert">
+        <h1 className="r2-h3">This page could not load.</h1>
+        <p>Something went wrong reading the data. Nothing was lost.</p>
+        <button type="button" className="r2-btn r2-btn-secondary" onClick={() => (onRetry ? onRetry() : window.location.reload())}>Try again</button>
+      </div>
+    </div></div>
   );
 }

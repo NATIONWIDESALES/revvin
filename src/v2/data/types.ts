@@ -13,7 +13,7 @@ export interface Market { slug: MarketSlug; name: string; region: "BC" | "AZ" | 
 export interface City { slug: string; name: string; marketSlug: MarketSlug; x: number; y: number }
 
 /** own marks a photo the contractor added from their device. Everything else is a labelled sample. */
-export interface Photo { src: string; alt: string; own?: boolean }
+export interface Photo { src: string; alt: string; own?: boolean; /** An 840 px wide copy, when there is one. */ small?: string }
 
 export interface Contractor {
   id: string;
@@ -134,7 +134,7 @@ export interface SimulatedNotification {
   subject: string;
   body: string;
   delivered: false;
-  kind?: "request" | "instant-reply" | "payment" | "campaign" | "sms" | "account" | "billing";
+  kind?: "request" | "instant-reply" | "payment" | "campaign" | "sms" | "account" | "billing" | "review" | "admin";
 }
 
 export const LEAD_STAGES = [
@@ -188,6 +188,10 @@ export interface ProAccount {
   instantReply: InstantReply;
   /** A sample number. Nothing can be texted to it. */
   jobDropNumber: string;
+  /** Shown to a homeowner after they leave a REVVIN review. Empty when not set. */
+  googleReviewUrl: string;
+  /** Asked for, not connected: nothing is checked or pointed in this preview. */
+  customDomain: string;
   createdAt: string;
 }
 
@@ -224,7 +228,47 @@ export interface Order {
   sample: boolean;
   /** True when reach and clicks were made up by the preview controls. */
   simulated: boolean;
+  /** The ad exactly as it was approved at payment. Later edits to the job do not change it. */
+  creative?: Creative;
+  /** Covered by one of the two monthly Growth credits, so nothing was due at checkout. */
+  credit?: boolean;
+  /** Everything that happened to the order, including admin actions and spend syncs. */
+  activity?: OrderActivity[];
 }
+export interface Creative { primary: string; headline: string; meta: string[]; photos: Photo[]; businessName: string; initials: string; capturedAt: string }
+export interface OrderActivity { at: string; by: "contractor" | "admin" | "system"; text: string }
+
+export interface Review {
+  id: string;
+  /** The private link sent to the homeowner. */
+  token: string;
+  requestId: string;
+  contractorId: string;
+  projectId?: string;
+  homeownerName: string;
+  status: "requested" | "submitted";
+  rating?: number;
+  comment?: string;
+  requestedAt: string;
+  submittedAt?: string;
+  /** True when the request it came from was a sample request. */
+  sample: boolean;
+}
+export interface ReviewPage { review: Review; contractor: Contractor; project: Project | null; googleReviewUrl: string }
+
+export interface Analytics {
+  profileViews: number;
+  projectViews: { projectId: string; title: string; views: number }[];
+  requestsBySource: Record<LeadSource, number>;
+  totalRequests: number;
+}
+
+export type AdminAction = "approve" | "pause" | "resume" | "stop" | "refund";
+export interface AdminState { adsStopped: boolean; stoppedAt?: string }
+/** What the admin sees of a request: never the homeowner's name or contact details. */
+export interface AdminRequestRow { id: string; reference: string; contractorName: string; projectTitle: string; source: LeadSource; stage: LeadStage; valid: boolean; createdAt: string; sample: boolean }
+export interface AdminContractorRow { contractor: Contractor; projects: number; boosts: number; requests: number }
+export interface SocialItem { project: Project; contractor: Contractor; reference: string; status: "ready" | "scheduled"; caption: string }
 export interface CheckoutInput {
   projectId: string;
   productId: string;

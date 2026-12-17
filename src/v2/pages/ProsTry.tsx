@@ -4,7 +4,7 @@ import { usePageTitle } from "../Shell";
 import { Loading } from "./NotFound";
 
 export default function ProsTry() {
-  usePageTitle("See your job as an ad");
+  usePageTitle("See your job as an ad", "Add a finished job and see it as a REVVIN ad, a story frame and a project page. Free, with no sign-in.");
   const catalog = useCatalog();
   const draft = useJobDraft();
   const account = useAccount();

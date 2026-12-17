@@ -9,7 +9,7 @@ import { Button } from "../ui";
 interface Line { name: string; summary: string; includes: string[]; split: Split; per: "once" | "a month" | "" }
 
 export default function Pricing() {
-  usePageTitle("Pricing");
+  usePageTitle("Pricing", "REVVIN prices for contractors: a free page, Boost and Boost Plus per job, and monthly plans. Every paid line shows the ad money and REVVIN's fee.");
   const [params, setParams] = useSearchParams();
   const { data: account } = useAccount();
   const asked = params.get("currency");

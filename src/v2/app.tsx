@@ -27,6 +27,12 @@ import Results from "./pro/Results";
 import Requests from "./pro/Requests";
 import Profile from "./pro/Profile";
 import Billing from "./pro/Billing";
+import Sign from "./pro/Sign";
+import { Account, Growth, Insights, Website } from "./pro/More";
+import { AdminContractors, AdminLayout, AdminOrder, AdminOrders, AdminRequests, AdminSite, AdminSocial } from "./admin/Admin";
+import ReviewPage from "./pages/ReviewPage";
+import LegalPage, { HowItWorks } from "./pages/LegalPage";
+import Embed from "./pages/Embed";
 import NotFound from "./pages/NotFound";
 
 class Boundary extends Component<{ children: ReactNode }, { failed: boolean }> {
@@ -80,6 +86,11 @@ export default function V2Root({ Router = BrowserRouter, repository }: { Router?
                       <Route index element={<Projects />} />
                       <Route path="projects/new" element={<JobEdit />} />
                       <Route path="projects/:id" element={<JobEdit />} />
+                      <Route path="projects/:id/sign" element={<Sign />} />
+                      <Route path="insights" element={<Insights />} />
+                      <Route path="account" element={<Account />} />
+                      <Route path="website" element={<Website />} />
+                      <Route path="growth" element={<Growth />} />
                       <Route path="boost/:projectId" element={<Boost />} />
                       <Route path="boosts" element={<Boosts />} />
                       <Route path="boosts/:orderId" element={<Campaign />} />
@@ -89,8 +100,21 @@ export default function V2Root({ Router = BrowserRouter, repository }: { Router?
                       <Route path="billing" element={<Billing />} />
                       <Route path="*" element={<NotFound />} />
                     </Route>
+                    <Route path="admin" element={<AdminLayout />}>
+                      <Route index element={<AdminOrders />} />
+                      <Route path="orders/:orderId" element={<AdminOrder />} />
+                      <Route path="contractors" element={<AdminContractors />} />
+                      <Route path="requests" element={<AdminRequests />} />
+                      <Route path="social" element={<AdminSocial />} />
+                      <Route path="site" element={<AdminSite />} />
+                      <Route path="*" element={<NotFound />} />
+                    </Route>
+                    <Route path="review/:token" element={<ReviewPage />} />
+                    <Route path="how-it-works" element={<HowItWorks />} />
+                    <Route path="legal/:slug" element={<LegalPage />} />
                     <Route path="*" element={<NotFound />} />
                   </Route>
+                  <Route path={`${V2_ROOT}/embed/:slug`} element={<div className="r2 r2-embed-doc"><Embed /></div>} />
                   <Route path="*" element={<Navigate to={V2_ROOT} replace />} />
                 </Routes>
               </QuoteProvider>

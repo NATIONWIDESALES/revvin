@@ -125,3 +125,30 @@ export function initialsFor(name: string): string {
   const words = name.trim().split(/\s+/).filter((w) => /^[A-Za-z0-9]/.test(w) && !/^(and|of|the|co\.?|inc\.?|ltd\.?|llc)$/i.test(w));
   return words.slice(0, 2).map((w) => w[0].toUpperCase()).join("");
 }
+
+export type ReviewErrors = Partial<Record<"rating" | "comment", string>>;
+export function validateReview(input: { rating: number; comment: string }): ReviewErrors {
+  const errors: ReviewErrors = {};
+  if (!Number.isInteger(input.rating) || input.rating < 1 || input.rating > 5) errors.rating = "Choose a rating from 1 to 5.";
+  const comment = input.comment.trim();
+  if (comment.length < 10) errors.comment = "Write a sentence about the job.";
+  else if (comment.length > 600) errors.comment = "Use 600 characters or fewer.";
+  else if (STREET_ADDRESS.test(comment)) errors.comment = "Leave out the street address.";
+  return errors;
+}
+
+/** A full secure web link, or empty to clear it. */
+export function validateLink(value: string): string | undefined {
+  const v = value.trim();
+  if (!v) return undefined;
+  if (v.length > 300 || !/^https:\/\/[a-z0-9-]+(\.[a-z0-9-]+)+(\/\S*)?$/i.test(v)) return "Paste the full link, starting with https.";
+  return undefined;
+}
+
+/** "www.yourcompany.com", or empty to clear it. No protocol and no path. */
+export function validateDomain(value: string): string | undefined {
+  const v = value.trim().toLowerCase();
+  if (!v) return undefined;
+  if (v.length > 120 || !/^(?!-)[a-z0-9-]{1,63}(\.[a-z0-9-]{1,63})+$/.test(v) || /(^|\.)revvin\.co$/.test(v)) return "Enter a domain you own, like www.yourcompany.com.";
+  return undefined;
+}

@@ -35,12 +35,13 @@ export function transition(order: Order, to: OrderStatus, at: string, options: T
   if (!canTransition(order.status, to)) throw new OrderTransitionError(order.status, to);
   const event: OrderEvent = { status: to, at, ...(options.note ? { note: options.note } : {}) };
   const next: Order = { ...order, status: to, events: [...order.events, event] };
-  if (to === "refunded") { next.adSpentCents = 0; next.refundCents = order.totalCents; }
+  // A Boost covered by a Growth credit was never charged, so there is no money to send back: the credit returns only if it never ran.
+  if (to === "refunded") { next.adSpentCents = 0; next.refundCents = order.credit ? 0 : order.totalCents; }
   if (to === "completed") {
     const spent = options.adSpentCents ?? order.adsCents;
     if (!Number.isInteger(spent) || spent < 0 || spent > order.adsCents) throw new Error("Ad money spent must be whole cents within the ad budget.");
     next.adSpentCents = spent;
-    next.refundCents = order.adsCents - spent;
+    next.refundCents = order.credit ? 0 : order.adsCents - spent;
   }
   return next;
 }

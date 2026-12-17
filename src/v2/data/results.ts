@@ -14,11 +14,14 @@ export interface Results {
   won: number | null;
   /** null when there were no valid requests. Never shown as zero or infinity. */
   costPerValidCents: number | null;
+  /** Covered by a Growth credit: no separate price, so no cost per request is worked out for it alone. */
+  credit: boolean;
 }
 
 export function summarize(order: Order): Results {
   const m = order.metrics ?? { reached: 0, clicks: 0, requests: 0, validRequests: 0 };
-  const paidCents = order.totalCents - order.refundCents;
+  // A Boost covered by a Growth credit cost nothing by itself: it is paid for by the monthly plan.
+  const paidCents = order.credit ? 0 : order.totalCents - order.refundCents;
   return {
     totalCents: order.totalCents,
     refundCents: order.refundCents,
@@ -30,7 +33,8 @@ export function summarize(order: Order): Results {
     validRequests: m.validRequests,
     estimates: order.outcomes.estimates,
     won: order.outcomes.won,
-    costPerValidCents: m.validRequests > 0 ? Math.round(paidCents / m.validRequests) : null,
+    costPerValidCents: m.validRequests > 0 && !order.credit ? Math.round(paidCents / m.validRequests) : null,
+    credit: Boolean(order.credit),
   };
 }
 

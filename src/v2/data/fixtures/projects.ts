@@ -1,5 +1,5 @@
 import type { Photo, Project, TradeSlug } from "../types";
-import { IMG } from "./images";
+import { IMG, IMG_SMALL } from "./images";
 
 interface Seed {
   n: string; slug: string; title: string; trade: TradeSlug; service: string; city: string; hood: string;
@@ -172,7 +172,7 @@ const SEED: Seed[] = [
     materials: ["Ceramic subway tile", "Porcelain hex floor tile", "Painted vanity with quartz top"], alt: "Bathroom with white subway tile and a navy vanity", details: d("d-k3", "d-k4"), by: "c12" },
 ];
 
-const photo = (key: string, alt: string): Photo => ({ src: IMG[key] ?? "", alt });
+const photo = (key: string, alt: string): Photo => ({ src: IMG[key] ?? "", alt, ...(IMG_SMALL[key] ? { small: IMG_SMALL[key] } : {}) });
 
 export const PROJECTS: Project[] = SEED.map((s) => ({
   id: `p${s.n}`,

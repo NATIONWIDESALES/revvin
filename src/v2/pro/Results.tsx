@@ -64,14 +64,14 @@ export default function Results() {
             <div><dt>Valid requests</dt><dd>{r.validRequests}</dd><p>Real people asking about real work</p></div>
             <div><dt>Estimates given</dt><dd>{r.estimates ?? "Not logged"}</dd><p>Entered by you</p></div>
             <div><dt>Jobs won</dt><dd>{r.won ?? "Not logged"}</dd><p>Entered by you</p></div>
-            <div className="r2-stat-key"><dt>Cost per valid request</dt><dd>{r.costPerValidCents === null ? "No valid requests" : money(r.costPerValidCents)}</dd><p>{r.costPerValidCents === null ? "There is no cost per request to show." : `On the full ${money(r.paidCents)} you paid, REVVIN's fee included.`}</p></div>
+            <div className="r2-stat-key"><dt>Cost per valid request</dt><dd>{r.validRequests === 0 ? "No valid requests" : r.credit ? "Covered by Growth" : money(r.costPerValidCents ?? 0)}</dd><p>{r.validRequests === 0 ? "There is no cost per request to show." : r.credit ? "Paid with a Growth credit. See the Growth page for the month's cost per valid request." : `On the full ${money(r.paidCents)} you paid, REVVIN's fee included.`}</p></div>
           </dl>
 
           <div className="r2-two">
             <section className="r2-block" aria-labelledby="r2-paid">
               <h2 className="r2-h3" id="r2-paid">What you paid</h2>
               <dl className="r2-money">
-                <div><dt>Price, ad money and fee</dt><dd>{money(r.totalCents)}</dd></div>
+                <div><dt>{order.credit ? "Value, covered by a Growth credit" : "Price, ad money and fee"}</dt><dd>{money(r.totalCents)}</dd></div>
                 <div><dt>Refunded{order.refundCents ? ", unspent ad money" : ""}</dt><dd>{order.refundCents ? `-${money(r.refundCents)}` : money(0)}</dd></div>
                 <div className="r2-money-total"><dt>You paid</dt><dd>{money(r.paidCents)}</dd></div>
               </dl>

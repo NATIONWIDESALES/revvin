@@ -1,13 +1,15 @@
 import type {
-  CheckoutInput, City, Contractor, InstantReply, JobDraft, JobInput, LeadStage, Market, Order, OrderStatus, PlanId, Photo, ProAccount,
-  ProfileInput, Project, QuoteRequest, Service, SimulatedNotification, Trade, TradeSlug,
+  AdminAction, AdminContractorRow, AdminRequestRow, AdminState, Analytics, CheckoutInput, City, Contractor, InstantReply, JobDraft, JobInput, LeadSource, LeadStage,
+  Market, Order, OrderStatus, PlanId, Photo, ProAccount, ProfileInput, Project, QuoteRequest, Review, ReviewPage, Service, SimulatedNotification, SocialItem, Trade, TradeSlug,
 } from "./types";
+import { templateWriter } from "./adcopy";
+import { creditsUsed, GROWTH_CREDITS } from "./growth";
 import { LEAD_STAGES } from "./types";
 import { currencyForRegion, formatMoney, isPlanId, isProductId, PLANS, PRODUCTS, quoteFor } from "./pricing";
 import { addDays, isActive, STATUS_LABEL, transition } from "./orders";
 import { validateOutcomes, type OutcomeErrors } from "./results";
 import { draftFromText } from "./jobdrop";
-import { validateInstantReply, validateJob, validateProfile, type JobErrors, type Known, type ProfileErrors } from "./validation";
+import { validateDomain, validateInstantReply, validateJob, validateLink, validateProfile, validateReview, type JobErrors, type Known, type ProfileErrors, type ReviewErrors } from "./validation";
 
 /** Thrown with field errors, so a form can show them next to the right input. */
 export class FormError<E> extends Error {
@@ -46,6 +48,29 @@ export interface ProRepository {
   setLeadStage(id: string, stage: string): Promise<QuoteRequest>;
   setLeadValid(id: string, valid: boolean): Promise<QuoteRequest>;
   addSampleLead(): Promise<QuoteRequest>;
+
+  /** Verified reviews: only a won request can be asked for one, and each link works once. */
+  requestReview(requestId: string): Promise<Review>;
+  listReviewRequests(): Promise<Review[]>;
+  getReviewPage(token: string): Promise<ReviewPage | null>;
+  submitReview(token: string, input: { rating: number; comment: string }): Promise<Review>;
+  listReviews(filter?: { contractorId?: string; projectId?: string }): Promise<Review[]>;
+  setGoogleReviewUrl(url: string): Promise<ProAccount>;
+  setCustomDomain(domain: string): Promise<ProAccount>;
+  /** Counts a look at this business's own page or job. Kept in memory only: nothing is measured or sent. */
+  recordView(kind: "profile" | "project", id: string): Promise<void>;
+  getAnalytics(): Promise<Analytics>;
+
+  /** Admin console. The role is simulated: there is no sign-in in this preview. */
+  adminListOrders(): Promise<Order[]>;
+  adminAct(orderId: string, action: AdminAction): Promise<Order>;
+  adminSyncSpend(orderId: string): Promise<Order>;
+  getAdminState(): Promise<AdminState>;
+  setAdsStopped(stopped: boolean): Promise<AdminState>;
+  adminListRequests(): Promise<AdminRequestRow[]>;
+  adminListContractors(): Promise<AdminContractorRow[]>;
+  listSocialQueue(): Promise<SocialItem[]>;
+  setSocialStatus(projectId: string, status: "ready" | "scheduled"): Promise<void>;
 }
 
 export interface ProContext {
@@ -68,6 +93,11 @@ export function createProStore(ctx: ProContext): ProRepository & { instantReplyF
   let draft: JobDraft | null = null;
   const orders: Order[] = [];
   const keys = new Map<string, string>();
+  const reviews: Review[] = [];
+  const views = { profile: 0, projects: new Map<string, number>() };
+  const social = new Map<string, "ready" | "scheduled">();
+  let admin: AdminState = { adsStopped: false };
+  const note = (o: Order, by: "contractor" | "admin" | "system", text: string): Order => ({ ...o, activity: [...(o.activity ?? []), { at: ctx.now().toISOString(), by, text }] });
   const known: Known = { services: ctx.services.map((s) => s.slug), cities: ctx.cities.map((c) => c.slug), trades: ctx.trades.map((t) => t.slug) };
   const iso = () => ctx.now().toISOString();
   const need = (): ProAccount => { if (!account) throw new Error("Set up your business first."); return account; };
@@ -147,7 +177,7 @@ export function createProStore(ctx: ProContext): ProRepository & { instantReplyF
       putContractor(contractor);
       account = {
         contractor, email: input.email.trim().toLowerCase(), plan: "free", currency: currencyForRegion(marketOf(input.citySlug).region),
-        instantReply: { enabled: true, text: DEFAULT_INSTANT_REPLY }, jobDropNumber: "604-555-0190", createdAt: iso(),
+        instantReply: { enabled: true, text: DEFAULT_INSTANT_REPLY }, jobDropNumber: "604-555-0190", googleReviewUrl: "", customDomain: "", createdAt: iso(),
       };
       ctx.log({ kind: "account", to: contractor.name, subject: "Simulated business created", body: `Free page at /v2/companies/${slug}. No real account exists and no welcome email was sent.` });
       let carried: Project | null = null;
@@ -252,6 +282,8 @@ export function createProStore(ctx: ProContext): ProRepository & { instantReplyF
         productId: quote.productId, currency: quote.currency, totalCents: quote.totalCents, adsCents: quote.adsCents, feeCents: quote.feeCents, days: quote.days,
         areaLabel: `${cityOf(project.citySlug).name}, ${market.region} and about ${market.country === "CA" ? "25 km" : "15 miles"} around it`,
         startDate, endDate: addDays(startDate, quote.days - 1), confirmationId: input.confirmationId, confirmedAt: at,
+        // Growth includes two Boosts a month. A credit covers a standard Boost while any are left.
+        credit: current.plan === "growth" && quote.productId === "boost" && creditsUsed(orders, ctx.now()) < GROWTH_CREDITS,
       };
       const unpaid = orders.find((o) => o.projectId === project.id && o.status === "draft");
       if (unpaid) { const next = putOrder({ ...unpaid, ...fields }); ctx.emit(); return next; }
@@ -271,8 +303,16 @@ export function createProStore(ctx: ProContext): ProRepository & { instantReplyF
       if (order.status !== "draft") return withCounts(order);
       if (!confirmationId || order.confirmationId !== confirmationId) throw new Error("This payment does not match the order you confirmed.");
       const at = iso();
-      const paid = putOrder(transition(transition(order, "paid", at, { note: "Test payment. No card was charged." }), "in_review", at));
-      patchProject(order.projectId, { visibility: "page" });
+      const project = patchProject(order.projectId, { visibility: "page" });
+      const copy = templateWriter({
+        businessName: current.contractor.name, title: project.title, singular: ctx.services.find((s) => s.slug === project.serviceSlug)?.singular ?? "",
+        cityName: cityOf(project.citySlug).name, cityLabel: `${cityOf(project.citySlug).name}, ${marketOf(project.citySlug).region}`, size: project.size, days: project.durationDays,
+      });
+      const paidNote = order.credit ? "Covered by a Growth credit. Nothing was due." : "Test payment. No card was charged.";
+      const paid = putOrder(note({
+        ...transition(transition(order, "paid", at, { note: paidNote }), "in_review", at),
+        creative: { primary: copy.primary, headline: copy.headline, meta: copy.meta, photos: [project.hero, ...project.details], businessName: current.contractor.name, initials: current.contractor.initials, capturedAt: at },
+      }, "contractor", `Confirmed photo rights and homeowner agreement, then paid. ${paidNote}`));
       ctx.log({ kind: "payment", to: current.contractor.name, reference: paid.reference, subject: `Test payment recorded ${paid.reference}`,
         body: `${PRODUCTS[paid.productId].name}: ${formatMoney(paid.totalCents, paid.currency)} (${formatMoney(paid.adsCents, paid.currency)} ads, ${formatMoney(paid.feeCents, paid.currency)} REVVIN fee). No card was charged and no ad was created.` });
       ctx.emit();
@@ -282,18 +322,19 @@ export function createProStore(ctx: ProContext): ProRepository & { instantReplyF
       const current = need();
       const order = ownOrder(orderId);
       if (to === "paid") throw new Error("An order is paid only through checkout.");
+      if (to === "live" && admin.adsStopped) throw new Error("All ads are stopped by REVVIN right now. This Boost can go live once that is lifted.");
       const at = iso();
       let next: Order;
       if (to === "completed") {
         // In this preview, ending from "paused" stands for a Boost stopped part way: 60% of the ad money was spent.
-        const spent = order.status === "paused" ? Math.round(order.adsCents * 0.6) : order.adsCents;
-        next = transition(order, to, at, { adSpentCents: spent, note: spent < order.adsCents ? "Ended early. Unspent ad money refunded." : undefined });
+        const spent = Math.max(order.adSpentCents, order.status === "paused" ? Math.round(order.adsCents * 0.6) : order.adsCents);
+        next = transition(order, to, at, { adSpentCents: spent, note: spent < order.adsCents ? (order.credit ? "Ended early." : "Ended early. Unspent ad money refunded.") : undefined });
         const reached = Math.round((spent / 100) * 28);
         next = { ...next, simulated: true, metrics: { reached, clicks: Math.round(reached * 0.021), requests: 0, validRequests: 0 } };
       } else {
-        next = transition(order, to, at, { note: to === "refunded" ? "Never ran. Refunded in full." : undefined });
+        next = transition(order, to, at, { note: to === "refunded" ? (order.credit ? "Never ran. Growth credit returned." : "Never ran. Refunded in full.") : undefined });
       }
-      putOrder(next);
+      next = putOrder(note(next, "contractor", `Preview control: ${STATUS_LABEL[to].toLowerCase()}.`));
       patchProject(order.projectId, { sponsored: to === "live" || to === "paused" });
       ctx.log({ kind: "campaign", to: current.contractor.name, reference: next.reference, subject: `Boost ${next.reference}: ${STATUS_LABEL[to].toLowerCase()} (simulated)`,
         body: next.refundCents ? `Refund of ${formatMoney(next.refundCents, next.currency)} recorded. No money moved.` : "Status changed by the preview controls. No ad exists." });
@@ -344,6 +385,158 @@ export function createProStore(ctx: ProContext): ProRepository & { instantReplyF
       ctx.emit();
       return request;
     },
+
+    requestReview: async (requestId) => {
+      const current = need();
+      const request = ctx.requests[lead(requestId)];
+      if (request.stage !== "won") throw new Error("Ask for a review once the job is marked Won.");
+      const existing = reviews.find((r) => r.requestId === requestId);
+      if (existing) return existing;
+      const review: Review = {
+        id: `r${reviews.length + 1}`, token: `${ctx.code()}${ctx.code()}`.toLowerCase(), requestId, contractorId: ME, projectId: request.projectId,
+        homeownerName: request.name, status: "requested", requestedAt: iso(), sample: Boolean(request.sample),
+      };
+      reviews.push(review);
+      ctx.log({ kind: "review", reference: request.reference, to: request.phone || request.email, subject: `Review request for ${request.reference} (simulated)`,
+        body: `${current.contractor.name} asks ${request.name.split(" ")[0]} for a review of the finished job. Link: /v2/review/${review.token}. Nothing was sent.` });
+      ctx.emit();
+      return review;
+    },
+    listReviewRequests: async () => reviews.filter((r) => r.contractorId === ME),
+    getReviewPage: async (token) => {
+      const review = reviews.find((r) => r.token === token);
+      const contractor = review && ctx.contractors.find((c) => c.id === review.contractorId);
+      if (!review || !contractor) return null;
+      return { review, contractor, project: ctx.projects.find((p) => p.id === review.projectId && p.visibility !== "draft") ?? null, googleReviewUrl: account?.googleReviewUrl ?? "" };
+    },
+    submitReview: async (token, input) => {
+      const i = reviews.findIndex((r) => r.token === token);
+      if (i < 0) throw new Error("This review link is not valid.");
+      if (reviews[i].status === "submitted") throw new Error("A review was already left with this link.");
+      const source = ctx.requests.find((r) => r.id === reviews[i].requestId);
+      if (!source || source.contractorId !== reviews[i].contractorId || source.stage !== "won") throw new Error("This review link is no longer open.");
+      const errors = validateReview(input);
+      if (Object.keys(errors).length) throw new FormError<ReviewErrors>(errors);
+      reviews[i] = { ...reviews[i], status: "submitted", rating: input.rating, comment: input.comment.trim(), submittedAt: iso() };
+      ctx.emit();
+      return reviews[i];
+    },
+    listReviews: async (filter = {}) => reviews.filter((r) => r.status === "submitted" && (!filter.contractorId || r.contractorId === filter.contractorId) && (!filter.projectId || r.projectId === filter.projectId)).reverse(),
+    setGoogleReviewUrl: async (url) => {
+      const current = need();
+      const problem = validateLink(url);
+      if (problem) throw new FormError({ url: problem });
+      account = { ...current, googleReviewUrl: url.trim() };
+      ctx.emit();
+      return account;
+    },
+    setCustomDomain: async (domain) => {
+      const current = need();
+      const problem = validateDomain(domain);
+      if (problem) throw new FormError({ domain: problem });
+      account = { ...current, customDomain: domain.trim().toLowerCase() };
+      ctx.emit();
+      return account;
+    },
+    recordView: async (kind, id) => {
+      if (!account) return;
+      if (kind === "profile" && id === ME) views.profile += 1;
+      else if (kind === "project" && own().some((p) => p.id === id)) views.projects.set(id, (views.projects.get(id) ?? 0) + 1);
+      else return;
+      ctx.emit();
+    },
+    getAnalytics: async () => {
+      const mine = ctx.requests.filter((r) => r.contractorId === ME);
+      const requestsBySource: Record<LeadSource, number> = { ad: 0, project: 0, profile: 0 };
+      for (const r of mine) requestsBySource[r.source] += 1;
+      return {
+        profileViews: views.profile,
+        projectViews: own().filter((p) => p.visibility === "page").map((p) => ({ projectId: p.id, title: p.title, views: views.projects.get(p.id) ?? 0 })).sort((a, b) => b.views - a.views),
+        requestsBySource, totalRequests: mine.length,
+      };
+    },
+
+    adminListOrders: async () => [...orders.map(withCounts).reverse(), ...ctx.sampleOrders],
+    adminAct: async (orderId, action) => {
+      if (ctx.sampleOrders.some((o) => o.id === orderId)) throw new Error("Sample orders are read only.");
+      const order = ownOrder(orderId);
+      const at = iso();
+      const to: Record<AdminAction, OrderStatus> = { approve: "live", pause: "paused", resume: "live", stop: "completed", refund: "refunded" };
+      if (action === "approve" && order.status !== "in_review") throw new Error("Only an order in review can be approved.");
+      if (action === "resume" && order.status !== "paused") throw new Error("Only a paused order can be resumed.");
+      if ((action === "approve" || action === "resume") && admin.adsStopped) throw new Error("All ads are stopped. Lift the stop before putting an ad live.");
+      let next: Order;
+      if (action === "stop") {
+        // Stopping ends the run with what has been spent so far. The rest of the ad money goes back.
+        next = transition(order, "completed", at, { adSpentCents: order.adSpentCents, note: order.credit ? "Stopped by REVVIN." : "Stopped by REVVIN. Unspent ad money refunded." });
+        next = { ...next, simulated: true, metrics: next.metrics ?? { reached: 0, clicks: 0, requests: 0, validRequests: 0 } };
+      } else {
+        next = transition(order, to[action], at, { note: action === "refund" ? (order.credit ? "Never ran. Growth credit returned." : "Never ran. Refunded in full by REVVIN.") : undefined });
+      }
+      const text = {
+        approve: "Approved and set live.", pause: "Paused.", resume: "Resumed.",
+        stop: next.credit ? "Stopped. Paid with a Growth credit, so no money is refunded." : `Stopped. ${formatMoney(next.refundCents, next.currency)} of unspent ad money refunded.`,
+        refund: next.credit ? "Cancelled before running. The Growth credit is returned." : `Refunded in full: ${formatMoney(next.refundCents, next.currency)}.`,
+      }[action];
+      next = putOrder(note(next, "admin", text));
+      patchProject(order.projectId, { sponsored: next.status === "live" || next.status === "paused" });
+      ctx.log({ kind: "admin", to: "REVVIN admin", reference: next.reference, subject: `Admin: ${next.reference} ${text.toLowerCase()} (simulated)`, body: "No ad exists and no money moved." });
+      ctx.emit();
+      return withCounts(next);
+    },
+    adminSyncSpend: async (orderId) => {
+      const order = ownOrder(orderId);
+      if (order.status !== "live") throw new Error("Spend is synced only while an ad is live.");
+      // Stands in for reading spend from the ad platform: one day's share of the ad money per sync.
+      const spent = Math.min(order.adsCents, order.adSpentCents + Math.round(order.adsCents / order.days));
+      const reached = Math.round((spent / 100) * 28);
+      const next = putOrder(note({ ...order, adSpentCents: spent, simulated: true, metrics: { reached, clicks: Math.round(reached * 0.021), requests: 0, validRequests: 0 } },
+        "system", `Spend sync (simulated): ${formatMoney(spent, order.currency)} of ${formatMoney(order.adsCents, order.currency)} ad money spent.`));
+      ctx.emit();
+      return withCounts(next);
+    },
+    getAdminState: async () => admin,
+    setAdsStopped: async (stopped) => {
+      const at = iso();
+      admin = stopped ? { adsStopped: true, stoppedAt: at } : { adsStopped: false };
+      let paused = 0;
+      if (stopped) {
+        for (const o of [...orders]) {
+          if (o.status !== "live") continue;
+          putOrder(note(transition(o, "paused", at, { note: "Paused by Stop all ads." }), "admin", "Paused by the emergency stop."));
+          paused += 1;
+        }
+      }
+      ctx.log({ kind: "admin", to: "REVVIN admin", subject: stopped ? "Stop all ads: on (simulated)" : "Stop all ads: lifted (simulated)", body: stopped ? `${paused} live ad${paused === 1 ? "" : "s"} paused. Nothing can go live until this is lifted.` : "Paused ads stay paused until each is resumed." });
+      ctx.emit();
+      return admin;
+    },
+    adminListRequests: async () => [...ctx.requests].reverse().map((r) => ({
+      id: r.id, reference: r.reference, contractorName: ctx.contractors.find((c) => c.id === r.contractorId)?.name ?? "", projectTitle: ctx.projects.find((p) => p.id === r.projectId)?.title ?? "",
+      source: r.source, stage: r.stage, valid: r.valid, createdAt: r.createdAt, sample: Boolean(r.sample),
+    })),
+    adminListContractors: async () => {
+      const all = [...orders, ...ctx.sampleOrders];
+      return ctx.contractors.map((contractor) => ({
+        contractor, projects: ctx.projects.filter((p) => p.contractorId === contractor.id && p.visibility !== "draft").length,
+        boosts: all.filter((o) => o.contractorId === contractor.id && o.status !== "draft").length, requests: ctx.requests.filter((r) => r.contractorId === contractor.id).length,
+      })).sort((a, b) => Number(a.contractor.sample) - Number(b.contractor.sample));
+    },
+    listSocialQueue: async () => {
+      // Only jobs whose owner confirmed photo rights and homeowner agreement at checkout, and that were not refunded.
+      const seen = new Set<string>();
+      const items: SocialItem[] = [];
+      for (const o of [...orders, ...ctx.sampleOrders]) {
+        if (["draft", "refunded"].includes(o.status) || seen.has(o.projectId)) continue;
+        const project = ctx.projects.find((p) => p.id === o.projectId), contractor = ctx.contractors.find((c) => c.id === o.contractorId);
+        if (!project || !contractor || project.visibility === "draft") continue;
+        seen.add(o.projectId);
+        items.push({ project, contractor, reference: o.reference, status: social.get(project.id) ?? "ready",
+          caption: `Project of the day: ${project.title.charAt(0).toLowerCase()}${project.title.slice(1)} in ${cityOf(project.citySlug).name}, by ${contractor.name}. See who did the work on REVVIN.` });
+      }
+      return items;
+    },
+    setSocialStatus: async (projectId, status) => { social.set(projectId, status); ctx.emit(); },
   };
 }
 

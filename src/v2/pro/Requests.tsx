@@ -1,12 +1,14 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { useMutation } from "@tanstack/react-query";
-import { useAccount, useLeads, useOwnProjects, useRepo } from "../data/hooks";
+import { Link } from "react-router-dom";
+import { useAccount, useLeads, useOwnProjects, useRepo, useReviewRequests } from "../data/hooks";
+import { paths } from "../lib/paths";
 import { FormError } from "../data/pro";
 import { LEAD_STAGES, SOURCE_LABEL, TIMEFRAMES, type LeadSource, type QuoteRequest } from "../data/types";
 import { INSTANT_REPLY_MAX, phoneDigits } from "../data/validation";
 import { formatDate, plural } from "../lib/format";
 import { usePageTitle } from "../Shell";
-import { Button, CheckField, EmptyState, SampleBadge, Tag, TextAreaField } from "../ui";
+import { Button, CheckField, EmptyState, SampleBadge, Tag, TextAreaField, TextField } from "../ui";
 import { Loading } from "../pages/NotFound";
 
 const SOURCES: LeadSource[] = ["ad", "project", "profile"];
@@ -47,6 +49,7 @@ export default function Requests() {
           );
         })}
       <InstantReplySettings />
+      <GoogleReviewSettings />
     </div>
   );
 }
@@ -55,6 +58,9 @@ function Lead({ lead }: { lead: QuoteRequest }) {
   const repo = useRepo();
   const stage = useMutation({ mutationFn: (value: string) => repo.setLeadStage(lead.id, value) });
   const valid = useMutation({ mutationFn: (value: boolean) => repo.setLeadValid(lead.id, value) });
+  const { data: asked } = useReviewRequests();
+  const review = (asked ?? []).find((r) => r.requestId === lead.id);
+  const ask = useMutation({ mutationFn: () => repo.requestReview(lead.id) });
   const digits = phoneDigits(lead.phone);
   const timeframe = TIMEFRAMES.find((t) => t.value === lead.timeframe)?.label;
   return (
@@ -74,6 +80,13 @@ function Lead({ lead }: { lead: QuoteRequest }) {
           {digits && <a className="r2-btn r2-btn-secondary r2-btn-sm" href={`sms:${digits}`}>Text</a>}
           {lead.email && <a className="r2-btn r2-btn-secondary r2-btn-sm" href={`mailto:${lead.email}`}>Email</a>}
         </div>
+        {lead.stage === "won" && (
+          <div className="r2-lead-review">
+            {!review && <><Button size="sm" disabled={ask.isPending} onClick={() => ask.mutate()}>Send a review request</Button><span className="r2-small r2-muted">Sends {lead.name.split(" ")[0]} a private link. Simulated: nothing is sent.</span></>}
+            {review?.status === "requested" && <><Tag>Review requested</Tag><Link className="r2-link" to={paths.review(review.token)}>Open the homeowner's review page</Link></>}
+            {review?.status === "submitted" && <Tag tone="verified">Review received: {review.rating} out of 5</Tag>}
+          </div>
+        )}
         <div className="r2-lead-foot">
           <div className="r2-field">
             <label className="r2-label" htmlFor={`stage-${lead.id}`}>Stage</label>
@@ -114,6 +127,37 @@ function InstantReplySettings() {
           hint="[first name] and [company] are filled in for you." />
         <div className="r2-inline-actions">
           <Button type="submit" variant="secondary" disabled={save.isPending}>Save Instant Reply</Button>
+          {saved && <p className="r2-small r2-muted" role="status">Saved.</p>}
+        </div>
+      </form>
+    </section>
+  );
+}
+
+function GoogleReviewSettings() {
+  const repo = useRepo();
+  const { data: account } = useAccount();
+  const [url, setUrl] = useState("");
+  const [error, setError] = useState("");
+  const [saved, setSaved] = useState(false);
+  useEffect(() => { if (account) setUrl(account.googleReviewUrl); }, [account?.googleReviewUrl]); // eslint-disable-line react-hooks/exhaustive-deps
+  const save = useMutation({
+    mutationFn: () => repo.setGoogleReviewUrl(url),
+    onSuccess: () => setSaved(true),
+    onError: (e) => setError(e instanceof FormError ? String((e.errors as { url?: string }).url ?? "") : "That could not be saved."),
+  });
+  if (!account) return null;
+  const submit = (event: FormEvent) => { event.preventDefault(); setSaved(false); setError(""); if (!save.isPending) save.mutate(); };
+  return (
+    <section className="r2-panel" aria-labelledby="r2-reviews-set">
+      <p className="r2-kicker r2-kicker-clay">Reviews</p>
+      <h2 className="r2-h3" id="r2-reviews-set">Verified reviews, and Google too</h2>
+      <p className="r2-muted">Mark a request Won and you can send that homeowner a review link. Their review shows on the job and on your page as a "Verified REVVIN job". After they post it, they are offered your Google link as well.</p>
+      <form className="r2-form" onSubmit={submit} noValidate>
+        <TextField label="Your Google review link" optional name="googleReviewUrl" inputMode="url" autoCapitalize="none" spellCheck={false} value={url} onChange={(v) => { setSaved(false); setError(""); setUrl(v); }} error={error}
+          hint="In your Google Business Profile, choose Ask for reviews and copy the link. Leave empty to show no Google link." />
+        <div className="r2-inline-actions">
+          <Button type="submit" variant="secondary" disabled={save.isPending}>Save link</Button>
           {saved && <p className="r2-small r2-muted" role="status">Saved.</p>}
         </div>
       </form>

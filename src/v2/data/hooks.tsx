@@ -109,3 +109,40 @@ export function useLeads() {
   const repo = useRepo();
   return useQuery({ queryKey: ["v2", "pro", "leads"], queryFn: () => repo.listLeads() });
 }
+
+export function useReviews(filter: { contractorId?: string; projectId?: string }, enabled = true) {
+  const repo = useRepo();
+  return useQuery({ queryKey: ["v2", "reviews", filter], queryFn: () => repo.listReviews(filter), enabled });
+}
+export function useReviewRequests() {
+  const repo = useRepo();
+  return useQuery({ queryKey: ["v2", "pro", "review-requests"], queryFn: () => repo.listReviewRequests() });
+}
+export function useReviewPage(token: string | undefined) {
+  const repo = useRepo();
+  return useQuery({ queryKey: ["v2", "review-page", token], queryFn: () => repo.getReviewPage(token ?? ""), enabled: Boolean(token) });
+}
+export function useAnalytics() {
+  const repo = useRepo();
+  return useQuery({ queryKey: ["v2", "pro", "analytics"], queryFn: () => repo.getAnalytics() });
+}
+export function useAdminOrders() {
+  const repo = useRepo();
+  return useQuery({ queryKey: ["v2", "admin", "orders"], queryFn: () => repo.adminListOrders() });
+}
+export function useAdminState() {
+  const repo = useRepo();
+  return useQuery({ queryKey: ["v2", "admin", "state"], queryFn: () => repo.getAdminState() });
+}
+export function useAdminRequests() {
+  const repo = useRepo();
+  return useQuery({ queryKey: ["v2", "admin", "requests"], queryFn: () => repo.adminListRequests() });
+}
+export function useAdminContractors() {
+  const repo = useRepo();
+  return useQuery({ queryKey: ["v2", "admin", "contractors"], queryFn: () => repo.adminListContractors() });
+}
+export function useSocialQueue() {
+  const repo = useRepo();
+  return useQuery({ queryKey: ["v2", "admin", "social"], queryFn: () => repo.listSocialQueue() });
+}

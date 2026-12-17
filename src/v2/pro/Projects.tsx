@@ -63,7 +63,7 @@ export default function Projects() {
                           : <Button asChild size="sm"><Link to={paths.proJob(p.id)}>Finish the details</Link></Button>}
                       {(running || complete) && <Link className="r2-link" to={paths.proJob(p.id)}>Edit</Link>}
                       {p.visibility === "page"
-                        ? <Link className="r2-link" to={paths.project(p.slug)}>View page</Link>
+                        ? <><Link className="r2-link" to={paths.project(p.slug)}>View page</Link><Link className="r2-link" to={paths.proSign(p.id)}>Job-site sign</Link></>
                         : complete && <button type="button" className="r2-link r2-linkbtn" disabled={show.isPending} onClick={() => show.mutate({ id: p.id, visibility: "page" })}>Show on my page</button>}
                       {p.visibility === "page" && !running && <button type="button" className="r2-link r2-linkbtn" disabled={show.isPending} onClick={() => show.mutate({ id: p.id, visibility: "draft" })}>Take off my page</button>}
                     </div>

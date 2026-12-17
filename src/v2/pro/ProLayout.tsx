@@ -1,6 +1,6 @@
-import { Link, NavLink, Outlet } from "react-router-dom";
+import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { useMutation } from "@tanstack/react-query";
-import { FolderOpen, Megaphone, Inbox, Store, Receipt } from "lucide-react";
+import { FolderOpen, Megaphone, Inbox, BarChart3, Store } from "lucide-react";
 import { useAccount, useLeads, useRepo } from "../data/hooks";
 import type { ProfileInput } from "../data/types";
 import { paths } from "../lib/paths";
@@ -36,14 +36,15 @@ const NAV = [
   { to: paths.pro(), label: "Projects", icon: FolderOpen, end: true },
   { to: paths.proBoosts(), label: "Boosts", icon: Megaphone },
   { to: paths.proRequests(), label: "Requests", icon: Inbox },
-  { to: paths.proProfile(), label: "Profile", icon: Store },
-  { to: paths.proBilling(), label: "Billing", icon: Receipt },
+  { to: paths.proInsights(), label: "Insights", icon: BarChart3 },
+  { to: paths.proAccount(), label: "Account", icon: Store, also: [paths.proProfile(), paths.proBilling(), paths.proWebsite(), paths.proGrowth()] },
 ];
 
 /** The contractor app: a side list on wide screens, a bottom bar on a phone. */
 export default function ProLayout() {
   const { data: account, isLoading } = useAccount();
   const { data: leads } = useLeads();
+  const { pathname } = useLocation();
   if (isLoading) return <Loading />;
   if (!account) return <Gate />;
   const fresh = (leads ?? []).filter((l) => l.stage === "new").length;
@@ -55,8 +56,8 @@ export default function ProLayout() {
           <div><p className="r2-pro-name">{account.contractor.name}</p><p className="r2-small r2-muted">Simulated sign-in</p></div>
         </div>
         <nav className="r2-pro-nav" aria-label="My business">
-          {NAV.map(({ to, label, icon: Icon, end }) => (
-            <NavLink key={to} to={to} end={end}>
+          {NAV.map(({ to, label, icon: Icon, end, also }) => (
+            <NavLink key={to} to={to} end={end} data-active={also?.some((p) => pathname.startsWith(p)) || undefined}>
               <Icon size={20} strokeWidth={1.75} aria-hidden="true" />
               <span>{label}</span>
               {label === "Requests" && fresh > 0 && <span className="r2-count" aria-label={`${fresh} new`}>{fresh}</span>}

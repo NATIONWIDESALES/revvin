@@ -70,6 +70,37 @@ import a67 from "../../images/project-29-before.jpg.asset.json";
 import a68 from "../../images/project-29.jpg.asset.json";
 import a69 from "../../images/project-30.jpg.asset.json";
 
+import s01 from "../../images/project-01-sm.jpg.asset.json";
+import s02 from "../../images/project-02-sm.jpg.asset.json";
+import s03 from "../../images/project-03-sm.jpg.asset.json";
+import s04 from "../../images/project-04-sm.jpg.asset.json";
+import s05 from "../../images/project-05-sm.jpg.asset.json";
+import s06 from "../../images/project-06-sm.jpg.asset.json";
+import s07 from "../../images/project-07-sm.jpg.asset.json";
+import s08 from "../../images/project-08-sm.jpg.asset.json";
+import s09 from "../../images/project-09-sm.jpg.asset.json";
+import s10 from "../../images/project-10-sm.jpg.asset.json";
+import s11 from "../../images/project-11-sm.jpg.asset.json";
+import s12 from "../../images/project-12-sm.jpg.asset.json";
+import s13 from "../../images/project-13-sm.jpg.asset.json";
+import s14 from "../../images/project-14-sm.jpg.asset.json";
+import s15 from "../../images/project-15-sm.jpg.asset.json";
+import s16 from "../../images/project-16-sm.jpg.asset.json";
+import s17 from "../../images/project-17-sm.jpg.asset.json";
+import s18 from "../../images/project-18-sm.jpg.asset.json";
+import s19 from "../../images/project-19-sm.jpg.asset.json";
+import s20 from "../../images/project-20-sm.jpg.asset.json";
+import s21 from "../../images/project-21-sm.jpg.asset.json";
+import s22 from "../../images/project-22-sm.jpg.asset.json";
+import s23 from "../../images/project-23-sm.jpg.asset.json";
+import s24 from "../../images/project-24-sm.jpg.asset.json";
+import s25 from "../../images/project-25-sm.jpg.asset.json";
+import s26 from "../../images/project-26-sm.jpg.asset.json";
+import s27 from "../../images/project-27-sm.jpg.asset.json";
+import s28 from "../../images/project-28-sm.jpg.asset.json";
+import s29 from "../../images/project-29-sm.jpg.asset.json";
+import s30 from "../../images/project-30-sm.jpg.asset.json";
+
 export const IMG: Record<string, string> = {
   "d-c1": a0.url,
   "d-c2": a1.url,
@@ -141,4 +172,38 @@ export const IMG: Record<string, string> = {
   "p29-before": a67.url,
   "p29": a68.url,
   "p30": a69.url,
+};
+
+/** 840 px wide copies of the main photos, for phones and cards. */
+export const IMG_SMALL: Record<string, string> = {
+  "p01": s01.url,
+  "p02": s02.url,
+  "p03": s03.url,
+  "p04": s04.url,
+  "p05": s05.url,
+  "p06": s06.url,
+  "p07": s07.url,
+  "p08": s08.url,
+  "p09": s09.url,
+  "p10": s10.url,
+  "p11": s11.url,
+  "p12": s12.url,
+  "p13": s13.url,
+  "p14": s14.url,
+  "p15": s15.url,
+  "p16": s16.url,
+  "p17": s17.url,
+  "p18": s18.url,
+  "p19": s19.url,
+  "p20": s20.url,
+  "p21": s21.url,
+  "p22": s22.url,
+  "p23": s23.url,
+  "p24": s24.url,
+  "p25": s25.url,
+  "p26": s26.url,
+  "p27": s27.url,
+  "p28": s28.url,
+  "p29": s29.url,
+  "p30": s30.url,
 };

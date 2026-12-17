@@ -9,7 +9,7 @@ import { Button } from "../ui";
 import { Loading } from "./NotFound";
 
 export default function ProsStart() {
-  usePageTitle("Set up your business");
+  usePageTitle("Set up your business", "Set up a free REVVIN page for your contracting business.");
   const repo = useRepo();
   const navigate = useNavigate();
   const catalog = useCatalog();

@@ -18,7 +18,7 @@ export interface AdModel {
 
 function Slot({ photo, ratio, label }: { photo?: PhotoData; ratio: "3/2" | "1/1" | "4/3"; label: string }) {
   if (!photo) return <span className="r2-ad-slot" data-ratio={ratio}>{label}</span>;
-  return <Photo src={photo.src} alt={photo.alt || label} ratio={ratio} sample={!photo.own} eager />;
+  return <Photo src={photo.src} small={photo.small} sizes="380px" alt={photo.alt || label} ratio={ratio} sample={!photo.own} eager />;
 }
 
 function Band({ business }: { business: AdModel["business"] }) {
@@ -61,7 +61,7 @@ export function StoryAd({ model }: { model: AdModel }) {
   const hero = model.photos[0];
   return (
     <div className="r2-story-ad" role="group" aria-label="Story and Reel preview">
-      {hero ? <Photo src={hero.src} alt={hero.alt || "Finished job"} sample={!hero.own} eager className="r2-story-photo" /> : <span className="r2-ad-slot r2-story-photo">Your best photo goes here</span>}
+      {hero ? <Photo src={hero.src} small={hero.small} sizes="200px" alt={hero.alt || "Finished job"} sample={!hero.own} eager className="r2-story-photo" /> : <span className="r2-ad-slot r2-story-photo">Your best photo goes here</span>}
       <p className="r2-story-top"><strong>REVVIN</strong><span>Sponsored</span></p>
       <div className="r2-story-bottom">
         <p className="r2-kicker">Recently completed</p>

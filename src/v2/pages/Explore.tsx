@@ -11,7 +11,7 @@ import { Loading } from "./NotFound";
 const WITHIN = [{ value: "3", label: "Last 3 months" }, { value: "6", label: "Last 6 months" }, { value: "12", label: "Last 12 months" }];
 
 export default function Explore() {
-  usePageTitle("Explore projects");
+  usePageTitle("Explore projects", "Browse finished patios, driveways, fences, decks, roofs, paint jobs, kitchens and bathrooms by trade and city, and see which local company did each one.");
   const catalog = useCatalog();
   const [params, setParams] = useSearchParams();
   const { data: cityPages } = useCityTradePages();

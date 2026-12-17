@@ -202,7 +202,7 @@ describe("REVVIN 2.0 routing guards", () => {
 
   const files = (dir: string): string[] => readdirSync(dir).flatMap((name) => {
     const full = join(dir, name);
-    if (statSync(full).isDirectory()) return name === "legacy" || name === "tests" || name === "images" || name === "fonts" ? [] : files(full);
+    if (statSync(full).isDirectory()) return name === "tests" || name === "images" || name === "fonts" ? [] : files(full);
     return /\.(ts|tsx|css)$/.test(name) ? [full] : [];
   });
 
@@ -212,7 +212,7 @@ describe("REVVIN 2.0 routing guards", () => {
       const src = readFileSync(file, "utf8");
       const aliased = [...src.matchAll(/from "(@\/[^"]+)"/g)].map((m) => m[1]);
       for (const spec of aliased) expect(spec, file).toMatch(/^@\/(components\/ui\/|lib\/utils$)/);
-      expect(src, file).not.toMatch(/fetch\(|supabase|localStorage|sessionStorage|gtag|fbq|dataLayer|track\(|sendBeacon|https?:\/\/(?!www\.w3\.org)/);
+      expect(src, file).not.toMatch(/fetch\(|supabase|localStorage|sessionStorage|gtag|fbq|dataLayer|track\(|sendBeacon|https?:\/\/(?!www\.w3\.org|schema\.org)/);
       expect(src, file).not.toContain("\u2014");
     }
   });

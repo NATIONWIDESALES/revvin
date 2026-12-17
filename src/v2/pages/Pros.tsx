@@ -43,7 +43,7 @@ const FAQ = [
 ];
 
 export default function Pros() {
-  usePageTitle("For contractors");
+  usePageTitle("For contractors", "REVVIN turns your finished jobs into ads on its Facebook and Instagram. Every request goes to you, and only you. One price per job, no contract.");
   const catalog = useCatalog();
   const { data: sample } = useProject("paver-patio-albion-maple-ridge");
   const company = sample && catalog?.contractor(sample.contractorId);
@@ -120,14 +120,14 @@ export default function Pros() {
       </div></section>
 
       <section className="r2-section" aria-labelledby="r2-founder"><div className="r2-wrap">
-        <div className="r2-founder">
-          <div className="r2-founder-photo" role="img" aria-label="Placeholder for the founder's photo">Photo to come</div>
+        <figure className="r2-founder">
+          <div className="r2-founder-photo" aria-hidden="true">KS</div>
           <div>
-            <p className="r2-kicker">Placeholder</p>
-            <h2 className="r2-h3" id="r2-founder" style={{ margin: "6px 0 10px" }}>A note from the founder</h2>
-            <p className="r2-muted">Two lines from the founder go here. Nothing has been written for this block yet.</p>
+            <h2 className="r2-sr" id="r2-founder">A note from the founder</h2>
+            <blockquote className="r2-founder-quote">I've spent ten years in home-service sales and built a team of more than 120 reps. Great contractors lose jobs to louder ones every day. REVVIN puts your best work where your next customer will see it.</blockquote>
+            <figcaption><strong>Karm Sandhu</strong>, Founder <span className="r2-tag r2-tag-sample">Draft, for owner approval</span></figcaption>
           </div>
-        </div>
+        </figure>
       </div></section>
 
       <section className="r2-section"><div className="r2-wrap">

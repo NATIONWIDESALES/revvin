@@ -12,7 +12,7 @@ export function ProjectCard({ project, catalog, showCompany = true, heading: Hea
   return (
     <article className="r2-card">
       <Link to={paths.project(project.slug)} className="r2-card-photo" tabIndex={-1} aria-hidden="true">
-        <Photo src={project.hero.src} alt="" sample={!project.hero.own} />
+        <Photo src={project.hero.src} small={project.hero.small} alt="" sample={!project.hero.own} />
       </Link>
       <div className="r2-card-body">
         <p className="r2-kicker">{capitalize(service?.singular ?? "")}<span aria-hidden="true"> · </span>{catalog.cityLabel(project.citySlug)}</p>

@@ -1,22 +1,29 @@
+import { useEffect } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
-import { useCatalog, useProject, useProjects } from "../data/hooks";
+import { useCatalog, useProject, useProjects, useRepo, useReviews } from "../data/hooks";
 import { useQuote } from "../features/quote";
 import { capitalize, formatDays, formatMonth } from "../lib/format";
 import { paths } from "../lib/paths";
 import { usePageTitle } from "../Shell";
-import { BeforeAfter, Button, ContractorBand, Gallery, Photo, ProjectCard, SampleBadge, Tag } from "../ui";
+import { BeforeAfter, Button, ContractorBand, Gallery, LoadError, Photo, ProjectCard, ReviewList, SampleBadge, Tag } from "../ui";
 import NotFound, { Loading } from "./NotFound";
 
 export default function ProjectPage() {
   const { slug } = useParams();
   const [params] = useSearchParams();
   const catalog = useCatalog();
-  const { data: project, isLoading } = useProject(slug);
+  const repo = useRepo();
+  const { data: project, isLoading, isError, refetch: retry } = useProject(slug);
   const { data: more } = useProjects({ contractorId: project?.contractorId, sort: "recent" }, Boolean(project));
   const quote = useQuote();
-  usePageTitle(project?.title);
+  const { data: reviews } = useReviews({ projectId: project?.id }, Boolean(project));
+  const where = project && catalog ? catalog.cityLabel(project.citySlug) : "";
+  usePageTitle(project?.title, project ? `${project.title} in ${where}. ${project.done}`.slice(0, 200) : undefined, project?.hero.src);
+  const projectId = project?.id;
+  useEffect(() => { if (projectId) void repo.recordView("project", projectId); }, [repo, projectId]);
 
+  if (isError) return <LoadError onRetry={() => void retry()} />;
   if (!catalog || isLoading) return <Loading />;
   const company = project && catalog.contractor(project.contractorId);
   if (!project || !company) return <NotFound title="Project not found">That project is not in this preview. It may have been a mistyped link.</NotFound>;
@@ -41,7 +48,7 @@ export default function ProjectPage() {
           <h1 className="r2-h1" style={{ maxWidth: "22ch" }}>{project.title}</h1>
           <p className="r2-lede" style={{ fontSize: 17, maxWidth: "none" }}>{project.neighbourhood ? `${project.neighbourhood}, ` : ""}{cityLabel}. Completed {formatMonth(project.completed)} by <Link className="r2-inline" to={paths.company(company.slug)} style={{ color: "hsl(var(--r2-ink))" }}>{company.name}</Link>.</p>
         </header>
-        <div className="r2-project-hero"><Photo src={project.hero.src} alt={project.hero.alt} eager sample={!project.hero.own} /></div>
+        <div className="r2-project-hero"><Photo src={project.hero.src} small={project.hero.small} sizes="(min-width: 1320px) 1160px, 100vw" alt={project.hero.alt} eager sample={!project.hero.own} /></div>
 
         <div className="r2-project-grid">
           <div className="r2-main">
@@ -71,6 +78,13 @@ export default function ProjectPage() {
                 <ul className="r2-materials">{project.materials.map((m) => <li key={m}>{m}</li>)}</ul>
               </>}
             </section>
+
+            {reviews && reviews.length > 0 && (
+              <section className="r2-block" aria-labelledby="r2-job-reviews">
+                <h2 id="r2-job-reviews">What the homeowner said</h2>
+                <ReviewList reviews={reviews} />
+              </section>
+            )}
 
             {project.details.length > 0 && (
               <section className="r2-block" aria-labelledby="r2-gallery">

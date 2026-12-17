@@ -11,6 +11,7 @@ export * from "./orders";
 export * from "./results";
 export * from "./adcopy";
 export { draftFromText } from "./jobdrop";
+export * from "./growth";
 export { FormError, ME, DEFAULT_INSTANT_REPLY, jobFromProject, type ProRepository, type CheckoutErrors } from "./pro";
 export { createLocalRepository, QuoteValidationError, randomCode, type Repository, type Seed, type DevSnapshot } from "./repository";
 

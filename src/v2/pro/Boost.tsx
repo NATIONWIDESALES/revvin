@@ -5,6 +5,7 @@ import { useMutation } from "@tanstack/react-query";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { useAccount, useCatalog, useOrders, useOwnProject, useRepo } from "../data/hooks";
 import { addDays, isActive } from "../data/orders";
+import { growthSummary } from "../data/growth";
 import { BOOST_TERMS, formatMoney, PRODUCTS, PRODUCT_IDS, quoteFor } from "../data/pricing";
 import { FormError, jobFromProject, type CheckoutErrors } from "../data/pro";
 import { randomCode } from "../data/repository";
@@ -69,6 +70,8 @@ export default function Boost() {
   const today = new Date().toISOString().slice(0, 10);
   const startDate = addDays(today, 2);
   const model = adModel(job, account.contractor, catalog, project.completed);
+  const growth = growthSummary(account.plan, orders, new Date());
+  const credit = growth.creditsLeft > 0 && productId === "boost";
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
@@ -140,6 +143,7 @@ export default function Boost() {
             <h2 className="r2-h3" id="r2-money">Where the money goes</h2>
             <MoneySplit order={{ ...quote }} />
             {account.currency === "CAD" && <p className="r2-small r2-muted">Shown in Canadian dollars because your business is in BC.</p>}
+            {growth.onGrowth && <p className="r2-notice">{credit ? `Covered by your Growth plan: this uses 1 of your ${growth.creditsLeft} remaining Boost credits, so nothing is due at checkout.` : growth.creditsLeft > 0 ? "Growth credits cover a standard Boost. Boost Plus is paid for separately." : "Both Growth credits are used this month, so this Boost is paid for separately."}</p>}
             <p className="r2-terms">{BOOST_TERMS.join(" ")}</p>
           </section>
 
@@ -167,9 +171,10 @@ export default function Boost() {
               <DialogDescription className="text-base text-[hsl(var(--r2-muted))]">This stands in for the real payment page. No card is asked for and nothing is charged.</DialogDescription>
               <p className="r2-small"><strong>{PRODUCTS[order.productId].name}</strong> for "{project.title}". Order {order.reference}.</p>
               <MoneySplit order={order} />
+              {order.credit && <p className="r2-notice">Covered by a Growth credit. Due now: {formatMoney(0, order.currency)}.</p>}
               {payFailure && <p className="r2-notice r2-notice-error" role="alert">{payFailure}</p>}
               <div className="r2-inline-actions">
-                <Button disabled={pay.isPending} onClick={() => !pay.isPending && pay.mutate(order)}>{pay.isPending ? "Recording" : `Pay ${formatMoney(order.totalCents, order.currency)} (test)`}</Button>
+                <Button disabled={pay.isPending} onClick={() => !pay.isPending && pay.mutate(order)}>{pay.isPending ? "Recording" : order.credit ? "Use 1 Growth credit (test)" : `Pay ${formatMoney(order.totalCents, order.currency)} (test)`}</Button>
                 <Button variant="secondary" disabled={pay.isPending} onClick={() => setOrder(null)}>Cancel</Button>
               </div>
             </div>
