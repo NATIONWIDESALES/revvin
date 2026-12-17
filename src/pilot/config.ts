@@ -36,4 +36,10 @@ export const paths = {
   review: (projectId?: string) => `${PILOT_ROOT}/review${projectId ? `?project=${projectId}` : ""}`,
   myPage: () => `${PILOT_ROOT}/my-page`,
   myProject: (id: string) => `${PILOT_ROOT}/my-page/${id}`,
+  inbox: () => `${PILOT_ROOT}/inbox`,
+  business: (slug: string) => `${PILOT_ROOT}/business/${slug}`,
+  /** Private links carry their token after the #, which browsers never send to a server. */
+  approve: (token: string) => `${PILOT_ROOT}/approve#${token}`,
+  withdraw: (token: string) => `${PILOT_ROOT}/withdraw#${token}`,
+  tester: () => `${PILOT_ROOT}/tester`,
 };

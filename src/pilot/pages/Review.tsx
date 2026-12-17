@@ -1,7 +1,8 @@
 import { useState } from "react";
-import { Link, Navigate, useNavigate, useSearchParams } from "react-router-dom";
+import { Link, Navigate, useNavigate } from "react-router-dom";
 import { paths } from "../config";
-import { useAccount, useDraft, useOffer, usePhotoUrl, useProjects, useRefresh, useRepo } from "../data/hooks";
+import { useAccount, useDraft, useOffer, usePhotoUrl, useSaveDraftToServer, useSession } from "../data/hooks";
+import { messageFor } from "../data/server";
 import { adFromDraft, pageFromDraft } from "../data/model";
 import { isPaidEligible, isValidDraft } from "../data/validation";
 import { OfferBox, SponsoredAd, usePageTitle } from "../ui";
@@ -9,18 +10,17 @@ import { OfferBox, SponsoredAd, usePageTitle } from "../ui";
 /** Where "Review promotion" lands. It shows the whole offer; payment belongs to a later pilot step. */
 export default function Review() {
   usePageTitle("Review your promotion");
-  const [params] = useSearchParams();
-  const repo = useRepo();
-  const refresh = useRefresh();
   const navigate = useNavigate();
   const offer = useOffer();
-  const { data: account, isLoading: a } = useAccount();
+  const session = useSession();
+  const saveToServer = useSaveDraftToServer();
+  const { data: account } = useAccount();
   const { data: draft, isLoading: b } = useDraft();
-  const { data: projects, isLoading: c } = useProjects();
   const [busy, setBusy] = useState(false);
-  const projectId = params.get("project");
-  const saved = projectId ? projects?.find((p) => p.id === projectId) ?? null : null;
-  const subject = saved ?? (isValidDraft(draft) ? draft : null);
+  const [failure, setFailure] = useState("");
+  const a = false, c = false;
+  const saved = null;
+  const subject = isValidDraft(draft) ? draft : null;
   const photoUrl = usePhotoUrl(subject?.photoId);
   if (a || b || c) return <div className="pl-section" aria-busy="true" style={{ minHeight: "50vh" }} />;
   if (!subject) {
@@ -36,11 +36,12 @@ export default function Review() {
   const eligible = isPaidEligible(subject);
   const page = pageFromDraft(subject, photoUrl, null);
   const saveFree = async () => {
-    if (busy) return;
-    setBusy(true);
-    await repo.saveDraftAsProject();
-    await refresh();
-    navigate(paths.myPage(), { replace: true, state: { saved: true } });
+    if (busy || !session) return;
+    setBusy(true); setFailure("");
+    try {
+      const done = await saveToServer(session, subject);
+      navigate(paths.myProject(done.project_id), { replace: true, state: { saved: true } });
+    } catch (err) { setFailure(messageFor(err)); setBusy(false); }
   };
   return (
     <section className="pl-section">
@@ -67,6 +68,7 @@ export default function Review() {
               </ol>
             )}
             <p className="pl-note">Payment is not part of this pilot step. Nothing is charged and no ad runs.</p>
+            {failure && <p className="pl-error" role="alert">{failure}</p>}
             <p className="pl-actions">
               {saved
                 ? <Link to={paths.myPage()} className="pl-btn pl-btn-primary">Back to my page</Link>

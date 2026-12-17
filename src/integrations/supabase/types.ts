@@ -7,11 +7,6 @@ export type Json =
   | Json[]
 
 export type Database = {
-  // Allows to automatically instantiate createClient with right options
-  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
-  __InternalSupabase: {
-    PostgrestVersion: "14.1"
-  }
   public: {
     Tables: {
       api_keys: {
@@ -25,7 +20,6 @@ export type Database = {
           last_used_at: string | null
           revoked_at: string | null
         }
-        ComputedFields: never
         Insert: {
           business_id: string
           created_at?: string
@@ -76,7 +70,6 @@ export type Database = {
           user_agent: string | null
           user_id: string | null
         }
-        ComputedFields: never
         Insert: {
           build_id?: string | null
           business_id?: string | null
@@ -112,7 +105,6 @@ export type Database = {
           payload: Json | null
           referral_id: string | null
         }
-        ComputedFields: never
         Insert: {
           actor_id: string
           created_at?: string
@@ -140,7 +132,6 @@ export type Database = {
           name: string
           threshold: number
         }
-        ComputedFields: never
         Insert: {
           badge_type?: string
           description?: string | null
@@ -179,7 +170,6 @@ export type Database = {
           trade: string
           updated_at: string
         }
-        ComputedFields: never
         Insert: {
           business_id: string
           clicks?: number | null
@@ -242,7 +232,6 @@ export type Database = {
           kind: string
           views: number
         }
-        ComputedFields: never
         Insert: {
           business_id: string
           day: string
@@ -285,7 +274,6 @@ export type Database = {
           typed_city: string | null
           typed_name: string | null
         }
-        ComputedFields: never
         Insert: {
           code: string
           created_at?: string
@@ -341,7 +329,6 @@ export type Database = {
           sent_at: string
           template: string
         }
-        ComputedFields: never
         Insert: {
           business_id: string
           id?: string
@@ -380,7 +367,6 @@ export type Database = {
           sort_order: number
           storage_path: string
         }
-        ComputedFields: never
         Insert: {
           business_id: string
           caption?: string | null
@@ -432,7 +418,6 @@ export type Database = {
           submitted_at: string | null
           token: string
         }
-        ComputedFields: never
         Insert: {
           body?: string | null
           business_id: string
@@ -490,7 +475,6 @@ export type Database = {
           launch_granted_at: string | null
           user_id: string
         }
-        ComputedFields: never
         Insert: {
           granted_at?: string
           launch_granted_at?: string | null
@@ -592,9 +576,7 @@ export type Database = {
           verified: boolean | null
           website: string | null
           welcome_message: string | null
-          fn_site_eligible: boolean | null
         }
-        ComputedFields: "fn_site_eligible"
         Insert: {
           account_status?: string
           acquisition?: Json | null
@@ -795,7 +777,6 @@ export type Database = {
           name: string
           phone: string | null
         }
-        ComputedFields: never
         Insert: {
           business_name?: string | null
           city?: string | null
@@ -834,7 +815,6 @@ export type Database = {
           phone: string | null
           source: string | null
         }
-        ComputedFields: never
         Insert: {
           business_id: string
           consent_confirmed_at?: string | null
@@ -882,7 +862,6 @@ export type Database = {
           status: string
           step: number
         }
-        ComputedFields: never
         Insert: {
           business_id: string
           campaign_id: string
@@ -940,7 +919,6 @@ export type Database = {
           name: string
           subject: string | null
         }
-        ComputedFields: never
         Insert: {
           body: string
           business_id?: string | null
@@ -992,7 +970,6 @@ export type Database = {
           total_recipients: number
           updated_at: string
         }
-        ComputedFields: never
         Insert: {
           body: string
           business_id: string
@@ -1058,7 +1035,6 @@ export type Database = {
           pattern: string
           phrase: string | null
         }
-        ComputedFields: never
         Insert: {
           created_at?: string
           note?: string | null
@@ -1079,7 +1055,6 @@ export type Database = {
           id: string | null
           is_chain: boolean | null
         }
-        ComputedFields: never
         Insert: {
           chain_reason?: string | null
           id?: string | null
@@ -1105,7 +1080,6 @@ export type Database = {
           phone: string | null
           visitor_hash: string | null
         }
-        ComputedFields: never
         Insert: {
           consent?: boolean
           created_at?: string
@@ -1166,7 +1140,6 @@ export type Database = {
           updated_at: string
           website: string | null
         }
-        ComputedFields: never
         Insert: {
           category?: string
           chain_reason?: string | null
@@ -1242,7 +1215,6 @@ export type Database = {
           listing_id: string
           visitor_hash: string
         }
-        ComputedFields: never
         Insert: {
           created_at?: string
           email?: string | null
@@ -1276,7 +1248,6 @@ export type Database = {
           reason: string | null
           requester_name: string
         }
-        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -1310,7 +1281,6 @@ export type Database = {
           id: string | null
           is_chain: boolean | null
         }
-        ComputedFields: never
         Insert: {
           category?: string | null
           chain_reason?: string | null
@@ -1335,7 +1305,6 @@ export type Database = {
           status: string
           updated_at: string
         }
-        ComputedFields: never
         Insert: {
           business_id: string
           created_at?: string
@@ -1384,7 +1353,6 @@ export type Database = {
           source: string
           user_agent: string | null
         }
-        ComputedFields: never
         Insert: {
           business_contact?: string | null
           business_name?: string | null
@@ -1422,7 +1390,6 @@ export type Database = {
           status: string
           template_name: string
         }
-        ComputedFields: never
         Insert: {
           created_at?: string
           error_message?: string | null
@@ -1455,7 +1422,6 @@ export type Database = {
           transactional_email_ttl_minutes: number
           updated_at: string
         }
-        ComputedFields: never
         Insert: {
           auth_email_ttl_minutes?: number
           batch_size?: number
@@ -1484,7 +1450,6 @@ export type Database = {
           token: string
           used_at: string | null
         }
-        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -1509,7 +1474,6 @@ export type Database = {
           sent_at: string
           step: string
         }
-        ComputedFields: never
         Insert: {
           business_id?: string | null
           id?: string
@@ -1532,19 +1496,18 @@ export type Database = {
           created_at: string
           event: string
           id: string
-          meta: NonNullable<Json>
+          meta: Json
           path: string | null
           referrer: string | null
           session_id: string | null
           user_agent: string | null
         }
-        ComputedFields: never
         Insert: {
           bot_reason?: string | null
           created_at?: string
           event: string
           id?: string
-          meta?: NonNullable<Json>
+          meta?: Json
           path?: string | null
           referrer?: string | null
           session_id?: string | null
@@ -1555,7 +1518,7 @@ export type Database = {
           created_at?: string
           event?: string
           id?: string
-          meta?: NonNullable<Json>
+          meta?: Json
           path?: string | null
           referrer?: string | null
           session_id?: string | null
@@ -1571,7 +1534,6 @@ export type Database = {
           query_key: string
           status: string
         }
-        ComputedFields: never
         Insert: {
           created_at?: string
           latitude?: number | null
@@ -1601,7 +1563,6 @@ export type Database = {
           trial_days: number
           uses: number
         }
-        ComputedFields: never
         Insert: {
           active?: boolean
           code: string
@@ -1637,7 +1598,6 @@ export type Database = {
           stripe_session_id: string | null
           user_id: string | null
         }
-        ComputedFields: never
         Insert: {
           business_id?: string | null
           id?: string
@@ -1669,7 +1629,6 @@ export type Database = {
           business_id: string
           previous_delay_hours: number
         }
-        ComputedFields: never
         Insert: {
           business_id: string
           previous_delay_hours: number
@@ -1695,7 +1654,6 @@ export type Database = {
           stripe_payment_intent_id: string | null
           updated_at: string
         }
-        ComputedFields: never
         Insert: {
           amount_paid?: number
           assigned_admin_id?: string | null
@@ -1753,7 +1711,6 @@ export type Database = {
           status_token: string
           updated_at: string
         }
-        ComputedFields: never
         Insert: {
           business_id: string
           closed_at?: string | null
@@ -1847,7 +1804,6 @@ export type Database = {
           trade: string
           visitor_hash: string
         }
-        ComputedFields: never
         Insert: {
           city: string
           created_at?: string
@@ -1894,7 +1850,6 @@ export type Database = {
           unsubscribed_at: string | null
           visitor_hash: string
         }
-        ComputedFields: never
         Insert: {
           city?: string | null
           created_at?: string
@@ -1931,7 +1886,6 @@ export type Database = {
           radius_km: number
           slug: string
         }
-        ComputedFields: never
         Insert: {
           center_lat: number
           center_lng: number
@@ -1968,7 +1922,6 @@ export type Database = {
           name: string | null
           phone: string | null
         }
-        ComputedFields: never
         Insert: {
           created_at?: string
           email?: string | null
@@ -2002,7 +1955,7 @@ export type Database = {
           created_at: string
           currency: string
           email: string | null
-          gallery: NonNullable<Json>
+          gallery: Json
           hero_image: string
           hours: Json | null
           id: string
@@ -2018,14 +1971,13 @@ export type Database = {
           referral_fee_unit: string
           region: string
           review_count: number
-          reviews: NonNullable<Json>
-          services: NonNullable<Json>
+          reviews: Json
+          services: Json
           slug: string
           tagline: string | null
           verified: boolean
           website: string | null
         }
-        ComputedFields: never
         Insert: {
           about?: string | null
           category: string
@@ -2034,7 +1986,7 @@ export type Database = {
           created_at?: string
           currency?: string
           email?: string | null
-          gallery?: NonNullable<Json>
+          gallery?: Json
           hero_image: string
           hours?: Json | null
           id?: string
@@ -2050,8 +2002,8 @@ export type Database = {
           referral_fee_unit: string
           region: string
           review_count?: number
-          reviews?: NonNullable<Json>
-          services?: NonNullable<Json>
+          reviews?: Json
+          services?: Json
           slug: string
           tagline?: string | null
           verified?: boolean
@@ -2065,7 +2017,7 @@ export type Database = {
           created_at?: string
           currency?: string
           email?: string | null
-          gallery?: NonNullable<Json>
+          gallery?: Json
           hero_image?: string
           hours?: Json | null
           id?: string
@@ -2081,8 +2033,8 @@ export type Database = {
           referral_fee_unit?: string
           region?: string
           review_count?: number
-          reviews?: NonNullable<Json>
-          services?: NonNullable<Json>
+          reviews?: Json
+          services?: Json
           slug?: string
           tagline?: string | null
           verified?: boolean
@@ -2099,9 +2051,8 @@ export type Database = {
           recipient_email: string
           sent_at: string
           status: string
-          summary: NonNullable<Json>
+          summary: Json
         }
-        ComputedFields: never
         Insert: {
           business_id: string
           created_at?: string
@@ -2110,7 +2061,7 @@ export type Database = {
           recipient_email: string
           sent_at?: string
           status?: string
-          summary: NonNullable<Json>
+          summary: Json
         }
         Update: {
           business_id?: string
@@ -2120,7 +2071,7 @@ export type Database = {
           recipient_email?: string
           sent_at?: string
           status?: string
-          summary?: NonNullable<Json>
+          summary?: Json
         }
         Relationships: [
           {
@@ -2158,7 +2109,6 @@ export type Database = {
           status: string
           updated_at: string
         }
-        ComputedFields: never
         Insert: {
           attempts?: number
           business_id: string
@@ -2240,7 +2190,6 @@ export type Database = {
           sms_notifications_enabled: boolean
           updated_at: string
         }
-        ComputedFields: never
         Insert: {
           business_id: string
           created_at?: string
@@ -2295,7 +2244,6 @@ export type Database = {
           type: string
           user_id: string
         }
-        ComputedFields: never
         Insert: {
           body?: string | null
           created_at?: string
@@ -2329,7 +2277,6 @@ export type Database = {
           subject: string
           type: string
         }
-        ComputedFields: never
         Insert: {
           body: string
           created_at?: string
@@ -2378,7 +2325,6 @@ export type Database = {
           title: string
           updated_at: string
         }
-        ComputedFields: never
         Insert: {
           approval_status?: string | null
           business_id: string
@@ -2466,7 +2412,6 @@ export type Database = {
           status: string
           visitor_hash: string
         }
-        ComputedFields: never
         Insert: {
           business_id: string
           created_at?: string
@@ -2533,7 +2478,6 @@ export type Database = {
           expires_at: string
           id: string
         }
-        ComputedFields: never
         Insert: {
           attempts?: number
           business_id: string
@@ -2584,7 +2528,6 @@ export type Database = {
           reviewed_by: string | null
           status: string
         }
-        ComputedFields: never
         Insert: {
           business_id: string
           created_at?: string
@@ -2636,7 +2579,6 @@ export type Database = {
           payout_id: string | null
           reason: string | null
         }
-        ComputedFields: never
         Insert: {
           amount_cents: number
           commission_id?: string | null
@@ -2686,7 +2628,6 @@ export type Database = {
           landed_path: string | null
           partner_id: string
         }
-        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -2728,7 +2669,6 @@ export type Database = {
           stripe_charge_id: string | null
           stripe_object_id: string
         }
-        ComputedFields: never
         Insert: {
           amount_collected_cents: number
           business_id?: string | null
@@ -2807,7 +2747,6 @@ export type Database = {
           partner_id: string
           reference: string | null
         }
-        ComputedFields: never
         Insert: {
           amount_cents: number
           created_at?: string
@@ -2856,7 +2795,6 @@ export type Database = {
           status: string
           tax_form_received: boolean
         }
-        ComputedFields: never
         Insert: {
           approved_at?: string | null
           audience_size?: string | null
@@ -2893,6 +2831,831 @@ export type Database = {
         }
         Relationships: []
       }
+      pilot_actors: {
+        Row: {
+          business_id: string | null
+          created_at: string
+          id: string
+          label: string
+          role: string
+          token_hash: string
+        }
+        Insert: {
+          business_id?: string | null
+          created_at?: string
+          id?: string
+          label: string
+          role: string
+          token_hash: string
+        }
+        Update: {
+          business_id?: string | null
+          created_at?: string
+          id?: string
+          label?: string
+          role?: string
+          token_hash?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pilot_actors_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "pilot_businesses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      pilot_assets: {
+        Row: {
+          business_id: string
+          created_at: string
+          derivative: string
+          derivative_sha: string
+          height: number
+          id: string
+          kind: string
+          original: string
+          original_type: string
+          project_id: string
+          version_id: string
+          width: number
+        }
+        Insert: {
+          business_id: string
+          created_at?: string
+          derivative: string
+          derivative_sha: string
+          height: number
+          id?: string
+          kind: string
+          original: string
+          original_type: string
+          project_id: string
+          version_id: string
+          width: number
+        }
+        Update: {
+          business_id?: string
+          created_at?: string
+          derivative?: string
+          derivative_sha?: string
+          height?: number
+          id?: string
+          kind?: string
+          original?: string
+          original_type?: string
+          project_id?: string
+          version_id?: string
+          width?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pilot_assets_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "pilot_businesses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pilot_assets_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "pilot_projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pilot_assets_version_id_fkey"
+            columns: ["version_id"]
+            isOneToOne: false
+            referencedRelation: "pilot_project_versions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      pilot_businesses: {
+        Row: {
+          created_at: string
+          fixture: boolean
+          id: string
+          identity_checked_at: string | null
+          identity_status: string
+          metro: string
+          name: string
+          service_areas: string[]
+          slug: string
+          trade: string
+        }
+        Insert: {
+          created_at?: string
+          fixture?: boolean
+          id?: string
+          identity_checked_at?: string | null
+          identity_status?: string
+          metro: string
+          name: string
+          service_areas?: string[]
+          slug: string
+          trade: string
+        }
+        Update: {
+          created_at?: string
+          fixture?: boolean
+          id?: string
+          identity_checked_at?: string | null
+          identity_status?: string
+          metro?: string
+          name?: string
+          service_areas?: string[]
+          slug?: string
+          trade?: string
+        }
+        Relationships: []
+      }
+      pilot_links: {
+        Row: {
+          created_at: string
+          expires_at: string | null
+          id: string
+          kind: string
+          project_id: string
+          token_hash: string
+          used_at: string | null
+          version_id: string
+          voided_at: string | null
+        }
+        Insert: {
+          created_at?: string
+          expires_at?: string | null
+          id?: string
+          kind: string
+          project_id: string
+          token_hash: string
+          used_at?: string | null
+          version_id: string
+          voided_at?: string | null
+        }
+        Update: {
+          created_at?: string
+          expires_at?: string | null
+          id?: string
+          kind?: string
+          project_id?: string
+          token_hash?: string
+          used_at?: string | null
+          version_id?: string
+          voided_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pilot_links_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "pilot_projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pilot_links_version_id_fkey"
+            columns: ["version_id"]
+            isOneToOne: false
+            referencedRelation: "pilot_project_versions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      pilot_notifications: {
+        Row: {
+          attempts: number
+          business_id: string
+          created_at: string
+          delivered_at: string | null
+          id: string
+          last_error: string | null
+          request_id: string
+          status: string
+        }
+        Insert: {
+          attempts?: number
+          business_id: string
+          created_at?: string
+          delivered_at?: string | null
+          id?: string
+          last_error?: string | null
+          request_id: string
+          status: string
+        }
+        Update: {
+          attempts?: number
+          business_id?: string
+          created_at?: string
+          delivered_at?: string | null
+          id?: string
+          last_error?: string | null
+          request_id?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pilot_notifications_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "pilot_businesses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pilot_notifications_request_id_fkey"
+            columns: ["request_id"]
+            isOneToOne: true
+            referencedRelation: "pilot_requests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      pilot_permission_events: {
+        Row: {
+          actor: string
+          at: string
+          event: string
+          id: string
+          note: string | null
+          permission_id: string
+          project_id: string
+        }
+        Insert: {
+          actor: string
+          at?: string
+          event: string
+          id?: string
+          note?: string | null
+          permission_id: string
+          project_id: string
+        }
+        Update: {
+          actor?: string
+          at?: string
+          event?: string
+          id?: string
+          note?: string | null
+          permission_id?: string
+          project_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pilot_permission_events_permission_id_fkey"
+            columns: ["permission_id"]
+            isOneToOne: false
+            referencedRelation: "pilot_permissions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pilot_permission_events_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "pilot_projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      pilot_permissions: {
+        Row: {
+          asset_id: string | null
+          granted_at: string
+          granted_by_name: string
+          id: string
+          link_id: string | null
+          location_label: string
+          project_id: string
+          rights_source: string
+          scope: string
+          version_id: string
+          withdrawn_at: string | null
+          withdrawn_by: string | null
+          withdrawn_reason: string | null
+        }
+        Insert: {
+          asset_id?: string | null
+          granted_at?: string
+          granted_by_name: string
+          id?: string
+          link_id?: string | null
+          location_label: string
+          project_id: string
+          rights_source: string
+          scope: string
+          version_id: string
+          withdrawn_at?: string | null
+          withdrawn_by?: string | null
+          withdrawn_reason?: string | null
+        }
+        Update: {
+          asset_id?: string | null
+          granted_at?: string
+          granted_by_name?: string
+          id?: string
+          link_id?: string | null
+          location_label?: string
+          project_id?: string
+          rights_source?: string
+          scope?: string
+          version_id?: string
+          withdrawn_at?: string | null
+          withdrawn_by?: string | null
+          withdrawn_reason?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pilot_permissions_asset_id_fkey"
+            columns: ["asset_id"]
+            isOneToOne: false
+            referencedRelation: "pilot_assets"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pilot_permissions_link_id_fkey"
+            columns: ["link_id"]
+            isOneToOne: false
+            referencedRelation: "pilot_links"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pilot_permissions_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "pilot_projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pilot_permissions_version_id_fkey"
+            columns: ["version_id"]
+            isOneToOne: false
+            referencedRelation: "pilot_project_versions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      pilot_project_versions: {
+        Row: {
+          area_label: string
+          attest: Json | null
+          attested_at: string | null
+          completed_month: string | null
+          content_hash: string
+          created_at: string
+          duration_days: number | null
+          id: string
+          kept: string
+          materials: string
+          metro: string
+          postal_code: string | null
+          problem: string
+          project_id: string
+          project_type: string
+          screened_at: string | null
+          screening: string
+          screening_note: string | null
+          trade: string
+          version_no: number
+          work: string
+        }
+        Insert: {
+          area_label: string
+          attest?: Json | null
+          attested_at?: string | null
+          completed_month?: string | null
+          content_hash: string
+          created_at?: string
+          duration_days?: number | null
+          id?: string
+          kept?: string
+          materials?: string
+          metro: string
+          postal_code?: string | null
+          problem?: string
+          project_id: string
+          project_type: string
+          screened_at?: string | null
+          screening?: string
+          screening_note?: string | null
+          trade: string
+          version_no: number
+          work: string
+        }
+        Update: {
+          area_label?: string
+          attest?: Json | null
+          attested_at?: string | null
+          completed_month?: string | null
+          content_hash?: string
+          created_at?: string
+          duration_days?: number | null
+          id?: string
+          kept?: string
+          materials?: string
+          metro?: string
+          postal_code?: string | null
+          problem?: string
+          project_id?: string
+          project_type?: string
+          screened_at?: string | null
+          screening?: string
+          screening_note?: string | null
+          trade?: string
+          version_no?: number
+          work?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pilot_project_versions_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "pilot_projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      pilot_projects: {
+        Row: {
+          business_id: string
+          created_at: string
+          id: string
+          publish_free: boolean
+          slug: string
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          business_id: string
+          created_at?: string
+          id?: string
+          publish_free?: boolean
+          slug: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          business_id?: string
+          created_at?: string
+          id?: string
+          publish_free?: boolean
+          slug?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pilot_projects_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "pilot_businesses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      pilot_promotions: {
+        Row: {
+          ends_at: string
+          id: string
+          project_id: string
+          started_at: string
+          status: string
+          stopped_at: string | null
+          version_id: string
+        }
+        Insert: {
+          ends_at: string
+          id?: string
+          project_id: string
+          started_at?: string
+          status: string
+          stopped_at?: string | null
+          version_id: string
+        }
+        Update: {
+          ends_at?: string
+          id?: string
+          project_id?: string
+          started_at?: string
+          status?: string
+          stopped_at?: string | null
+          version_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pilot_promotions_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "pilot_projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pilot_promotions_version_id_fkey"
+            columns: ["version_id"]
+            isOneToOne: false
+            referencedRelation: "pilot_project_versions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      pilot_public_assets: {
+        Row: {
+          asset_id: string
+          derivative: string
+          height: number
+          kind: string
+          project_id: string
+          width: number
+        }
+        Insert: {
+          asset_id: string
+          derivative: string
+          height: number
+          kind: string
+          project_id: string
+          width: number
+        }
+        Update: {
+          asset_id?: string
+          derivative?: string
+          height?: number
+          kind?: string
+          project_id?: string
+          width?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pilot_public_assets_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "pilot_public_projects"
+            referencedColumns: ["project_id"]
+          },
+        ]
+      }
+      pilot_public_projects: {
+        Row: {
+          business_id: string
+          content: Json
+          metro: string
+          paid_ok: boolean
+          project_id: string
+          published_at: string
+          slug: string
+          trade: string
+          version_id: string
+        }
+        Insert: {
+          business_id: string
+          content: Json
+          metro: string
+          paid_ok?: boolean
+          project_id: string
+          published_at?: string
+          slug: string
+          trade: string
+          version_id: string
+        }
+        Update: {
+          business_id?: string
+          content?: Json
+          metro?: string
+          paid_ok?: boolean
+          project_id?: string
+          published_at?: string
+          slug?: string
+          trade?: string
+          version_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pilot_public_projects_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "pilot_businesses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pilot_public_projects_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: true
+            referencedRelation: "pilot_projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pilot_public_projects_version_id_fkey"
+            columns: ["version_id"]
+            isOneToOne: false
+            referencedRelation: "pilot_project_versions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      pilot_request_events: {
+        Row: {
+          at: string
+          id: string
+          reason: string | null
+          request_id: string
+          status: string
+        }
+        Insert: {
+          at?: string
+          id?: string
+          reason?: string | null
+          request_id: string
+          status: string
+        }
+        Update: {
+          at?: string
+          id?: string
+          reason?: string | null
+          request_id?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pilot_request_events_request_id_fkey"
+            columns: ["request_id"]
+            isOneToOne: false
+            referencedRelation: "pilot_requests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      pilot_requests: {
+        Row: {
+          authorized_at: string
+          business_id: string
+          contact_method: string
+          contact_value: string
+          created_at: string
+          duplicate_of: string | null
+          estimate_day: string | null
+          id: string
+          idempotency_key: string
+          name: string
+          postal_code: string
+          project_id: string
+          reference: string
+          source: string
+          status: string
+          status_reason: string | null
+          timeframe: string
+          updated_at: string
+          version_id: string
+          work_needed: string
+        }
+        Insert: {
+          authorized_at: string
+          business_id: string
+          contact_method: string
+          contact_value: string
+          created_at?: string
+          duplicate_of?: string | null
+          estimate_day?: string | null
+          id?: string
+          idempotency_key: string
+          name: string
+          postal_code: string
+          project_id: string
+          reference: string
+          source: string
+          status: string
+          status_reason?: string | null
+          timeframe: string
+          updated_at?: string
+          version_id: string
+          work_needed: string
+        }
+        Update: {
+          authorized_at?: string
+          business_id?: string
+          contact_method?: string
+          contact_value?: string
+          created_at?: string
+          duplicate_of?: string | null
+          estimate_day?: string | null
+          id?: string
+          idempotency_key?: string
+          name?: string
+          postal_code?: string
+          project_id?: string
+          reference?: string
+          source?: string
+          status?: string
+          status_reason?: string | null
+          timeframe?: string
+          updated_at?: string
+          version_id?: string
+          work_needed?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pilot_requests_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "pilot_businesses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pilot_requests_duplicate_of_fkey"
+            columns: ["duplicate_of"]
+            isOneToOne: false
+            referencedRelation: "pilot_requests"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pilot_requests_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "pilot_projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pilot_requests_version_id_fkey"
+            columns: ["version_id"]
+            isOneToOne: false
+            referencedRelation: "pilot_project_versions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      pilot_settings: {
+        Row: {
+          key: string
+          updated_at: string
+          value: Json
+        }
+        Insert: {
+          key: string
+          updated_at?: string
+          value: Json
+        }
+        Update: {
+          key?: string
+          updated_at?: string
+          value?: Json
+        }
+        Relationships: []
+      }
+      pilot_takedowns: {
+        Row: {
+          copies_invalidated_at: string | null
+          created_at: string
+          delivery_blocked_at: string | null
+          escalated_at: string | null
+          hidden_at: string | null
+          id: string
+          project_id: string
+          provider_ack_at: string | null
+          provider_attempts: number
+          provider_requested_at: string | null
+          provider_status: string
+          reason: string | null
+          requested_by: string
+          scope: string
+        }
+        Insert: {
+          copies_invalidated_at?: string | null
+          created_at?: string
+          delivery_blocked_at?: string | null
+          escalated_at?: string | null
+          hidden_at?: string | null
+          id?: string
+          project_id: string
+          provider_ack_at?: string | null
+          provider_attempts?: number
+          provider_requested_at?: string | null
+          provider_status: string
+          reason?: string | null
+          requested_by: string
+          scope: string
+        }
+        Update: {
+          copies_invalidated_at?: string | null
+          created_at?: string
+          delivery_blocked_at?: string | null
+          escalated_at?: string | null
+          hidden_at?: string | null
+          id?: string
+          project_id?: string
+          provider_ack_at?: string | null
+          provider_attempts?: number
+          provider_requested_at?: string | null
+          provider_status?: string
+          reason?: string | null
+          requested_by?: string
+          scope?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pilot_takedowns_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "pilot_projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       platform_flags: {
         Row: {
           enabled: boolean
@@ -2900,7 +3663,6 @@ export type Database = {
           updated_at: string
           updated_by: string | null
         }
-        ComputedFields: never
         Insert: {
           enabled?: boolean
           key: string
@@ -2923,7 +3685,6 @@ export type Database = {
           id: string
           recipient_email: string
         }
-        ComputedFields: never
         Insert: {
           business_id: string
           copy_to_owner?: boolean
@@ -2968,7 +3729,6 @@ export type Database = {
           updated_at: string
           user_id: string
         }
-        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           bio?: string | null
@@ -3022,7 +3782,6 @@ export type Database = {
           view_count: number
           website: string | null
         }
-        ComputedFields: never
         Insert: {
           city?: string | null
           claimed_business_id?: string | null
@@ -3107,7 +3866,6 @@ export type Database = {
           url: string | null
           user_id: string | null
         }
-        ComputedFields: never
         Insert: {
           business_id?: string | null
           created_at?: string
@@ -3153,7 +3911,6 @@ export type Database = {
           user_agent: string | null
           user_id: string
         }
-        ComputedFields: never
         Insert: {
           auth: string
           business_id?: string | null
@@ -3213,7 +3970,6 @@ export type Database = {
           status: string
           visible_at: string
         }
-        ComputedFields: never
         Insert: {
           broadcast_id?: string | null
           business_id: string
@@ -3272,7 +4028,6 @@ export type Database = {
           id: string
           sent_at: string
         }
-        ComputedFields: never
         Insert: {
           business_id: string
           channel: string
@@ -3327,7 +4082,6 @@ export type Database = {
           status: string
           updated_at: string
         }
-        ComputedFields: never
         Insert: {
           business_id: string
           created_at?: string
@@ -3389,7 +4143,6 @@ export type Database = {
           claimed_at: string
           plan: string
         }
-        ComputedFields: never
         Insert: {
           business_id: string
           campaign_id?: string | null
@@ -3425,7 +4178,6 @@ export type Database = {
           hits: number
           window_start: string
         }
-        ComputedFields: never
         Insert: {
           bucket_key: string
           hits?: number
@@ -3447,7 +4199,6 @@ export type Database = {
           lead_id: string
           request_id: string
         }
-        ComputedFields: never
         Insert: {
           business_id: string
           created_at?: string
@@ -3516,7 +4267,6 @@ export type Database = {
           status: string
           technician_name: string | null
         }
-        ComputedFields: never
         Insert: {
           amount_paid?: number | null
           api_key_id?: string | null
@@ -3606,7 +4356,6 @@ export type Database = {
           void_reason: string | null
           won_at: string | null
         }
-        ComputedFields: never
         Insert: {
           business_id: string
           created_at?: string
@@ -3693,7 +4442,6 @@ export type Database = {
           team_role: string | null
           token: string
         }
-        ComputedFields: never
         Insert: {
           business_id: string
           created_at?: string
@@ -3746,7 +4494,6 @@ export type Database = {
           reward_amount: number
           tier_label: string
         }
-        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -3780,7 +4527,6 @@ export type Database = {
           referrer_name: string | null
           status: string
         }
-        ComputedFields: never
         Insert: {
           amount?: number
           business_id: string
@@ -3840,7 +4586,6 @@ export type Database = {
           offer_id: string
           user_id: string
         }
-        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -3861,7 +4606,6 @@ export type Database = {
           request_id: number
           requested_at: string
         }
-        ComputedFields: never
         Insert: {
           job_key: string
           request_id: number
@@ -3881,7 +4625,6 @@ export type Database = {
           original_definition: string
           timeout_changed: boolean
         }
-        ComputedFields: never
         Insert: {
           applied_definition: string
           object_key: string
@@ -3907,7 +4650,6 @@ export type Database = {
           offer_id: string
           starts_at: string
         }
-        ComputedFields: never
         Insert: {
           created_at?: string
           ends_at: string
@@ -3938,7 +4680,6 @@ export type Database = {
           sent_at: string
           summary: string
         }
-        ComputedFields: never
         Insert: {
           alert_type: string
           details?: Json | null
@@ -3962,7 +4703,6 @@ export type Database = {
           event_type: string
           id: string
         }
-        ComputedFields: never
         Insert: {
           created_at?: string
           details?: Json | null
@@ -3992,7 +4732,6 @@ export type Database = {
           status: string
           subject: string | null
         }
-        ComputedFields: never
         Insert: {
           body?: string | null
           business_id?: string | null
@@ -4030,16 +4769,15 @@ export type Database = {
           id: string
           ok: boolean
           ran_at: string
-          steps: NonNullable<Json>
+          steps: Json
         }
-        ComputedFields: never
         Insert: {
           duration_ms?: number | null
           failed_step?: string | null
           id?: string
           ok: boolean
           ran_at?: string
-          steps?: NonNullable<Json>
+          steps?: Json
         }
         Update: {
           duration_ms?: number | null
@@ -4047,7 +4785,7 @@ export type Database = {
           id?: string
           ok?: boolean
           ran_at?: string
-          steps?: NonNullable<Json>
+          steps?: Json
         }
         Relationships: []
       }
@@ -4063,7 +4801,6 @@ export type Database = {
           recipient_phone: string
           status: string
         }
-        ComputedFields: never
         Insert: {
           body: string
           business_id?: string | null
@@ -4103,7 +4840,6 @@ export type Database = {
           stripe_invoice_id: string
           stripe_subscription_id: string | null
         }
-        ComputedFields: never
         Insert: {
           amount_paid_cents: number
           billing_reason?: string | null
@@ -4159,7 +4895,6 @@ export type Database = {
           reason: string | null
           source: string | null
         }
-        ComputedFields: never
         Insert: {
           business_id: string
           contact_type: string
@@ -4188,7 +4923,6 @@ export type Database = {
           metadata: Json | null
           reason: string
         }
-        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -4214,7 +4948,6 @@ export type Database = {
           token: string
           used_at: string | null
         }
-        ComputedFields: never
         Insert: {
           business_id: string
           contact_type: string
@@ -4255,7 +4988,6 @@ export type Database = {
           id: string
           user_id: string
         }
-        ComputedFields: never
         Insert: {
           badge_id: string
           earned_at?: string
@@ -4284,7 +5016,6 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
-        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -4308,11 +5039,10 @@ export type Database = {
           id: string
           last_error: string | null
           next_attempt_at: string
-          payload: NonNullable<Json>
+          payload: Json
           response_status: number | null
           status: string
         }
-        ComputedFields: never
         Insert: {
           attempts?: number
           business_id: string
@@ -4323,7 +5053,7 @@ export type Database = {
           id?: string
           last_error?: string | null
           next_attempt_at?: string
-          payload: NonNullable<Json>
+          payload: Json
           response_status?: number | null
           status?: string
         }
@@ -4337,7 +5067,7 @@ export type Database = {
           id?: string
           last_error?: string | null
           next_attempt_at?: string
-          payload?: NonNullable<Json>
+          payload?: Json
           response_status?: number | null
           status?: string
         }
@@ -4377,7 +5107,6 @@ export type Database = {
           updated_at: string
           url: string
         }
-        ComputedFields: never
         Insert: {
           active?: boolean
           business_id: string
@@ -4431,7 +5160,6 @@ export type Database = {
           updated_at: string
           user_id: string
         }
-        ComputedFields: never
         Insert: {
           admin_notes?: string | null
           business_id: string
@@ -4502,7 +5230,6 @@ export type Database = {
           website: string | null
           welcome_message: string | null
         }
-        ComputedFields: never
         Insert: {
           brand_color?: string | null
           category?: string | null
@@ -4565,7 +5292,6 @@ export type Database = {
           session_id: string | null
           user_agent: string | null
         }
-        ComputedFields: never
         Insert: {
           bot_reason?: string | null
           created_at?: string | null
@@ -4604,10 +5330,7 @@ export type Database = {
         Args: { message_id: number; queue_name: string }
         Returns: boolean
       }
-      email_queue_dispatch: {
-        Args: Record<PropertyKey, never>
-        Returns: undefined
-      }
+      email_queue_dispatch: { Args: never; Returns: undefined }
       enqueue_email: {
         Args: { payload: Json; queue_name: string }
         Returns: number
@@ -4616,19 +5339,16 @@ export type Database = {
         Args: { p_id: string; p_results: Json; p_status: string }
         Returns: boolean
       }
-      fn_admin_boosts: { Args: Record<PropertyKey, never>; Returns: Json }
-      fn_admin_core_numbers: { Args: Record<PropertyKey, never>; Returns: Json }
-      fn_admin_domain_requests: {
-        Args: Record<PropertyKey, never>
-        Returns: Json
-      }
+      fn_admin_boosts: { Args: never; Returns: Json }
+      fn_admin_core_numbers: { Args: never; Returns: Json }
+      fn_admin_domain_requests: { Args: never; Returns: Json }
       fn_admin_domain_update: {
         Args: { p_id: string; p_notes: string; p_status: string }
         Returns: boolean
       }
-      fn_admin_failures: { Args: Record<PropertyKey, never>; Returns: Json }
+      fn_admin_failures: { Args: never; Returns: Json }
       fn_admin_metros: {
-        Args: Record<PropertyKey, never>
+        Args: never
         Returns: {
           eligible: number
           id: string
@@ -4638,10 +5358,7 @@ export type Database = {
           slug: string
         }[]
       }
-      fn_admin_ownership_queue: {
-        Args: Record<PropertyKey, never>
-        Returns: Json
-      }
+      fn_admin_ownership_queue: { Args: never; Returns: Json }
       fn_admin_ownership_review: {
         Args: { p_decision: string; p_reason?: string; p_request_id: string }
         Returns: boolean
@@ -4666,10 +5383,7 @@ export type Database = {
         Args: { p_business_id: string; p_patch: Json }
         Returns: Json
       }
-      fn_admin_website_requests: {
-        Args: Record<PropertyKey, never>
-        Returns: Json
-      }
+      fn_admin_website_requests: { Args: never; Returns: Json }
       fn_admin_website_update: {
         Args: {
           p_admin_notes: string
@@ -4719,7 +5433,7 @@ export type Database = {
       }
       fn_business_profile: { Args: { p_slug: string }; Returns: Json }
       fn_business_referrers: {
-        Args: Record<PropertyKey, never>
+        Args: never
         Returns: {
           created_at: string
           email: string
@@ -4751,7 +5465,7 @@ export type Database = {
         Returns: boolean
       }
       fn_campaign_readiness: {
-        Args: Record<PropertyKey, never>
+        Args: never
         Returns: {
           business_id: string
           missing: string[]
@@ -4804,16 +5518,13 @@ export type Database = {
           isSetofReturn: true
         }
       }
-      fn_claim_referrer_leads: {
-        Args: Record<PropertyKey, never>
-        Returns: number
-      }
+      fn_claim_referrer_leads: { Args: never; Returns: number }
       fn_contact_ask_allowed: {
         Args: { p_business_id: string; p_contact_id: string }
         Returns: boolean
       }
       fn_contact_segments: {
-        Args: Record<PropertyKey, never>
+        Args: never
         Returns: {
           contacts: number
           segment_key: string
@@ -4861,9 +5572,9 @@ export type Database = {
         }
         Returns: undefined
       }
-      fn_data_retention: { Args: Record<PropertyKey, never>; Returns: Json }
+      fn_data_retention: { Args: never; Returns: Json }
       fn_directory_business_rows: {
-        Args: Record<PropertyKey, never>
+        Args: never
         Returns: {
           category: string
           city: string
@@ -4974,10 +5685,7 @@ export type Database = {
           slug: string
         }[]
       }
-      fn_directory_flag_chains: {
-        Args: Record<PropertyKey, never>
-        Returns: Json
-      }
+      fn_directory_flag_chains: { Args: never; Returns: Json }
       fn_directory_hold_request: {
         Args: {
           p_consent: boolean
@@ -5074,10 +5782,7 @@ export type Database = {
         Args: { p_lat: number; p_lng: number }
         Returns: string
       }
-      fn_directory_public_count: {
-        Args: Record<PropertyKey, never>
-        Returns: number
-      }
+      fn_directory_public_count: { Args: never; Returns: number }
       fn_directory_referral_interest: {
         Args: { p_email?: string; p_slug: string }
         Returns: number
@@ -5093,7 +5798,7 @@ export type Database = {
         Returns: boolean
       }
       fn_directory_reward_bounds: {
-        Args: Record<PropertyKey, never>
+        Args: never
         Returns: {
           count: number
           max_lat: number
@@ -5103,7 +5808,7 @@ export type Database = {
         }[]
       }
       fn_directory_rows: {
-        Args: Record<PropertyKey, never>
+        Args: never
         Returns: {
           category: string
           city: string
@@ -5158,7 +5863,7 @@ export type Database = {
       }
       fn_directory_source_trade: { Args: { p: string }; Returns: string }
       fn_directory_trades: {
-        Args: Record<PropertyKey, never>
+        Args: never
         Returns: {
           category: string
           count: number
@@ -5177,14 +5882,8 @@ export type Database = {
       }
       fn_earn_eligible: {
         Args: {
-          b: Omit<
-            Database["public"]["Tables"]["businesses"]["Row"],
-            Database["public"]["Tables"]["businesses"]["ComputedFields"]
-          >
-          m: Omit<
-            Database["public"]["Tables"]["metros"]["Row"],
-            Database["public"]["Tables"]["metros"]["ComputedFields"]
-          >
+          b: Database["public"]["Tables"]["businesses"]["Row"]
+          m: Database["public"]["Tables"]["metros"]["Row"]
         }
         Returns: boolean
       }
@@ -5228,7 +5927,7 @@ export type Database = {
         }[]
       }
       fn_earn_metros: {
-        Args: Record<PropertyKey, never>
+        Args: never
         Returns: {
           name: string
           slug: string
@@ -5236,7 +5935,7 @@ export type Database = {
       }
       fn_earn_waiting_count: { Args: { p_metro_slug: string }; Returns: number }
       fn_effective_plan: { Args: { p_business_id: string }; Returns: string }
-      fn_email_owned: { Args: Record<PropertyKey, never>; Returns: boolean }
+      fn_email_owned: { Args: never; Returns: boolean }
       fn_email_unsubscribe_token: { Args: { p_email: string }; Returns: string }
       fn_enqueue_webhook: {
         Args: { p_business_id: string; p_event: string; p_payload: Json }
@@ -5289,19 +5988,13 @@ export type Database = {
         Returns: Json
       }
       fn_me_email_eligible: { Args: { p_email: string }; Returns: boolean }
-      fn_monitor_health: { Args: Record<PropertyKey, never>; Returns: Json }
-      fn_monitor_scheduled_http: {
-        Args: Record<PropertyKey, never>
-        Returns: Json
-      }
-      fn_my_boosts: { Args: Record<PropertyKey, never>; Returns: Json }
-      fn_my_joined_invites: { Args: Record<PropertyKey, never>; Returns: Json }
-      fn_my_referrals: { Args: Record<PropertyKey, never>; Returns: Json }
+      fn_monitor_health: { Args: never; Returns: Json }
+      fn_monitor_scheduled_http: { Args: never; Returns: Json }
+      fn_my_boosts: { Args: never; Returns: Json }
+      fn_my_joined_invites: { Args: never; Returns: Json }
+      fn_my_referrals: { Args: never; Returns: Json }
       fn_my_reward_alerts: { Args: { p_on?: boolean }; Returns: Json }
-      fn_new_referrer_token: {
-        Args: Record<PropertyKey, never>
-        Returns: string
-      }
+      fn_new_referrer_token: { Args: never; Returns: string }
       fn_normalize_business_website: {
         Args: { p_input: string }
         Returns: string
@@ -5312,7 +6005,7 @@ export type Database = {
         Returns: boolean
       }
       fn_owner_held_requests: {
-        Args: Record<PropertyKey, never>
+        Args: never
         Returns: {
           created_at: string
           email: string
@@ -5355,7 +6048,7 @@ export type Database = {
         Args: { p_business_id: string; p_method?: string; p_status: string }
         Returns: boolean
       }
-      fn_ownership_status: { Args: Record<PropertyKey, never>; Returns: Json }
+      fn_ownership_status: { Args: never; Returns: Json }
       fn_ownership_submit_document: {
         Args: { p_file_path: string; p_note?: string }
         Returns: string
@@ -5379,13 +6072,13 @@ export type Database = {
         Args: { p_plan: string; p_trial_ends_at: string }
         Returns: boolean
       }
-      fn_platform_counts: { Args: Record<PropertyKey, never>; Returns: Json }
+      fn_platform_counts: { Args: never; Returns: Json }
       fn_platform_flag: { Args: { p_key: string }; Returns: boolean }
       fn_prospect_claim: {
         Args: { p_business_id: string; p_code: string }
         Returns: boolean
       }
-      fn_prospect_expire: { Args: Record<PropertyKey, never>; Returns: Json }
+      fn_prospect_expire: { Args: never; Returns: Json }
       fn_prospect_peek: { Args: { p_code: string }; Returns: Json }
       fn_prospect_remove: { Args: { p_code: string }; Returns: boolean }
       fn_prospect_view: { Args: { p_code: string }; Returns: Json }
@@ -5502,7 +6195,7 @@ export type Database = {
         Returns: boolean
       }
       fn_referrer_lead_summary: {
-        Args: Record<PropertyKey, never>
+        Args: never
         Returns: {
           business_name: string
           lead_first_name: string
@@ -5527,7 +6220,7 @@ export type Database = {
         }
         Returns: boolean
       }
-      fn_request_bucket: { Args: Record<PropertyKey, never>; Returns: string }
+      fn_request_bucket: { Args: never; Returns: string }
       fn_resolve_referrer: {
         Args: { p_slug: string; p_token: string }
         Returns: Json
@@ -5541,10 +6234,7 @@ export type Database = {
         Args: { p_reply: string; p_review_id: string }
         Returns: boolean
       }
-      fn_review_share_link: {
-        Args: Record<PropertyKey, never>
-        Returns: string
-      }
+      fn_review_share_link: { Args: never; Returns: string }
       fn_review_submit: {
         Args: {
           p_body: string
@@ -5569,10 +6259,7 @@ export type Database = {
         Args: { job_key: string; source: string }
         Returns: string
       }
-      fn_rollback_scheduled_http_20261124: {
-        Args: Record<PropertyKey, never>
-        Returns: undefined
-      }
+      fn_rollback_scheduled_http_20261124: { Args: never; Returns: undefined }
       fn_scheduled_http_get: {
         Args: {
           _job_key?: string
@@ -5603,45 +6290,28 @@ export type Database = {
       }
       fn_site: { Args: { p_slug: string }; Returns: Json }
       fn_site_eligible: {
-        Args: {
-          b: Omit<
-            Database["public"]["Tables"]["businesses"]["Row"],
-            Database["public"]["Tables"]["businesses"]["ComputedFields"]
-          >
-        }
+        Args: { b: Database["public"]["Tables"]["businesses"]["Row"] }
         Returns: boolean
       }
-      fn_site_mark_opened: {
-        Args: Record<PropertyKey, never>
-        Returns: boolean
-      }
+      fn_site_mark_opened: { Args: never; Returns: boolean }
       fn_site_settings: {
         Args: { p_header: string; p_style: string }
         Returns: boolean
       }
       fn_site_sitemap: {
-        Args: Record<PropertyKey, never>
+        Args: never
         Returns: {
           slug: string
           updated_at: string
         }[]
       }
       fn_slug_available: { Args: { p_slug: string }; Returns: boolean }
-      fn_slug_blocked_terms: {
-        Args: Record<PropertyKey, never>
-        Returns: string[]
-      }
-      fn_slug_profanity: { Args: Record<PropertyKey, never>; Returns: string[] }
+      fn_slug_blocked_terms: { Args: never; Returns: string[] }
+      fn_slug_profanity: { Args: never; Returns: string[] }
       fn_slug_rejection: { Args: { p_slug: string }; Returns: string }
-      fn_slug_reserved_words: {
-        Args: Record<PropertyKey, never>
-        Returns: string[]
-      }
+      fn_slug_reserved_words: { Args: never; Returns: string[] }
       fn_slug_status: { Args: { p_slug: string }; Returns: string }
-      fn_smoke_customer_journey: {
-        Args: Record<PropertyKey, never>
-        Returns: Json
-      }
+      fn_smoke_customer_journey: { Args: never; Returns: Json }
       fn_start_launch_trial: {
         Args: { p_business_id: string }
         Returns: string
@@ -5693,11 +6363,11 @@ export type Database = {
         }
         Returns: Json
       }
-      fn_team_board: { Args: Record<PropertyKey, never>; Returns: Json }
+      fn_team_board: { Args: never; Returns: Json }
       fn_team_member_page: { Args: { p_member_token: string }; Returns: Json }
       fn_team_remove_member: { Args: { p_id: string }; Returns: boolean }
       fn_team_set_reward: { Args: { p_amount: number }; Returns: boolean }
-      fn_upgrade_signals: { Args: Record<PropertyKey, never>; Returns: Json }
+      fn_upgrade_signals: { Args: never; Returns: Json }
       fn_upsert_referrer: {
         Args: {
           p_business_id: string
@@ -5749,6 +6419,180 @@ export type Database = {
           source_queue: string
         }
         Returns: number
+      }
+      pilot_actor: {
+        Args: { p_token: string }
+        Returns: {
+          business_id: string | null
+          created_at: string
+          id: string
+          label: string
+          role: string
+          token_hash: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "pilot_actors"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      pilot_attest: {
+        Args: { p_attest: Json; p_token: string; p_version_id: string }
+        Returns: Json
+      }
+      pilot_create_business: {
+        Args: {
+          p_metro: string
+          p_name: string
+          p_service_areas: string[]
+          p_trade: string
+        }
+        Returns: Json
+      }
+      pilot_create_review_link: {
+        Args: { p_hours: number; p_token: string; p_version_id: string }
+        Returns: Json
+      }
+      pilot_do_withdraw: {
+        Args: {
+          p_by: string
+          p_project: string
+          p_reason: string
+          p_scope: string
+        }
+        Returns: string
+      }
+      pilot_flag: { Args: { p_key: string }; Returns: boolean }
+      pilot_guard: { Args: never; Returns: undefined }
+      pilot_hash: { Args: { p: string }; Returns: string }
+      pilot_image_issue: { Args: { p: string }; Returns: string }
+      pilot_inbox: { Args: { p_token: string }; Returns: Json }
+      pilot_link: {
+        Args: { p_kind: string; p_token: string }
+        Returns: {
+          created_at: string
+          expires_at: string | null
+          id: string
+          kind: string
+          project_id: string
+          token_hash: string
+          used_at: string | null
+          version_id: string
+          voided_at: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "pilot_links"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      pilot_my_asset: {
+        Args: { p_asset_id: string; p_token: string }
+        Returns: string
+      }
+      pilot_my_business: { Args: { p_token: string }; Returns: Json }
+      pilot_new_token: { Args: never; Returns: string }
+      pilot_owner: { Args: { p_token: string }; Returns: string }
+      pilot_owner_withdraw: {
+        Args: { p_project_id: string; p_scope: string; p_token: string }
+        Returns: Json
+      }
+      pilot_postal: { Args: { p: string }; Returns: string }
+      pilot_postal_in_metro: {
+        Args: { p_metro: string; p_postal: string }
+        Returns: boolean
+      }
+      pilot_public_asset: { Args: { p_asset_id: string }; Returns: string }
+      pilot_public_business: { Args: { p_slug: string }; Returns: Json }
+      pilot_public_list: {
+        Args: { p_metro: string; p_trade: string }
+        Returns: Json
+      }
+      pilot_public_project: { Args: { p_slug: string }; Returns: Json }
+      pilot_request_update: {
+        Args: {
+          p_estimate_day: string
+          p_reason: string
+          p_request_id: string
+          p_status: string
+          p_token: string
+        }
+        Returns: Json
+      }
+      pilot_review_decide: {
+        Args: {
+          p_asset_ids: string[]
+          p_confirm: boolean
+          p_free: boolean
+          p_link: string
+          p_location_label: string
+          p_name: string
+          p_paid: boolean
+          p_rights_source: string
+        }
+        Returns: Json
+      }
+      pilot_review_open: { Args: { p_link: string }; Returns: Json }
+      pilot_review_state: {
+        Args: { l: Database["public"]["Tables"]["pilot_links"]["Row"] }
+        Returns: string
+      }
+      pilot_revoke: {
+        Args: { p_link: string; p_reason: string; p_scope: string }
+        Returns: Json
+      }
+      pilot_revoke_open: { Args: { p_link: string }; Returns: Json }
+      pilot_save_project: {
+        Args: {
+          p_fields: Json
+          p_photos: Json
+          p_project_id: string
+          p_token: string
+        }
+        Returns: Json
+      }
+      pilot_set_publish: {
+        Args: { p_on: boolean; p_project_id: string; p_token: string }
+        Returns: Json
+      }
+      pilot_slug: { Args: { p: string }; Returns: string }
+      pilot_submit_request: {
+        Args: {
+          p_authorized: boolean
+          p_key: string
+          p_method: string
+          p_name: string
+          p_postal: string
+          p_slug: string
+          p_source: string
+          p_timeframe: string
+          p_trap: string
+          p_value: string
+          p_work: string
+        }
+        Returns: Json
+      }
+      pilot_sync_public: { Args: { p_project: string }; Returns: undefined }
+      pilot_takedown_json: { Args: { p_project: string }; Returns: Json }
+      pilot_tester: { Args: { p_token: string }; Returns: undefined }
+      pilot_tester_act: {
+        Args: {
+          p_action: string
+          p_id: string
+          p_token: string
+          p_value: string
+        }
+        Returns: Json
+      }
+      pilot_tester_state: { Args: { p_token: string }; Returns: Json }
+      pilot_text_issue: { Args: { p: string }; Returns: string }
+      pilot_version_json: {
+        Args: {
+          v: Database["public"]["Tables"]["pilot_project_versions"]["Row"]
+        }
+        Returns: Json
       }
       read_email_batch: {
         Args: { batch_size: number; queue_name: string; vt: number }
@@ -5892,3 +6736,4 @@ export const Constants = {
     },
   },
 } as const
+

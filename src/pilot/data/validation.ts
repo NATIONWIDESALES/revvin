@@ -1,3 +1,4 @@
+import { normalizePostal, postalInMetro } from "./share";
 import type { DraftErrors, ProjectDraft } from "./types";
 
 const SUFFIX = "st|street|ave|avenue|rd|road|dr|drive|blvd|boulevard|ln|lane|way|ct|court|pl|place|cir|circle|trl|trail|pkwy|parkway|ter|terrace";
@@ -43,6 +44,11 @@ export function validateDraft(d: ProjectDraft, now = new Date()): DraftErrors {
   if (d.completed) {
     if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(d.completed)) e.completed = "Choose a month.";
     else if (d.completed > currentMonth(now)) e.completed = "Choose a month that has already happened.";
+  }
+  if (d.postal && t(d.postal)) {
+    const postal = normalizePostal(d.postal);
+    if (!postal) e.postal = "Enter a US ZIP code or a Canadian postal code.";
+    else if (d.metro && !postalInMetro(postal, d.metro)) e.postal = "That code is outside the region you chose.";
   }
   return e;
 }

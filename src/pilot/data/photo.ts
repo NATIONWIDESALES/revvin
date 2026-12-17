@@ -47,3 +47,10 @@ export async function processPhoto(file: File): Promise<Blob> {
     bitmap.close?.();
   }
 }
+
+/** Reads a bundled sample image from this site. Used by the tester's fictional example only. */
+export async function blobFromAsset(src: string): Promise<Blob> {
+  const res = await fetch(src);
+  if (!res.ok) throw new PhotoError("The sample photo could not be read.");
+  return res.blob();
+}

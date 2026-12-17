@@ -10,7 +10,7 @@ import type { DraftErrors, ProjectDraft } from "../data/types";
 import { asksMaterials, currentMonth, isPaidEligible, isValidDraft, validateDraft } from "../data/validation";
 import { OfferBox, Photo, ProjectPageView, SelectField, SponsoredAd, TextArea, TextField, usePageTitle } from "../ui";
 
-function PhotoInput({ label, hint, optional, photoId, error, onChange }: { label: string; hint: string; optional?: boolean; photoId: string | null; error?: string; onChange: (id: string | null) => void }) {
+function PhotoInput({ label, hint, optional, photoId, error, onChange }: { label: string; hint: string; optional?: boolean; photoId: string | null; error?: string; onChange: (id: string | null, originalId: string | null) => void }) {
   const repo = useRepo();
   const url = usePhotoUrl(photoId);
   const [problem, setProblem] = useState("");
@@ -23,8 +23,10 @@ function PhotoInput({ label, hint, optional, photoId, error, onChange }: { label
     try {
       const blob = await processPhoto(file);
       const next = await repo.putPhoto(blob);
+      // The untouched file stays in this browser until the owner saves the project.
+      const original = await repo.putPhoto(file);
       if (photoId) await repo.deletePhoto(photoId);
-      onChange(next);
+      onChange(next, original);
     } catch (err) {
       setProblem(err instanceof PhotoError ? err.message : "That photo could not be added. Try another one.");
     } finally {
@@ -32,7 +34,7 @@ function PhotoInput({ label, hint, optional, photoId, error, onChange }: { label
       if (input.current) input.current.value = "";
     }
   };
-  const remove = async () => { if (photoId) await repo.deletePhoto(photoId); onChange(null); setProblem(""); };
+  const remove = async () => { if (photoId) await repo.deletePhoto(photoId); onChange(null, null); setProblem(""); };
   const shown = problem || error;
   return (
     <div className="pl-field">
@@ -132,7 +134,7 @@ export function SampleProject() {
   return <ProjectPreview draft={{ ...ILLUSTRATION, id: "illustration", updatedAt: "" }} />;
 }
 
-const FIELD_ORDER: (keyof DraftErrors)[] = ["photo", "businessName", "trade", "metro", "area", "projectType", "problem", "work", "kept", "durationDays", "completed", "materials"];
+const FIELD_ORDER: (keyof DraftErrors)[] = ["photo", "businessName", "trade", "metro", "area", "projectType", "problem", "work", "kept", "durationDays", "completed", "materials", "postal"];
 
 export default function ProjectNew() {
   const [params, setParams] = useSearchParams();
@@ -193,7 +195,7 @@ export default function ProjectNew() {
   if (step === "preview") return <ProjectPreview draft={draft} onEdit={edit} />;
 
   const errorCount = FIELD_ORDER.filter((k) => errors[k]).length;
-  const moreOpen = Boolean(draft.kept || draft.durationDays || draft.completed || draft.materials || errors.kept || errors.durationDays || errors.completed || errors.materials);
+  const moreOpen = Boolean(draft.kept || draft.durationDays || draft.completed || draft.materials || draft.postal || errors.postal || errors.kept || errors.durationDays || errors.completed || errors.materials);
   return (
     <section className="pl-section">
       <div className="pl-wrap pl-narrow">
@@ -208,7 +210,7 @@ export default function ProjectNew() {
               <ul className="pl-ticks" style={{ marginTop: 8 }}>{FIELD_ORDER.filter((k) => errors[k]).map((k) => <li key={k}>{errors[k]}</li>)}</ul>
             </div>
           )}
-          <PhotoInput label="Photo of the finished job" hint="JPEG, PNG or WebP. We resize it and remove location and camera details." photoId={draft.photoId} error={errors.photo} onChange={(id) => update({ photoId: id })} />
+          <PhotoInput label="Photo of the finished job" hint="JPEG, PNG or WebP. We resize it and remove location and camera details." photoId={draft.photoId} error={errors.photo} onChange={(id, orig) => update({ photoId: id, photoOrigId: orig })} />
           <TextField label="Business name" autoComplete="organization" maxLength={80} {...field("businessName")} />
           <div className="pl-row">
             <SelectField label="Trade" {...field("trade")}>
@@ -235,7 +237,8 @@ export default function ProjectNew() {
                 <TextField label="Month completed" optional type="month" max={currentMonth()} {...field("completed")} />
               </div>
               {asksMaterials(draft.trade) && <TextArea label="Main materials" optional hint="Separate them with commas." maxLength={700} rows={2} {...field("materials")} />}
-              <PhotoInput label="Before photo" optional hint="Only if you have one of the same job." photoId={draft.beforeId} onChange={(id) => update({ beforeId: id })} />
+              <PhotoInput label="Before photo" optional hint="Only if you have one of the same job." photoId={draft.beforeId} onChange={(id, orig) => update({ beforeId: id, beforeOrigId: orig })} />
+              <TextField label="ZIP or postal code of the job" optional hint="Used only to check the area. It is never shown." maxLength={10} autoComplete="off" error={errors.postal} value={draft.postal ?? ""} onChange={(v) => update({ postal: v })} />
             </div>
           </details>
 

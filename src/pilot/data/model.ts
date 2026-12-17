@@ -65,3 +65,20 @@ export function missingDetails(d: ProjectDraft): string[] {
   if (!d.completed) out.push("the completion month");
   return out;
 }
+
+type Shown = { trade: string; metro: string; area_label: string; project_type: string; problem: string; work: string; kept: string; duration_days: number | null; completed_month: string | null; materials: string };
+/** A page built from a stored version or an approved public project. */
+export function pageFromStored(v: Shown, business: string, photoUrl: string | null, beforeUrl: string | null, badge?: string): PageModel {
+  const facts: [string, string][] = [];
+  if (tradeName(v.trade)) facts.push(["Trade", tradeName(v.trade)]);
+  if (v.completed_month) facts.push(["Completed", formatMonth(v.completed_month)]);
+  if (v.duration_days) facts.push(["Time on site", formatDays(v.duration_days)]);
+  const title = clean(v.project_type);
+  return {
+    title, business, place: [v.area_label === "Region only" ? "" : clean(v.area_label), metroName(v.metro)].filter(Boolean).join(", "),
+    photo: photoUrl ? { src: photoUrl, alt: `${title}, finished` } : null,
+    before: beforeUrl ? { src: beforeUrl, alt: `${title}, before the work` } : null,
+    problem: clean(v.problem) || undefined, work: clean(v.work), kept: clean(v.kept) || undefined,
+    facts, materials: asksMaterials(v.trade as never) ? v.materials.split(/[\n,;]+/).map(clean).filter(Boolean) : [], badge,
+  };
+}

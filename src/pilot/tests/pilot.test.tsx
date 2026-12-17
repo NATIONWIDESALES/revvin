@@ -1,4 +1,4 @@
-import { describe, expect, it, beforeAll } from "vitest";
+import { describe, expect, it, beforeAll, beforeEach } from "vitest";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
@@ -12,6 +12,8 @@ import { DEFAULT_OFFER, formatUsd, OFFERS } from "@/pilot/data/offers";
 import { fitWithin, photoProblem } from "@/pilot/data/photo";
 import { createPilotRepository, emptyDraft, memoryStore, resilientStore, type PilotRepository } from "@/pilot/data/repository";
 import type { ProjectDraft } from "@/pilot/data/types";
+import { setSession } from "@/pilot/data/session";
+import { fakeServer } from "./fakeServer";
 import { asksMaterials, hasStreetAddress, isPaidEligible, isValidDraft, validateDraft } from "@/pilot/data/validation";
 
 const PROJECT = "de0a9add-7588-4099-aa08-7ea656637857";
@@ -26,6 +28,8 @@ const roofDraft = (patch: Partial<ProjectDraft> = {}): ProjectDraft => emptyDraf
 function at(path: string) {
   return (({ children }: { children?: ReactNode }) => <MemoryRouter initialEntries={[path]}>{children}</MemoryRouter>) as never;
 }
+
+beforeEach(() => { setSession(null); });
 
 beforeAll(() => {
   URL.createObjectURL = () => "blob:test";
@@ -58,14 +62,18 @@ describe("pilot gate", () => {
     for (const p of ["/v2", "/v2/pros", "/v2-preview"]) expect(loads(p), p).toBe(0);
   });
 
-  it("has no em dash, backend client, storage or tracking call in pilot source", () => {
+  it("has no em dash, 1.0 backend client, sign-in or tracking call in pilot source", () => {
     const files: string[] = [];
     const walk = (dir: string) => { for (const f of readdirSync(dir)) { const p = join(dir, f); if (statSync(p).isDirectory()) { if (f !== "tests") walk(p); } else files.push(p); } };
     walk("src/pilot");
     for (const f of files) {
       const text = readFileSync(f, "utf8");
       expect(text, f).not.toMatch(/\u2014|\u2013/);
-      expect(text, f).not.toMatch(/supabase|localStorage|sessionStorage|document\.cookie|fetch\(|sendBeacon|gtag|fbq|plausible/i);
+      expect(text, f).not.toMatch(/sessionStorage|document\.cookie|sendBeacon|\bgtag\b|\bfbq\b|plausible|@\/integrations|supabase-js|\.auth\./i);
+      // The backend address, the actor store and network calls each live in one named file.
+      if (!f.endsWith("data/server.ts")) expect(text, f).not.toMatch(/supabase/i);
+      if (!f.endsWith("data/session.ts")) expect(text, f).not.toMatch(/localStorage/);
+      if (!/data\/(server|photo)\.ts$/.test(f)) expect(text, f).not.toMatch(/fetch\(/);
       expect(text, f).not.toMatch(/from "@\/(?!v2\/(config|mount|lib\/format|data\/types|data\/fixtures\/))/);
     }
   });
@@ -200,7 +208,7 @@ describe("pilot pages", () => {
   };
 
   it("shows the roofer headline, both actions and the whole price before any sign-in", async () => {
-    render(<PilotRoot Router={at(paths.roofersPhoenix())} repository={await seeded()} />);
+    render(<PilotRoot Router={at(paths.roofersPhoenix())} repository={await seeded()} server={fakeServer()} />);
     expect(await screen.findByRole("heading", { level: 1, name: "Put your last roof to work." })).toBeInTheDocument();
     expect(screen.getByText("Show homeowners what you fixed, even when the roof looks the same.")).toBeInTheDocument();
     expect(screen.getAllByRole("link", { name: "Preview my project" })[0]).toHaveAttribute("href", "/pilot/projects/new?for=phoenix-roofing");
@@ -225,7 +233,7 @@ describe("pilot pages", () => {
   });
 
   it("opens the labelled illustration in one tap and offers no way to save it", async () => {
-    render(<PilotRoot Router={at(paths.sample())} repository={await seeded()} />);
+    render(<PilotRoot Router={at(paths.sample())} repository={await seeded()} server={fakeServer()} />);
     expect(await screen.findByRole("heading", { level: 1, name: "A sample project" })).toBeInTheDocument();
     expect(screen.getAllByText(/Illustration/).length).toBeGreaterThan(1);
     expect(screen.queryByRole("link", { name: "Save free project" })).toBeNull();
@@ -234,21 +242,25 @@ describe("pilot pages", () => {
 
   it("restores a draft into the preview, then saves it free through the simulated claim", async () => {
     const repo = await seeded(roofDraft());
-    render(<PilotRoot Router={at(paths.preview())} repository={repo} />);
+    const server = fakeServer();
+    render(<PilotRoot Router={at(paths.preview())} repository={repo} server={server} />);
     expect(await screen.findByRole("heading", { level: 1, name: "Here is your project" })).toBeInTheDocument();
     expect(screen.getAllByText("We lifted the tiles, replaced the underlayment and reset the same tiles.").length).toBe(2);
     expect(screen.getByRole("link", { name: "Review promotion" })).toHaveAttribute("href", "/pilot/claim?next=review");
     expect(await screen.findByTestId("offer")).toHaveTextContent("US$599");
     fireEvent.click(screen.getByRole("link", { name: "Save free project" }));
     fireEvent.click(await screen.findByRole("button", { name: "Continue as the owner" }));
-    expect(await screen.findByRole("heading", { level: 1, name: "Test Roofing" })).toBeInTheDocument();
-    expect(screen.getByText("Saved to your free page. No card was needed.")).toBeInTheDocument();
-    await waitFor(async () => expect(await repo.listProjects()).toHaveLength(1));
+    expect(await screen.findByRole("heading", { level: 1, name: "Tile roof underlayment replacement" })).toBeInTheDocument();
+    expect(screen.getByText("Saved privately. No card was needed, and nothing is published yet.")).toBeInTheDocument();
+    expect(screen.getByText("Private")).toBeInTheDocument();
+    expect(server.state.projects).toHaveLength(1);
+    expect(server.state.projects[0].fields.work).toBe("We lifted the tiles, replaced the underlayment and reset the same tiles.");
+    expect(screen.queryByRole("link", { name: "View public page" })).toBeNull();
     expect(await repo.getDraft()).toBeNull();
   });
 
   it("gives other trades a free page and no price or paid action", async () => {
-    render(<PilotRoot Router={at(paths.preview())} repository={await seeded(roofDraft({ trade: "painting", metro: "dallas-fort-worth", projectType: "Exterior repaint" }))} />);
+    render(<PilotRoot Router={at(paths.preview())} repository={await seeded(roofDraft({ trade: "painting", metro: "dallas-fort-worth", projectType: "Exterior repaint" }))} server={fakeServer()} />);
     expect(await screen.findByRole("link", { name: "Save free project" })).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Review promotion" })).toBeNull();
     expect(screen.queryByTestId("offer")).toBeNull();
@@ -256,7 +268,7 @@ describe("pilot pages", () => {
   });
 
   it("sends an incomplete draft back to the form and lists what is needed", async () => {
-    render(<PilotRoot Router={at(paths.preview())} repository={await seeded()} />);
+    render(<PilotRoot Router={at(paths.preview())} repository={await seeded()} server={fakeServer()} />);
     fireEvent.click(await screen.findByRole("button", { name: "Preview my project" }));
     expect(await screen.findByText("7 things are needed before the preview:")).toBeInTheDocument();
   });

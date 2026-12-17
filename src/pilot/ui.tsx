@@ -3,7 +3,7 @@ import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-do
 import type { Project } from "@/v2/data/types";
 import { paths } from "./config";
 import { companyOf, placeOf, tradeName, type PageModel } from "./data/catalog";
-import { useAccount, useOffer, useRefresh, useRepo } from "./data/hooks";
+import { useAccount, useOffer, useRefresh, useRepo, useSwitchSession } from "./data/hooks";
 import type { AdModel } from "./data/model";
 import { formatUsd, type Offer } from "./data/offers";
 
@@ -23,6 +23,7 @@ function TesterTools() {
   const offer = useOffer();
   const refresh = useRefresh();
   const navigate = useNavigate();
+  const switchSession = useSwitchSession();
   return (
     <details className="pl-tools">
       <summary>Tester tools</summary>
@@ -34,7 +35,9 @@ function TesterTools() {
           <Link to={paths.roofersPhoenix()}>Phoenix roofers page</Link>
           <Link to={paths.newProject()}>New project</Link>
           <Link to={paths.sample()}>Sample project</Link>
-          <Link to={paths.myPage()}>My page</Link>
+          <Link to={paths.myPage()}>My projects</Link>
+          <Link to={paths.inbox()}>Inbox</Link>
+          <Link to={paths.tester()}>Tester panel</Link>
         </nav>
         <fieldset>
           <legend className="pl-sr">Offer shown to this tester</legend>
@@ -43,7 +46,7 @@ function TesterTools() {
             <label key={id}><input type="radio" name="pl-offer" checked={offer?.id === id} onChange={async () => { await repo.setOffer(id); await refresh(); }} /> Pilot {id}</label>
           ))}
         </fieldset>
-        <div><button type="button" className="pl-linkbtn" onClick={async () => { await repo.reset(); await refresh(); navigate(paths.home()); }}>Clear my test data</button></div>
+        <div><button type="button" className="pl-linkbtn" onClick={async () => { await repo.reset(); switchSession(null); await refresh(); navigate(paths.home()); }}>Clear this browser and sign out</button></div>
       </div>
     </details>
   );
@@ -55,20 +58,20 @@ export function Shell() {
     <div className="pl">
       <ScrollReset />
       <a className="pl-skip" href="#pl-main">Skip to content</a>
-      <p className="pl-bar"><span className="pl-wrap" style={{ display: "block" }}>Private pilot. Sample work and simulated steps. Nothing is charged or sent.</span></p>
+      <p className="pl-bar"><span className="pl-wrap" style={{ display: "block" }}>Private pilot. Test data and simulated steps. Nothing is charged or sent.</span></p>
       <header className="pl-header">
         <div className="pl-wrap pl-header-in">
           <Link to={paths.home()} className="pl-wordmark" aria-label="REVVIN pilot home">REVVIN</Link>
           <nav className="pl-nav" aria-label="Main">
             <NavLink to={paths.work()}>Browse work</NavLink>
-            {account ? <NavLink to={paths.myPage()}>My page</NavLink> : <NavLink to={paths.pros()}>For businesses</NavLink>}
+            {account ? <NavLink to={paths.myPage()}>My projects</NavLink> : <NavLink to={paths.pros()}>For businesses</NavLink>}
           </nav>
         </div>
       </header>
       <main id="pl-main" tabIndex={-1}><Outlet /></main>
       <footer className="pl-footer">
         <div className="pl-wrap pl-footer-in">
-          <p style={{ maxWidth: "62ch" }}>This pilot is private. The companies shown are invented and the photos were made as samples. Real pages will show approved contractor work only.</p>
+          <p style={{ maxWidth: "62ch" }}>This pilot is private. Sample companies are invented and sample photos were made for the pilot. Real pages will show approved contractor work only.</p>
           <TesterTools />
         </div>
       </footer>

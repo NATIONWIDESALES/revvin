@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { paths } from "../config";
-import { useAccount, useDraft, useRefresh, useRepo } from "../data/hooks";
+import { useDraft, useSaveDraftToServer, useServer, useSession, useSwitchSession } from "../data/hooks";
+import { messageFor } from "../data/server";
 import { isValidDraft } from "../data/validation";
 import { usePageTitle } from "../ui";
 
@@ -10,12 +11,14 @@ export default function Claim() {
   usePageTitle("Claim your business");
   const [params] = useSearchParams();
   const next = params.get("next") === "review" ? "review" : "save";
-  const repo = useRepo();
-  const refresh = useRefresh();
+  const server = useServer();
+  const session = useSession();
+  const switchSession = useSwitchSession();
+  const saveToServer = useSaveDraftToServer();
   const navigate = useNavigate();
   const { data: draft, isLoading } = useDraft();
-  const { data: account } = useAccount();
   const [busy, setBusy] = useState(false);
+  const [failure, setFailure] = useState("");
   if (isLoading) return <div className="pl-section" aria-busy="true" style={{ minHeight: "50vh" }} />;
   if (!isValidDraft(draft)) {
     return (
@@ -28,30 +31,38 @@ export default function Claim() {
   }
   const go = async () => {
     if (busy) return;
-    setBusy(true);
-    await repo.claim(draft.businessName);
-    if (next === "save") {
-      await repo.saveDraftAsProject();
-      await refresh();
-      navigate(paths.myPage(), { replace: true, state: { saved: true } });
-    } else {
-      await refresh();
-      navigate(paths.review(), { replace: true });
+    setBusy(true); setFailure("");
+    try {
+      let who = session;
+      if (!who) {
+        who = await server.createBusiness(draft.businessName.trim(), draft.trade, draft.metro, [draft.area.trim()]);
+        switchSession(who);
+      }
+      if (next === "save") {
+        const saved = await saveToServer(who, draft);
+        navigate(paths.myProject(saved.project_id), { replace: true, state: { saved: true } });
+      } else {
+        navigate(paths.review(), { replace: true });
+      }
+    } catch (err) {
+      setFailure(messageFor(err));
+      setBusy(false);
     }
   };
-  const name = account?.businessName ?? draft.businessName.trim();
+  const name = session?.business.name ?? draft.businessName.trim();
   return (
     <section className="pl-section">
       <div className="pl-wrap pl-narrow pl-stack-lg">
         <div className="pl-stack">
           <p className="pl-kicker">Tester sign-in</p>
-          <h1 className="pl-h1">{account ? `Continue as ${name}` : `Claim ${name}`}</h1>
-          <p className="pl-lede">{next === "save" ? "Save this project to your free page. No card is needed." : "Review the promotion for this project. Nothing is charged in this step."}</p>
+          <h1 className="pl-h1">{session ? `Continue as ${name}` : `Claim ${name}`}</h1>
+          <p className="pl-lede">{next === "save" ? "Save this project privately. No card is needed, and nothing is published yet." : "Review the promotion for this project. Nothing is charged in this step."}</p>
         </div>
         <p className="pl-note">In the live product this is the normal REVVIN sign-in or business claim. In the pilot, one tap stands in for it. No email, password or card, and nothing is sent.</p>
         <p className="pl-muted">Your project is waiting: <strong style={{ color: "var(--pl-ink)" }}>{draft.projectType.trim()}</strong></p>
+        {failure && <p className="pl-error" role="alert">{failure}</p>}
         <p className="pl-actions">
-          <button type="button" className="pl-btn pl-btn-primary" onClick={() => void go()} disabled={busy}>{account ? "Continue" : "Continue as the owner"}</button>
+          <button type="button" className="pl-btn pl-btn-primary" onClick={() => void go()} disabled={busy}>{busy ? "Saving..." : session ? "Continue" : "Continue as the owner"}</button>
           <Link to={paths.preview()} className="pl-link">Back to the preview</Link>
         </p>
       </div>

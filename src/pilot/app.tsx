@@ -3,7 +3,8 @@ import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import "./pilot.css";
 import { PILOT_ROOT } from "./config";
-import { RepoProvider } from "./data/hooks";
+import { RepoProvider, ServerProvider } from "./data/hooks";
+import { createBrowserServer, type PilotServer } from "./data/server";
 import { createBrowserRepository, type PilotRepository } from "./data/repository";
 import { Shell } from "./ui";
 import Home from "./pages/Home";
@@ -15,6 +16,10 @@ import ProjectNew, { SampleProject } from "./pages/ProjectNew";
 import Claim from "./pages/Claim";
 import Review from "./pages/Review";
 import MyPage, { MyProject } from "./pages/MyPage";
+import Approve, { Withdraw } from "./pages/Approve";
+import Business from "./pages/Business";
+import Inbox from "./pages/Inbox";
+import Tester from "./pages/Tester";
 import NotFound from "./pages/NotFound";
 
 class Boundary extends Component<{ children: ReactNode }, { failed: boolean }> {
@@ -41,14 +46,15 @@ function DocumentTheme() {
 }
 
 /** The private pilot under /pilot. Own router, data and styles: nothing from 1.0 or the /v2 app is mounted. */
-export default function PilotRoot({ Router = BrowserRouter, repository }: { Router?: typeof BrowserRouter; repository?: PilotRepository }) {
+export default function PilotRoot({ Router = BrowserRouter, repository, server }: { Router?: typeof BrowserRouter; repository?: PilotRepository; server?: PilotServer }) {
   const [repo] = useState(() => repository ?? createBrowserRepository());
+  const [srv] = useState(() => server ?? createBrowserServer());
   const [client] = useState(() => new QueryClient({ defaultOptions: { queries: { staleTime: Infinity, retry: false, refetchOnWindowFocus: false } } }));
   return (
     <Boundary>
       <DocumentTheme />
       <QueryClientProvider client={client}>
-        <RepoProvider repository={repo}>
+        <RepoProvider repository={repo}><ServerProvider server={srv}>
           <Router>
             <Routes>
               <Route path={PILOT_ROOT} element={<Shell />}>
@@ -63,12 +69,17 @@ export default function PilotRoot({ Router = BrowserRouter, repository }: { Rout
                 <Route path="review" element={<Review />} />
                 <Route path="my-page" element={<MyPage />} />
                 <Route path="my-page/:id" element={<MyProject />} />
+                <Route path="inbox" element={<Inbox />} />
+                <Route path="business/:slug" element={<Business />} />
+                <Route path="approve" element={<Approve />} />
+                <Route path="withdraw" element={<Withdraw />} />
+                <Route path="tester" element={<Tester />} />
                 <Route path="*" element={<NotFound />} />
               </Route>
               <Route path="*" element={<div className="pl"><NotFound /></div>} />
             </Routes>
           </Router>
-        </RepoProvider>
+        </ServerProvider></RepoProvider>
       </QueryClientProvider>
     </Boundary>
   );
