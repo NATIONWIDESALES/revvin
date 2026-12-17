@@ -10,7 +10,14 @@
       gtag('set', { ae_block_history: true, ae_block_form: true, ae_block_outbound_click: true, ae_block_scroll: true, ae_block_downloads: true, ae_block_video: true });
       gtag('js', new Date());
     </script>
-    <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TX7W9QD3"></script>
+    <script id="google-tag-loader">
+      (function (d, p) {
+        if (/^\/v2-preview(\/|$)/.test(p)) return;
+        var s = d.createElement('script'); s.async = true;
+        s.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-TX7W9QD3';
+        var at = d.getElementById('google-tag-loader'); at.parentNode.insertBefore(s, at.nextSibling);
+      })(document, location.pathname);
+    </script>
     <meta charset="UTF-8" />
     <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self' https://checkout.stripe.com https://billing.stripe.com" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />

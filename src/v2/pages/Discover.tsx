@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { CITIES, FEATURED, MATERIALS, PROJECTS, SCOPES } from "../data";
 import { MY_SLUG, filterProjects, pageJobToProject } from "../logic";
 import { useV2 } from "../state";
@@ -9,8 +9,19 @@ const GRID = ["v2-g-wide", "v2-g-tall", "v2-g-third", "v2-g-third", "v2-g-third"
 
 export default function Discover() {
   const [params, setParams] = useSearchParams();
+  // Typed search text is kept in this tab's history entry, never in the address,
+  // so it cannot end up in a copied link or a page address sent anywhere.
+  const location = useLocation();
+  const held = (location.state ?? null) as { q?: unknown } | null;
+  const heldQ = typeof held?.q === "string" ? held.q : "";
+  const hasUrlQ = params.has("q");
+  useEffect(() => {
+    if (!hasUrlQ) return;
+    setParams((prev) => { const next = new URLSearchParams(prev); next.delete("q"); return next; }, { replace: true, state: location.state });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hasUrlQ]);
   const filters = {
-    q: params.get("q") || "",
+    q: heldQ,
     city: params.get("city") || "",
     material: params.get("material") || "",
     scope: params.get("scope") || "",
@@ -31,18 +42,18 @@ export default function Discover() {
       const next = new URLSearchParams(prev);
       if (value) next.set(key, value); else next.delete(key);
       return next;
-    }, { replace: true, preventScrollReset: true });
+    }, { replace: true, preventScrollReset: true, state: location.state });
   };
 
   const search = (e: FormEvent) => {
     e.preventDefault();
     setParams((prev) => {
       const next = new URLSearchParams(prev);
-      if (q.trim()) next.set("q", q.trim()); else next.delete("q");
+      next.delete("q");
       if (city) next.set("city", city); else next.delete("city");
       return next;
-    });
-    document.getElementById("projects")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, { state: q.trim() ? { q: q.trim() } : null });
+    document.getElementById("projects")?.scrollIntoView?.({ behavior: "smooth", block: "start" });
   };
 
   const reset = () => setParams({}, { replace: true });

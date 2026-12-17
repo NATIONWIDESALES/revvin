@@ -62,3 +62,13 @@ Change, in `src/v2` and `src/test/v2-preview.test.tsx` only:
 - Removing a job or resetting the page does not touch the ad draft or orders, and placing an order does not touch the page.
 
 Not changed: v1, the page shell, tracking, billing, backend, auth, data, the host gate.
+
+## No measurement on demo paths (2026-12-17)
+
+Finding: the site-wide Google tag in `index.html` loaded on `/v2-preview` and sent cookieless page-view pings that included the page address, including typed searches (`?q=`).
+
+- `index.html`: the tag file is no longer requested from markup. A small loader script directly after the unchanged denied-consent defaults adds the same file, same ID, async, in the same place, on every path except `/v2-preview` and anything under it. The decision uses the path only (query strings do not matter) and runs before any app code.
+- `src/v2/pages/Discover.tsx`: typed search text is held in the tab's history entry, not the address. City, roof and work filters stay in the address. Back, forward and reload restore the search. A `?q=` in a link is dropped.
+- Tests: `src/test/google-ads-tag.test.tsx` (loader present once in every prerendered document, denied defaults first, one tag on normal paths, none on demo paths) and `src/test/v2-preview.test.tsx` (loader agrees with the demo path rule; search text never reaches the address).
+
+Unchanged: consent defaults, grant, pause and withdraw logic, tag and conversion IDs, Meta and OpenAI code, v1 routes, the host gate and the production 404.

@@ -35,3 +35,7 @@ No publishing, database migrations, edge-function changes, Stripe/billing change
 ## Redesign restored on main, unpublished (2026-12-08)
 - Restored byte for byte from commit `b1d8dd2badd4645594e04a5bef10977d91cc56f2`: `src/pages/Index.tsx`, `src/index.css`, `src/components/Navbar.tsx`, `src/components/marketing/FinalBand.tsx`, `src/components/marketing/TeamSection.tsx` and `src/components/marketplace/DirectoryCard.tsx`.
 - The live site intentionally stays on the two-door homepage until the owner approves publishing the redesign. Nothing was published or deployed.
+
+## Tag loader skips the unpublished demo paths (2026-12-17)
+
+The `<script async src=".../gtm.js?id=GTM-TX7W9QD3">` line in `index.html` became an inline loader (`#google-tag-loader`) placed directly after the denied-consent defaults. On every path except `/v2-preview` and its nested paths it adds the same async tag file in the same position, so the app's check for that script element and all consent, page-view and sign-up logic are unchanged. On the demo paths nothing is added and no request is made. The tag ID still appears once in the page source. Not verified: Google's own tag checker against the published site, since nothing was published.

@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { fireEvent, render, screen, within } from "@testing-library/react";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter, useLocation } from "react-router-dom";
 import { isPreviewHost, isV2Path, shouldMountV2, PRICE, MEDIA, SERVICE } from "@/v2/config";
 import { COMPANIES, PROJECTS } from "@/v2/data";
 import {
@@ -53,6 +53,26 @@ describe("v2 demo host gate", () => {
       expect(src, file).not.toMatch(/fetch\(|supabase|localStorage|sessionStorage|gtag|fbq|track\(/);
       expect(src, file).not.toContain("\u2014");
     }
+  });
+
+  it("keeps every demo path from loading the Google tag, and only demo paths", () => {
+    const html = readFileSync("index.html", "utf8");
+    const doc = new DOMParser().parseFromString(html, "text/html");
+    const code = doc.querySelector("script#google-tag-loader")!.textContent!;
+    const loads = (pathname: string) => {
+      const target = new DOMParser().parseFromString(html, "text/html");
+      new Function("document", "location", code)(target, { pathname });
+      return target.querySelectorAll('script[src*="googletagmanager"]').length;
+    };
+    // The loader sits in the head before any module, so it decides before the app starts.
+    expect(doc.head.querySelector("script#google-tag-loader")).not.toBeNull();
+    expect(doc.querySelectorAll("script[src]:not([type='module'])")).toHaveLength(0);
+    expect(html).not.toMatch(/connect\.facebook|fbevents|oaistatic|plausible\.io/);
+    for (const path of ["/v2-preview", "/v2-preview/", "/v2-preview/promote", "/v2-preview/promote/landing", "/v2-preview/report", "/v2-preview/companies/your-preview", "/v2-preview/nope/deeper", "/", "/pricing", "/v2-previews", "/V2-PREVIEW", "/b/v2-preview"]) {
+      expect(loads(path), path).toBe(isV2Path(path) ? 0 : 1);
+    }
+    expect(loads("/v2-preview")).toBe(0);
+    expect(loads("/")).toBe(1);
   });
 
   it("marks the document noindex and drops the v1 canonical", () => {
@@ -189,6 +209,26 @@ describe("v2 demo report", () => {
 
 describe("v2 demo pages", () => {
   const at = (entry: string) => render(<V2App Router={(({ children }: { children?: React.ReactNode }) => <MemoryRouter initialEntries={[entry]}>{children}</MemoryRouter>) as never} />);
+
+  it("keeps typed search text out of the address while filters stay in it", () => {
+    let search = "";
+    const Probe = () => { search = useLocation().search; return null; };
+    render(<V2App Router={(({ children }: { children?: React.ReactNode }) => <MemoryRouter initialEntries={["/v2-preview?q=secret+words&city=Mesa"]}><Probe />{children}</MemoryRouter>) as never} />);
+    // A search carried in a link is dropped, not run.
+    expect(search).toBe("?city=Mesa");
+    expect(screen.getByRole("searchbox", { name: "Project" })).toHaveValue("");
+    fireEvent.change(screen.getByRole("searchbox", { name: "Project" }), { target: { value: "membrane" } });
+    fireEvent.click(screen.getByRole("button", { name: "Search projects" }));
+    expect(search).toBe("?city=Mesa");
+    expect(screen.getByText(`1 of ${PROJECTS.length} projects`)).toBeInTheDocument();
+    fireEvent.click(within(screen.getByRole("group", { name: "Roof" })).getByRole("button", { name: "Flat roof" }));
+    expect(search).toBe("?city=Mesa&material=flat");
+    expect(screen.getByRole("searchbox", { name: "Project" })).toHaveValue("membrane");
+    expect(screen.getByText(`1 of ${PROJECTS.length} projects`)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Reset filters" }));
+    expect(search).toBe("");
+    expect(screen.getByRole("searchbox", { name: "Project" })).toHaveValue("");
+  });
 
   it("shows the discovery page with an empty state that resets", () => {
     at("/v2-preview?city=Scottsdale&material=flat");

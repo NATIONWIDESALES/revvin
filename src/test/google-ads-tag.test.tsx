@@ -21,12 +21,18 @@ const defaults = { ad_storage: "denied", ad_user_data: "denied", ad_personalizat
 function staticBootstrap() {
   const doc = new DOMParser().parseFromString(template, "text/html");
   const inline = doc.head.querySelector("script");
-  const tag = doc.head.querySelector('script[src*="googletagmanager.com/"]');
-  if (!inline?.textContent || !tag) throw Error("Missing static Google bootstrap");
+  const loader = doc.head.querySelector("script#google-tag-loader");
+  if (!inline?.textContent || !loader?.textContent) throw Error("Missing static Google bootstrap");
   window.dataLayer = [];
   new Function("window", "dataLayer", `${inline.textContent}; window.gtag = gtag;`)(window, window.dataLayer);
-  document.head.appendChild(document.importNode(tag, true));
+  // jsdom does not run markup scripts, so the loader is run the way the browser would on a normal page.
+  document.head.appendChild(document.importNode(loader, true));
+  runLoader(document, loader.textContent, "/");
 }
+function runLoader(target: Document, code: string, pathname: string) {
+  new Function("document", "location", code)(target, { pathname });
+}
+const dropLoader = () => document.getElementById("google-tag-loader")?.remove();
 function expectDenied() {
   expect(script()).not.toBeNull();
   expect(calls().filter(call => call[0] === "consent")).toEqual([["consent", "default", defaults]]);
@@ -48,12 +54,12 @@ function region(country = "US") {
 }
 beforeEach(() => {
   vi.useFakeTimers(); localStorage.clear(); sessionStorage.clear(); auth.user = null; auth.loading = false;
-  delete window.gtag; delete window.dataLayer; script()?.remove(); staticBootstrap(); region();
+  delete window.gtag; delete window.dataLayer; script()?.remove(); dropLoader(); staticBootstrap(); region();
   if (!AbortSignal.timeout) (AbortSignal as unknown as { timeout: () => AbortSignal }).timeout = () => new AbortController().signal;
   for (const [name, value] of Object.entries({ webdriver: false, userAgent: "Mozilla/5.0 Chrome/150.0.0.0 Safari/537.36", globalPrivacyControl: false, doNotTrack: null }))
     Object.defineProperty(navigator, name, { value, configurable: true });
 });
-afterEach(() => { cleanup(); delete window.gtag; delete window.dataLayer; script()?.remove(); vi.useRealTimers(); vi.restoreAllMocks(); vi.unstubAllGlobals(); });
+afterEach(() => { cleanup(); delete window.gtag; delete window.dataLayer; script()?.remove(); dropLoader(); vi.useRealTimers(); vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
 describe("Google tag permission and SPA page views", () => {
   it("discloses the always-loaded file separately from permission-gated measurement in every legal surface", () => {
@@ -104,19 +110,39 @@ describe("Google tag permission and SPA page views", () => {
     expect(script()).toBeNull();
     expect(calls().filter(call => call[0] === "event" || call[0] === "config" || call[1] === "update")).toHaveLength(0);
   });
-  it("retains one denied-first static tag in every public and private prerender document", () => {
+  it("retains one denied-first tag loader in every public and private prerender document", () => {
     for (const html of [template, ...PRERENDER_ROUTES.map(route => renderRoute(template, route)),
       ...PRIVATE_DOCS.map(doc => renderPrivateDoc(template, doc)), renderNotFoundDoc(template)]) {
       const doc = new DOMParser().parseFromString(html, "text/html");
-      const tags = doc.querySelectorAll('script[src*="googletagmanager.com/"]');
-      expect(tags).toHaveLength(1);
-      expect(tags[0].parentElement).toBe(doc.head);
+      // No measurement file is requested from markup; only the loader can add it.
+      expect(doc.querySelectorAll("script[src]:not([type='module'])")).toHaveLength(0);
+      const loaders = doc.querySelectorAll("script#google-tag-loader");
+      expect(loaders).toHaveLength(1);
+      expect(loaders[0].parentElement).toBe(doc.head);
+      expect(html.match(/googletagmanager\.com/g)).toHaveLength(1);
       const bootstrap = doc.head.querySelector("script");
       expect(bootstrap?.textContent).toContain("analytics_storage: 'denied'");
       expect(bootstrap?.textContent).toContain("url_passthrough: false");
       expect(bootstrap?.textContent).toContain("ae_block_form: true");
-      expect(bootstrap?.nextElementSibling).toBe(tags[0]);
+      expect(bootstrap?.nextElementSibling).toBe(loaders[0]);
     }
+  });
+  it("adds the one tag right after the loader on normal pages and nothing on demo paths", () => {
+    const fresh = (pathname: string) => {
+      const doc = new DOMParser().parseFromString(template, "text/html");
+      const loader = doc.head.querySelector("script#google-tag-loader")!;
+      runLoader(doc, loader.textContent!, pathname);
+      return { loader, tags: doc.querySelectorAll('script[src*="googletagmanager.com/"]') };
+    };
+    for (const path of ["/", "/pricing", "/signup", "/welcome", "/r/some-business", "/v2-previews", "/v2", "/x/v2-preview"]) {
+      const { loader, tags } = fresh(path);
+      expect(tags, path).toHaveLength(1);
+      expect(tags[0].getAttribute("src"), path).toBe(`https://www.googletagmanager.com/gtm.js?id=${GOOGLE_TAG_ID}`);
+      expect((tags[0] as HTMLScriptElement).async, path).toBe(true);
+      expect(loader.nextElementSibling, path).toBe(tags[0]);
+    }
+    for (const path of ["/v2-preview", "/v2-preview/", "/v2-preview/promote", "/v2-preview/projects/original-tile-new-underlayment", "/v2-preview/companies/your-preview/add-job"])
+      expect(fresh(path).tags, path).toHaveLength(0);
   });
   it("blocks stored refusal", async () => { localStorage.setItem("revvin_advertising_choice", "denied"); await mount(); expectDenied(); });
   it.each(["globalPrivacyControl", "doNotTrack", "webdriver"])("blocks %s", async name => {
