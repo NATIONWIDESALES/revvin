@@ -43,3 +43,11 @@ export const postalArea = (postal: string) => postal.slice(0, 3);
 export const TIMEFRAMES: [string, string][] = [["asap", "As soon as possible"], ["within_month", "Within a month"], ["one_to_three_months", "In one to three months"], ["planning", "Just planning"]];
 export const STATUSES: [import("./server").RequestStatus, string][] = [["received", "Received"], ["contacted", "Contacted"], ["qualified", "Qualified"], ["estimate_scheduled", "Estimate scheduled"], ["estimate_issued", "Estimate issued"], ["won", "Won"], ["lost", "Lost"], ["duplicate", "Duplicate"], ["invalid", "Invalid"], ["unanswered", "Unanswered"]];
 export const statusName = (s: string) => STATUSES.find(([k]) => k === s)?.[1] ?? s;
+
+/** Order states in plain words. "Requested" states never read as done. */
+export const ORDER_STATES: Record<import("./server").OrderState, string> = {
+  draft: "Draft", awaiting_rights: "Waiting for permission", eligible: "Ready for checkout", payment_pending: "Payment not confirmed", paid: "Paid, waiting for launch", in_review: "In ad review",
+  rejected: "Ad rejected", scheduled: "Approved, not started", delivering: "Running", pause_requested: "Pause or stop requested", paused: "Paused", completed: "Finished", stopped: "Stopped", reconciled: "Closed and reconciled",
+};
+export const REFUND_KINDS: Record<string, string> = { full_non_launch: "Full refund, not launched", full_rejection: "Full refund, ad rejected", partial_delivery: "Partial refund, stopped early", unused_media: "Unused ad budget" };
+export const activeDaysText = (seconds: number, days: number) => `${(Math.min(seconds, days * 86400) / 86400).toFixed(1)} of ${days} active days`;

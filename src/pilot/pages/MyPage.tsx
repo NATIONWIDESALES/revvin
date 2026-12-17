@@ -251,7 +251,6 @@ function Manage({ project, business }: { project: OwnerProject; business: OwnerB
     await saveDraft(emptyDraft({ ...draftFromVersion(v, business.name, project.id), photoId: ids.after, keptPhotoId: ids.after, beforeId: ids.before, keptBeforeId: ids.before }));
   };
   const edit = () => run(async () => { await loadIntoDraft(); navigate(paths.newProject()); });
-  const promote = () => run(async () => { await loadIntoDraft(); navigate(paths.review()); });
   const page = pageFromStored(v, business.name, photoUrl, beforeUrl, business.fixture ? "Fictional example" : undefined);
   const openLink = project.review_link && project.review_link.version_id === v.version_id && !project.review_link.used && !project.review_link.expired;
 
@@ -310,7 +309,7 @@ function Manage({ project, business }: { project: OwnerProject; business: OwnerB
                 {!isPaidEligible({ trade: v.trade as never, metro: v.metro as never })
                   ? <p className="pl-small">Paid promotion is open for Phoenix-area roofing first. The free page works without it.</p>
                   : paidOk
-                    ? <p className="pl-actions" style={{ gap: "0 20px" }}><button type="button" className="pl-linkbtn" onClick={() => void promote()} disabled={busy}>Review promotion</button><span className="pl-small pl-muted">Optional. Payment is not part of this step.</span></p>
+                    ? <p className="pl-actions" style={{ gap: "0 20px" }}><Link to={paths.review(project.id)} className="pl-link">Review promotion</Link><span className="pl-small pl-muted">Optional. A separate choice from the free page.</span></p>
                     : <p className="pl-small">Needs the property owner's approval for advertising. It is a separate choice from the free page.</p>}
                 {project.promotion?.status === "ended" && published && <p className="pl-small">The promotion ended. The free page stays up while permission is valid.</p>}
               </li>

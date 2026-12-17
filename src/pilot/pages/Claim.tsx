@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { paths } from "../config";
-import { useDraft, useSaveDraftToServer, useServer, useSession, useSwitchSession } from "../data/hooks";
+import { useDraft, useRepo, useSaveDraftToServer, useServer, useSession, useSwitchSession } from "../data/hooks";
+import { FIXTURES } from "../data/session";
 import { messageFor } from "../data/server";
 import { isValidDraft } from "../data/validation";
 import { usePageTitle } from "../ui";
@@ -12,6 +13,7 @@ export default function Claim() {
   const [params] = useSearchParams();
   const next = params.get("next") === "review" ? "review" : "save";
   const server = useServer();
+  const repo = useRepo();
   const session = useSession();
   const switchSession = useSwitchSession();
   const saveToServer = useSaveDraftToServer();
@@ -37,13 +39,13 @@ export default function Claim() {
       if (!who) {
         who = await server.createBusiness(draft.businessName.trim(), draft.trade, draft.metro, [draft.area.trim()]);
         switchSession(who);
+        // A tester who chose the comparison offer keeps it through checkout. Only the tester role can set it.
+        if ((await repo.getOffer()) === "A") await server.simAct(FIXTURES.tester, "assign_offer", who.business.id, "A");
       }
-      if (next === "save") {
-        const saved = await saveToServer(who, draft);
-        navigate(paths.myProject(saved.project_id), { replace: true, state: { saved: true } });
-      } else {
-        navigate(paths.review(), { replace: true });
-      }
+      // The project is saved privately either way. Review then shows what is still needed before any checkout.
+      const saved = await saveToServer(who, draft);
+      if (next === "save") navigate(paths.myProject(saved.project_id), { replace: true, state: { saved: true } });
+      else navigate(paths.review(saved.project_id), { replace: true });
     } catch (err) {
       setFailure(messageFor(err));
       setBusy(false);
@@ -56,7 +58,7 @@ export default function Claim() {
         <div className="pl-stack">
           <p className="pl-kicker">Tester sign-in</p>
           <h1 className="pl-h1">{session ? `Continue as ${name}` : `Claim ${name}`}</h1>
-          <p className="pl-lede">{next === "save" ? "Save this project privately. No card is needed, and nothing is published yet." : "Review the promotion for this project. Nothing is charged in this step."}</p>
+          <p className="pl-lede">{next === "save" ? "Save this project privately. No card is needed, and nothing is published yet." : "Save this project privately and review its promotion. Nothing is charged."}</p>
         </div>
         <p className="pl-note">In the live product this is the normal REVVIN sign-in or business claim. In the pilot, one tap stands in for it. No email, password or card, and nothing is sent.</p>
         <p className="pl-muted">Your project is waiting: <strong style={{ color: "var(--pl-ink)" }}>{draft.projectType.trim()}</strong></p>

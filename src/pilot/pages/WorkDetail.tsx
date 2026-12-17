@@ -1,4 +1,4 @@
-import { useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { paths } from "../config";
@@ -93,6 +93,14 @@ function Approved({ slug }: { slug: string }) {
   const before = usePublicImage(data?.assets.find((a) => a.kind === "before")?.id);
   const [open, setOpen] = useState(false);
   usePageTitle(data?.project_type ?? "Project");
+  // Counts one sponsored visit for the running promotion. Nothing about the visitor is sent.
+  const counted = useRef(false);
+  const live = raw === "sponsored" && Boolean(data?.paid_ok);
+  useEffect(() => {
+    if (!live || counted.current) return;
+    counted.current = true;
+    void server.sponsoredVisit(slug).catch(() => undefined);
+  }, [live, server, slug]);
   if (isLoading) return <div className="pl-section" aria-busy="true" style={{ minHeight: "50vh" }} />;
   if (error) return <div className="pl-section"><div className="pl-wrap pl-narrow"><p className="pl-error" role="alert">This project could not be loaded. Reload the page to try again.</p></div></div>;
   if (!data) return <NotFound />;

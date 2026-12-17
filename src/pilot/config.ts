@@ -42,4 +42,8 @@ export const paths = {
   approve: (token: string) => `${PILOT_ROOT}/approve#${token}`,
   withdraw: (token: string) => `${PILOT_ROOT}/withdraw#${token}`,
   tester: () => `${PILOT_ROOT}/tester`,
+  promoTest: () => `${PILOT_ROOT}/tester/promotion`,
+  ops: () => `${PILOT_ROOT}/ops`,
+  checkout: (orderId: string) => `${PILOT_ROOT}/checkout/${orderId}`,
+  order: (orderId: string) => `${PILOT_ROOT}/orders/${orderId}`,
 };

@@ -2866,6 +2866,74 @@ export type Database = {
           },
         ]
       }
+      pilot_ad_account: {
+        Row: {
+          aggregate_limit_cents: number
+          eligible: boolean
+          global_stop: boolean
+          id: number
+          reserved_cents: number
+          spent_cents: number
+          updated_at: string
+        }
+        Insert: {
+          aggregate_limit_cents: number
+          eligible?: boolean
+          global_stop?: boolean
+          id: number
+          reserved_cents?: number
+          spent_cents?: number
+          updated_at?: string
+        }
+        Update: {
+          aggregate_limit_cents?: number
+          eligible?: boolean
+          global_stop?: boolean
+          id?: number
+          reserved_cents?: number
+          spent_cents?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      pilot_alerts: {
+        Row: {
+          created_at: string
+          id: string
+          kind: string
+          note: string | null
+          order_id: string
+          resolved_at: string | null
+          status: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          kind: string
+          note?: string | null
+          order_id: string
+          resolved_at?: string | null
+          status?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          kind?: string
+          note?: string | null
+          order_id?: string
+          resolved_at?: string | null
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pilot_alerts_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "pilot_orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       pilot_assets: {
         Row: {
           business_id: string
@@ -2942,6 +3010,7 @@ export type Database = {
           identity_status: string
           metro: string
           name: string
+          partner_attribution: string
           service_areas: string[]
           slug: string
           trade: string
@@ -2954,6 +3023,7 @@ export type Database = {
           identity_status?: string
           metro: string
           name: string
+          partner_attribution?: string
           service_areas?: string[]
           slug: string
           trade: string
@@ -2966,11 +3036,47 @@ export type Database = {
           identity_status?: string
           metro?: string
           name?: string
+          partner_attribution?: string
           service_areas?: string[]
           slug?: string
           trade?: string
         }
         Relationships: []
+      }
+      pilot_campaigns: {
+        Row: {
+          created_at: string
+          landing_visits: number
+          order_id: string
+          provider_ref: string
+          spend_cents: number
+          spend_confirmed_at: string | null
+        }
+        Insert: {
+          created_at?: string
+          landing_visits?: number
+          order_id: string
+          provider_ref: string
+          spend_cents?: number
+          spend_confirmed_at?: string | null
+        }
+        Update: {
+          created_at?: string
+          landing_visits?: number
+          order_id?: string
+          provider_ref?: string
+          spend_cents?: number
+          spend_confirmed_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pilot_campaigns_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: true
+            referencedRelation: "pilot_orders"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       pilot_links: {
         Row: {
@@ -3067,6 +3173,359 @@ export type Database = {
             columns: ["request_id"]
             isOneToOne: true
             referencedRelation: "pilot_requests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      pilot_offer_assignments: {
+        Row: {
+          assigned_at: string
+          assigned_by: string
+          business_id: string
+          offer_id: string
+          offer_version: number
+        }
+        Insert: {
+          assigned_at?: string
+          assigned_by: string
+          business_id: string
+          offer_id: string
+          offer_version: number
+        }
+        Update: {
+          assigned_at?: string
+          assigned_by?: string
+          business_id?: string
+          offer_id?: string
+          offer_version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pilot_offer_assignments_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: true
+            referencedRelation: "pilot_businesses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pilot_offer_assignments_offer_id_offer_version_fkey"
+            columns: ["offer_id", "offer_version"]
+            isOneToOne: false
+            referencedRelation: "pilot_offers"
+            referencedColumns: ["id", "version"]
+          },
+        ]
+      }
+      pilot_offers: {
+        Row: {
+          active: boolean
+          active_days: number
+          area_label: string
+          created_at: string
+          currency: string
+          fee_cents: number
+          id: string
+          internal_only: boolean
+          is_default: boolean
+          media_cents: number
+          metro: string
+          total_cents: number
+          trade: string
+          version: number
+        }
+        Insert: {
+          active?: boolean
+          active_days: number
+          area_label: string
+          created_at?: string
+          currency: string
+          fee_cents: number
+          id: string
+          internal_only?: boolean
+          is_default?: boolean
+          media_cents: number
+          metro: string
+          total_cents: number
+          trade: string
+          version: number
+        }
+        Update: {
+          active?: boolean
+          active_days?: number
+          area_label?: string
+          created_at?: string
+          currency?: string
+          fee_cents?: number
+          id?: string
+          internal_only?: boolean
+          is_default?: boolean
+          media_cents?: number
+          metro?: string
+          total_cents?: number
+          trade?: string
+          version?: number
+        }
+        Relationships: []
+      }
+      pilot_order_events: {
+        Row: {
+          actor: string
+          at: string
+          from_state: string | null
+          id: number
+          kind: string
+          note: string | null
+          order_id: string
+          to_state: string
+        }
+        Insert: {
+          actor: string
+          at?: string
+          from_state?: string | null
+          id?: never
+          kind: string
+          note?: string | null
+          order_id: string
+          to_state: string
+        }
+        Update: {
+          actor?: string
+          at?: string
+          from_state?: string | null
+          id?: never
+          kind?: string
+          note?: string | null
+          order_id?: string
+          to_state?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pilot_order_events_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "pilot_orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      pilot_orders: {
+        Row: {
+          active_days: number
+          active_seconds: number
+          active_since: string | null
+          area_label: string
+          business_id: string
+          checkout_key: string
+          created_at: string
+          creative: Json
+          currency: string
+          destination: string
+          ended_at: string | null
+          fee_cents: number
+          id: string
+          launched_at: string | null
+          media_cents: number
+          metro: string
+          offer_id: string
+          offer_version: number
+          paid_at: string | null
+          pending_action: string | null
+          permission_snapshot: Json
+          project_id: string
+          reconciliation: Json | null
+          reserved_cents: number
+          sponsor_name: string
+          state: string
+          stop_reason: string | null
+          total_cents: number
+          updated_at: string
+          version_id: string
+        }
+        Insert: {
+          active_days: number
+          active_seconds?: number
+          active_since?: string | null
+          area_label: string
+          business_id: string
+          checkout_key: string
+          created_at?: string
+          creative: Json
+          currency: string
+          destination: string
+          ended_at?: string | null
+          fee_cents: number
+          id?: string
+          launched_at?: string | null
+          media_cents: number
+          metro: string
+          offer_id: string
+          offer_version: number
+          paid_at?: string | null
+          pending_action?: string | null
+          permission_snapshot: Json
+          project_id: string
+          reconciliation?: Json | null
+          reserved_cents?: number
+          sponsor_name: string
+          state: string
+          stop_reason?: string | null
+          total_cents: number
+          updated_at?: string
+          version_id: string
+        }
+        Update: {
+          active_days?: number
+          active_seconds?: number
+          active_since?: string | null
+          area_label?: string
+          business_id?: string
+          checkout_key?: string
+          created_at?: string
+          creative?: Json
+          currency?: string
+          destination?: string
+          ended_at?: string | null
+          fee_cents?: number
+          id?: string
+          launched_at?: string | null
+          media_cents?: number
+          metro?: string
+          offer_id?: string
+          offer_version?: number
+          paid_at?: string | null
+          pending_action?: string | null
+          permission_snapshot?: Json
+          project_id?: string
+          reconciliation?: Json | null
+          reserved_cents?: number
+          sponsor_name?: string
+          state?: string
+          stop_reason?: string | null
+          total_cents?: number
+          updated_at?: string
+          version_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pilot_orders_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "pilot_businesses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pilot_orders_offer_id_offer_version_fkey"
+            columns: ["offer_id", "offer_version"]
+            isOneToOne: false
+            referencedRelation: "pilot_offers"
+            referencedColumns: ["id", "version"]
+          },
+          {
+            foreignKeyName: "pilot_orders_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "pilot_projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pilot_orders_version_id_fkey"
+            columns: ["version_id"]
+            isOneToOne: false
+            referencedRelation: "pilot_project_versions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      pilot_payment_events: {
+        Row: {
+          amount_cents: number
+          applied_at: string | null
+          created_at: string
+          delivered_at: string | null
+          deliveries: number
+          event_id: string
+          fee_cents: number
+          payment_id: string | null
+          refund_id: string | null
+          type: string
+        }
+        Insert: {
+          amount_cents: number
+          applied_at?: string | null
+          created_at?: string
+          delivered_at?: string | null
+          deliveries?: number
+          event_id: string
+          fee_cents?: number
+          payment_id?: string | null
+          refund_id?: string | null
+          type: string
+        }
+        Update: {
+          amount_cents?: number
+          applied_at?: string | null
+          created_at?: string
+          delivered_at?: string | null
+          deliveries?: number
+          event_id?: string
+          fee_cents?: number
+          payment_id?: string | null
+          refund_id?: string | null
+          type?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pilot_payment_events_payment_id_fkey"
+            columns: ["payment_id"]
+            isOneToOne: false
+            referencedRelation: "pilot_payments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      pilot_payments: {
+        Row: {
+          amount_cents: number
+          attempt_key: string
+          confirmed_at: string | null
+          created_at: string
+          currency: string
+          id: string
+          order_id: string
+          processor_fee_cents: number | null
+          simulated: boolean
+          status: string
+        }
+        Insert: {
+          amount_cents: number
+          attempt_key: string
+          confirmed_at?: string | null
+          created_at?: string
+          currency: string
+          id?: string
+          order_id: string
+          processor_fee_cents?: number | null
+          simulated?: boolean
+          status: string
+        }
+        Update: {
+          amount_cents?: number
+          attempt_key?: string
+          confirmed_at?: string | null
+          created_at?: string
+          currency?: string
+          id?: string
+          order_id?: string
+          processor_fee_cents?: number | null
+          simulated?: boolean
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pilot_payments_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "pilot_orders"
             referencedColumns: ["id"]
           },
         ]
@@ -3356,6 +3815,41 @@ export type Database = {
           },
         ]
       }
+      pilot_provider_calls: {
+        Row: {
+          acknowledged: boolean
+          at: string
+          id: number
+          method: string
+          order_id: string | null
+          result: string
+        }
+        Insert: {
+          acknowledged: boolean
+          at?: string
+          id?: never
+          method: string
+          order_id?: string | null
+          result: string
+        }
+        Update: {
+          acknowledged?: boolean
+          at?: string
+          id?: never
+          method?: string
+          order_id?: string | null
+          result?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pilot_provider_calls_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "pilot_orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       pilot_public_assets: {
         Row: {
           asset_id: string
@@ -3445,6 +3939,56 @@ export type Database = {
             columns: ["version_id"]
             isOneToOne: false
             referencedRelation: "pilot_project_versions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      pilot_refunds: {
+        Row: {
+          amount_cents: number
+          basis: Json
+          due_at: string
+          fee_part_cents: number
+          id: string
+          kind: string
+          media_part_cents: number
+          order_id: string
+          settled_at: string | null
+          status: string
+          submitted_at: string | null
+        }
+        Insert: {
+          amount_cents: number
+          basis: Json
+          due_at?: string
+          fee_part_cents: number
+          id?: string
+          kind: string
+          media_part_cents: number
+          order_id: string
+          settled_at?: string | null
+          status: string
+          submitted_at?: string | null
+        }
+        Update: {
+          amount_cents?: number
+          basis?: Json
+          due_at?: string
+          fee_part_cents?: number
+          id?: string
+          kind?: string
+          media_part_cents?: number
+          order_id?: string
+          settled_at?: string | null
+          status?: string
+          submitted_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pilot_refunds_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "pilot_orders"
             referencedColumns: ["id"]
           },
         ]
@@ -3596,6 +4140,62 @@ export type Database = {
           value?: Json
         }
         Relationships: []
+      }
+      pilot_sim_campaigns: {
+        Row: {
+          provider_ref: string
+          reported_at: string | null
+          spend_cents: number
+          state: string
+          updated_at: string
+        }
+        Insert: {
+          provider_ref: string
+          reported_at?: string | null
+          spend_cents?: number
+          state: string
+          updated_at?: string
+        }
+        Update: {
+          provider_ref?: string
+          reported_at?: string | null
+          spend_cents?: number
+          state?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      pilot_sim_charges: {
+        Row: {
+          amount_cents: number
+          created_at: string
+          fee_cents: number
+          outcome: string
+          payment_id: string
+        }
+        Insert: {
+          amount_cents: number
+          created_at?: string
+          fee_cents: number
+          outcome: string
+          payment_id: string
+        }
+        Update: {
+          amount_cents?: number
+          created_at?: string
+          fee_cents?: number
+          outcome?: string
+          payment_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pilot_sim_charges_payment_id_fkey"
+            columns: ["payment_id"]
+            isOneToOne: true
+            referencedRelation: "pilot_payments"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       pilot_takedowns: {
         Row: {
@@ -6437,10 +7037,30 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      pilot_alert: {
+        Args: { p_kind: string; p_note: string; p_order: string }
+        Returns: undefined
+      }
       pilot_attest: {
         Args: { p_attest: Json; p_token: string; p_version_id: string }
         Returns: Json
       }
+      pilot_business_days: { Args: { a: string; b: string }; Returns: number }
+      pilot_call: {
+        Args: {
+          p_ack: boolean
+          p_method: string
+          p_order: string
+          p_result: string
+        }
+        Returns: undefined
+      }
+      pilot_campaign_poll: { Args: { p_order: string }; Returns: string }
+      pilot_checkout_pay: {
+        Args: { p_order_id: string; p_token: string }
+        Returns: Json
+      }
+      pilot_checks_ok: { Args: { p_checks: Json }; Returns: boolean }
       pilot_create_business: {
         Args: {
           p_metro: string
@@ -6454,6 +7074,7 @@ export type Database = {
         Args: { p_hours: number; p_token: string; p_version_id: string }
         Returns: Json
       }
+      pilot_creative_for: { Args: { p_project: string }; Returns: Json }
       pilot_do_withdraw: {
         Args: {
           p_by: string
@@ -6493,16 +7114,126 @@ export type Database = {
         Returns: string
       }
       pilot_my_business: { Args: { p_token: string }; Returns: Json }
+      pilot_my_orders: { Args: { p_token: string }; Returns: Json }
       pilot_new_token: { Args: never; Returns: string }
+      pilot_offer_assigned: {
+        Args: { p_business: string }
+        Returns: {
+          active: boolean
+          active_days: number
+          area_label: string
+          created_at: string
+          currency: string
+          fee_cents: number
+          id: string
+          internal_only: boolean
+          is_default: boolean
+          media_cents: number
+          metro: string
+          total_cents: number
+          trade: string
+          version: number
+        }
+        SetofOptions: {
+          from: "*"
+          to: "pilot_offers"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      pilot_offer_json: {
+        Args: { f: Database["public"]["Tables"]["pilot_offers"]["Row"] }
+        Returns: Json
+      }
+      pilot_operator: { Args: { p_token: string }; Returns: undefined }
+      pilot_ops_act: {
+        Args: {
+          p_action: string
+          p_id: string
+          p_token: string
+          p_value: string
+        }
+        Returns: Json
+      }
+      pilot_ops_state: { Args: { p_token: string }; Returns: Json }
+      pilot_order_ask: {
+        Args: {
+          p_action: string
+          p_actor: string
+          p_order: string
+          p_reason: string
+        }
+        Returns: string
+      }
+      pilot_order_json: {
+        Args: { p_internal: boolean; p_order: string }
+        Returns: Json
+      }
+      pilot_order_live_seconds: { Args: { p_order: string }; Returns: number }
+      pilot_order_move: {
+        Args: {
+          p_actor: string
+          p_kind: string
+          p_note: string
+          p_order: string
+          p_to: string
+        }
+        Returns: undefined
+      }
+      pilot_order_request: {
+        Args: { p_action: string; p_order_id: string; p_token: string }
+        Returns: Json
+      }
+      pilot_order_retry: {
+        Args: {
+          p_confirm: boolean
+          p_key: string
+          p_order_id: string
+          p_token: string
+        }
+        Returns: Json
+      }
+      pilot_order_rights_check: {
+        Args: { p_project: string }
+        Returns: undefined
+      }
+      pilot_order_start: {
+        Args: {
+          p_confirm: boolean
+          p_key: string
+          p_offer_id: string
+          p_offer_version: number
+          p_project_id: string
+          p_token: string
+          p_total_cents: number
+        }
+        Returns: Json
+      }
+      pilot_order_view: {
+        Args: { p_order_id: string; p_token: string }
+        Returns: Json
+      }
       pilot_owner: { Args: { p_token: string }; Returns: string }
       pilot_owner_withdraw: {
         Args: { p_project_id: string; p_scope: string; p_token: string }
         Returns: Json
       }
+      pilot_payment_event_deliver: {
+        Args: { p_event_id: string }
+        Returns: string
+      }
       pilot_postal: { Args: { p: string }; Returns: string }
       pilot_postal_in_metro: {
         Args: { p_metro: string; p_postal: string }
         Returns: boolean
+      }
+      pilot_promo_checks: {
+        Args: { p_business: string; p_own_order: string; p_project: string }
+        Returns: Json
+      }
+      pilot_promotion_review: {
+        Args: { p_project_id: string; p_token: string }
+        Returns: Json
       }
       pilot_public_asset: { Args: { p_asset_id: string }; Returns: string }
       pilot_public_business: { Args: { p_slug: string }; Returns: Json }
@@ -6511,6 +7242,11 @@ export type Database = {
         Returns: Json
       }
       pilot_public_project: { Args: { p_slug: string }; Returns: Json }
+      pilot_refund_due: { Args: { p_order: string }; Returns: string }
+      pilot_release: {
+        Args: { p_order: string; p_spent: number }
+        Returns: undefined
+      }
       pilot_request_update: {
         Args: {
           p_estimate_day: string
@@ -6520,6 +7256,10 @@ export type Database = {
           p_token: string
         }
         Returns: Json
+      }
+      pilot_reserve: {
+        Args: { p_cents: number; p_order: string }
+        Returns: undefined
       }
       pilot_review_decide: {
         Args: {
@@ -6557,7 +7297,27 @@ export type Database = {
         Args: { p_on: boolean; p_project_id: string; p_token: string }
         Returns: Json
       }
+      pilot_sim_act: {
+        Args: {
+          p_action: string
+          p_id: string
+          p_token: string
+          p_value: string
+        }
+        Returns: Json
+      }
+      pilot_sim_check_eligibility: { Args: never; Returns: string }
+      pilot_sim_launch: { Args: { p_order: string }; Returns: string }
+      pilot_sim_set: {
+        Args: { p_order: string; p_state: string }
+        Returns: undefined
+      }
+      pilot_sim_validate_creative: {
+        Args: { p_creative: Json }
+        Returns: string
+      }
       pilot_slug: { Args: { p: string }; Returns: string }
+      pilot_sponsored_visit: { Args: { p_slug: string }; Returns: undefined }
       pilot_submit_request: {
         Args: {
           p_authorized: boolean
@@ -6575,6 +7335,10 @@ export type Database = {
         Returns: Json
       }
       pilot_sync_public: { Args: { p_project: string }; Returns: undefined }
+      pilot_sync_public_core: {
+        Args: { p_project: string }
+        Returns: undefined
+      }
       pilot_takedown_json: { Args: { p_project: string }; Returns: Json }
       pilot_tester: { Args: { p_token: string }; Returns: undefined }
       pilot_tester_act: {

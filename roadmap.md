@@ -275,3 +275,4 @@
 - [ ] Steps 2 to 4: waiting on the owner's next briefs (extended sample work, payment in step 3).
 - [x] Step 2 of 4: server persistence in the draft's own test database, permissions per version and photo, private review and withdrawal links, public project and business pages, requests, inbox, tester panel. Details: docs/pilot-sharing-2026-12-17.md. Not published, draft not accepted.
 - [ ] Step 2 open question: request throttling (waits on the owner accepting an ad-hoc limit).
+- [x] Step 3 of 4: server offer catalogue, order ledger, campaign states, payment and ad simulators, refunds ledger, operator queue, guided test. Details: docs/pilot-paid-workflow-2026-12-17.md. Not published, draft not accepted.

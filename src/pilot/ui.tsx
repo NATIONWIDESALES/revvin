@@ -3,7 +3,8 @@ import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-do
 import type { Project } from "@/v2/data/types";
 import { paths } from "./config";
 import { companyOf, placeOf, tradeName, type PageModel } from "./data/catalog";
-import { useAccount, useOffer, useRefresh, useRepo, useSwitchSession } from "./data/hooks";
+import { useAccount, useOffer, useRefresh, useRepo, useServer, useSession, useSwitchSession } from "./data/hooks";
+import { FIXTURES } from "./data/session";
 import type { AdModel } from "./data/model";
 import { formatUsd, type Offer } from "./data/offers";
 
@@ -24,6 +25,8 @@ function TesterTools() {
   const refresh = useRefresh();
   const navigate = useNavigate();
   const switchSession = useSwitchSession();
+  const session = useSession();
+  const server = useServer();
   return (
     <details className="pl-tools">
       <summary>Tester tools</summary>
@@ -38,12 +41,14 @@ function TesterTools() {
           <Link to={paths.myPage()}>My projects</Link>
           <Link to={paths.inbox()}>Inbox</Link>
           <Link to={paths.tester()}>Tester panel</Link>
+          <Link to={paths.promoTest()}>Paid promotion test</Link>
+          <Link to={paths.ops()}>Operator queue</Link>
         </nav>
         <fieldset>
           <legend className="pl-sr">Offer shown to this tester</legend>
           <span>Offer for this browser:</span>
           {(["B", "A"] as const).map((id) => (
-            <label key={id}><input type="radio" name="pl-offer" checked={offer?.id === id} onChange={async () => { await repo.setOffer(id); await refresh(); }} /> Pilot {id}</label>
+            <label key={id}><input type="radio" name="pl-offer" checked={offer?.id === id} onChange={async () => { await repo.setOffer(id); if (session) await server.simAct(FIXTURES.tester, "assign_offer", session.business.id, id).catch(() => undefined); await refresh(); }} /> Pilot {id}</label>
           ))}
         </fieldset>
         <div><button type="button" className="pl-linkbtn" onClick={async () => { await repo.reset(); switchSession(null); await refresh(); navigate(paths.home()); }}>Clear this browser and sign out</button></div>

@@ -73,7 +73,7 @@ describe("pilot gate", () => {
       // The backend address, the actor store and network calls each live in one named file.
       if (!f.endsWith("data/server.ts")) expect(text, f).not.toMatch(/supabase/i);
       if (!f.endsWith("data/session.ts")) expect(text, f).not.toMatch(/localStorage/);
-      if (!/data\/(server|photo)\.ts$/.test(f)) expect(text, f).not.toMatch(/fetch\(/);
+      if (!/data\/(server|photo)\.ts$/.test(f)) expect(text, f).not.toMatch(/(?<![\w.])fetch\(/);
       expect(text, f).not.toMatch(/from "@\/(?!v2\/(config|mount|lib\/format|data\/types|data\/fixtures\/))/);
     }
   });

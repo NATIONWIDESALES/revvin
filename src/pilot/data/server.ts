@@ -50,7 +50,46 @@ export interface Attestation { authority: boolean; photo_rights: boolean; street
 export interface RequestInput { slug: string; source: RequestSource; name: string; postal: string; work: string; timeframe: string; method: "email" | "phone" | "text"; value: string; authorized: boolean; key: string; trap: string }
 export interface OwnerSession { token: string; business: { id: string; slug: string; name: string } }
 
+export type OrderState = "draft" | "awaiting_rights" | "eligible" | "payment_pending" | "paid" | "in_review" | "rejected" | "scheduled" | "delivering" | "pause_requested" | "paused" | "completed" | "stopped" | "reconciled";
+export type CheckKey = "business" | "rights" | "version" | "service_area" | "creative" | "delivery" | "budget" | "attribution" | "single_order";
+export interface PromoCheck { key: CheckKey; ok: boolean; code?: string }
+export interface ServerOffer { id: string; version: number; total_cents: number; media_cents: number; fee_cents: number; currency: "USD"; active_days: number; area_label: string }
+export interface Creative { headline: string; body: string; asset_id: string | null; asset_sha: string | null; version_id: string; slug: string; business: string }
+export interface PromotionReview {
+  project_id: string; slug: string; offer: ServerOffer; checks: PromoCheck[]; eligible: boolean; creative: Creative | null; sponsor: string; destination: string; project_type: string;
+  order: { id: string; state: OrderState; open: boolean } | null;
+}
+export interface RefundView { id: string; kind: "full_non_launch" | "full_rejection" | "partial_delivery" | "unused_media"; amount_cents: number; media_part_cents: number; fee_part_cents: number; status: "due" | "submitted" | "settled"; due_at: string; submitted_at: string | null; settled_at: string | null }
+export interface OrderView {
+  id: string; project_id: string; state: OrderState; pending_action: "pause" | "stop" | null; stop_reason: string | null; offer_id: string; offer_version: number;
+  total_cents: number; media_cents: number; fee_cents: number; currency: "USD"; active_days: number; area_label: string; sponsor: string; destination: string; creative: Creative;
+  created_at: string; paid_at: string | null; launched_at: string | null; ended_at: string | null; active_seconds: number;
+  reconciliation: { paid_cents: number; processor_fee_cents: number; confirmed_spend_cents: number; refunds_settled_cents: number; active_seconds: number; successful_charges: number } | null;
+  payment: { status: "pending" | "processing" | "succeeded" | "failed"; amount_cents: number; attempts: number; charges: number } | null;
+  campaign: { spend_cents: number; spend_confirmed_at: string | null; landing_visits: number; requests: number } | null;
+  refunds: RefundView[]; alerts: { id: string; kind: string; status: "open" | "confirmed" | "dismissed"; note: string | null; created_at: string }[];
+  events: { from: OrderState | null; to: OrderState; kind: string; actor: string; note: string | null; at: string }[];
+  calls: { method: string; result: string; acknowledged: boolean; at: string }[] | null;
+}
+export interface OpsOrder extends OrderView { business: string; business_id: string; identity_status: string; attribution: string; checks: PromoCheck[]; business_days_since_paid: number | null }
+export interface OpsState {
+  account: { eligible: boolean; aggregate_limit_cents: number; reserved_cents: number; spent_cents: number; global_stop: boolean } | null; provider: string;
+  orders: OpsOrder[]; attribution_queue: { business_id: string; business: string }[];
+}
+
 export interface PilotServer {
+  promotionReview(token: string, projectId: string): Promise<PromotionReview>;
+  /** One explicit confirmation creates one order. The key makes a refresh or double tap return the same order. */
+  orderStart(token: string, projectId: string, key: string, confirm: boolean, offer: ServerOffer): Promise<{ order_id: string; repeat: boolean }>;
+  checkoutPay(token: string, orderId: string): Promise<{ result: "submitted" | "already_submitted" | "already_paid" }>;
+  orderRetry(token: string, orderId: string, key: string, confirm: boolean): Promise<{ order_id: string; repeat: boolean }>;
+  orderView(token: string, orderId: string): Promise<OrderView>;
+  myOrders(token: string): Promise<{ id: string; project_id: string; state: OrderState; total_cents: number; created_at: string }[]>;
+  orderRequest(token: string, orderId: string, action: "pause" | "stop" | "cancel"): Promise<{ result: string }>;
+  sponsoredVisit(slug: string): Promise<void>;
+  opsState(token: string): Promise<OpsState>;
+  opsAct(token: string, action: string, id: string | null, value: string | null): Promise<{ result: string }>;
+  simAct(token: string, action: string, id: string | null, value: string | null): Promise<{ result: string }>;
   createBusiness(name: string, trade: string, metro: string, serviceAreas: string[]): Promise<OwnerSession>;
   saveProject(token: string, projectId: string | null, fields: ProjectFields, photos: PhotoUpload[]): Promise<{ project_id: string; slug: string; version_id: string; version_no: number; changed: boolean }>;
   attest(token: string, versionId: string, answers: Attestation): Promise<{ screening: Screening; note: string }>;
@@ -103,7 +142,6 @@ const MESSAGES: Record<string, string> = {
   link_replaced: "This link was replaced by a newer one.",
   link_not_found: "This link does not exist.",
   name_required: "Enter your name.",
-  confirmation_required: "Confirm that you own or control the property.",
   scope_required: "Choose at least one use.",
   rights_required: "Say who took the photos.",
   location_required: "Choose how the location is shown.",
@@ -120,6 +158,17 @@ const MESSAGES: Record<string, string> = {
   paid_permission_required: "The property owner has not approved paid advertising for this project.",
   already_running: "A simulated promotion is already running for this project.",
   not_pending: "That version is no longer waiting.",
+  confirmation_required: "Tick the confirmation box first.",
+  offer_changed: "The offer changed since this page loaded. Reload to see the current price. Nothing was started.",
+  offer_unavailable: "No offer is available right now.",
+  not_eligible: "This project is not eligible right now. Reload to see what is missing. Nothing was started.",
+  budget_unavailable: "The pilot's ad budget is not available right now. Nothing was started.",
+  order_exists: "This project already has an open promotion.",
+  no_pending_payment: "There is no payment waiting for this promotion.",
+  bad_transition: "That step is not possible in the promotion's current state.",
+  spend_unconfirmed: "The final ad spend is not confirmed yet, so this cannot be worked out.",
+  alerts_open: "An alert on this promotion is still open. Confirm or dismiss it first.",
+  refund_open: "A refund is still due or not yet settled.",
 };
 
 /** A plain sentence for a server refusal. Codes may carry a field after a colon. */
@@ -164,6 +213,17 @@ export function createHttpServer(baseUrl: string, publishableKey: string, fetche
     return await res.json() as T;
   };
   return {
+    promotionReview: (token, projectId) => rpc("pilot_promotion_review", { p_token: token, p_project_id: projectId }),
+    orderStart: (token, projectId, key, confirm, offer) => rpc("pilot_order_start", { p_token: token, p_project_id: projectId, p_key: key, p_confirm: confirm, p_offer_id: offer.id, p_offer_version: offer.version, p_total_cents: offer.total_cents }),
+    checkoutPay: (token, orderId) => rpc("pilot_checkout_pay", { p_token: token, p_order_id: orderId }),
+    orderRetry: (token, orderId, key, confirm) => rpc("pilot_order_retry", { p_token: token, p_order_id: orderId, p_key: key, p_confirm: confirm }),
+    orderView: (token, orderId) => rpc("pilot_order_view", { p_token: token, p_order_id: orderId }),
+    myOrders: (token) => rpc("pilot_my_orders", { p_token: token }),
+    orderRequest: (token, orderId, action) => rpc("pilot_order_request", { p_token: token, p_order_id: orderId, p_action: action }),
+    sponsoredVisit: async (slug) => { await rpc("pilot_sponsored_visit", { p_slug: slug }); },
+    opsState: (token) => rpc("pilot_ops_state", { p_token: token }),
+    opsAct: (token, action, id, value) => rpc("pilot_ops_act", { p_token: token, p_action: action, p_id: id, p_value: value }),
+    simAct: (token, action, id, value) => rpc("pilot_sim_act", { p_token: token, p_action: action, p_id: id, p_value: value }),
     createBusiness: (name, trade, metro, areas) => rpc("pilot_create_business", { p_name: name, p_trade: trade, p_metro: metro, p_service_areas: areas }),
     async saveProject(token, projectId, fields, photos) {
       const p_photos = [];

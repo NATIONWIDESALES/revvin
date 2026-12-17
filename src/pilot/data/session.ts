@@ -4,6 +4,7 @@ import type { OwnerSession } from "./server";
 /** Draft fixtures. These tokens match rows that exist only in a draft's example data. */
 export const FIXTURES = {
   tester: "pilot-fixture-tester",
+  operator: "pilot-fixture-operator",
   owners: [
     { label: "Saguaro Sample Roofing (fictional)", token: "pilot-fixture-owner-saguaro", business: { id: "a0000000-0000-4000-8000-000000000001", slug: "saguaro-sample-roofing", name: "Saguaro Sample Roofing (fictional)" } },
     { label: "Example Pavers of Plano (fictional)", token: "pilot-fixture-owner-pavers", business: { id: "a0000000-0000-4000-8000-000000000002", slug: "example-pavers-of-plano", name: "Example Pavers of Plano (fictional)" } },
