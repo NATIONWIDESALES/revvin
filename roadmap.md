@@ -256,3 +256,7 @@
 # Platform polish brief, December 3
 - [x] Homepage industries showcase with labeled example rewards; realty/mortgage without amounts (RESPA unconfirmed).
 - [ ] Remaining brief items (nav, marketplace, profiles, /r pages, pricing, dashboard) to continue next turns.
+
+# REVVIN 2.0 demo, December 16
+- [x] Unpublished demo at /v2-preview (discovery, project and company pages, Project Boost flow, sample report), preview hosts only.
+- [ ] Owner review of sample copy, company names and report figures before any of it is treated as real.
