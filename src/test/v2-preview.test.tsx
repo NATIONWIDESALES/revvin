@@ -3,13 +3,14 @@ import { readFileSync } from "node:fs";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter, useLocation } from "react-router-dom";
 import { isPreviewHost, isV2Path, shouldMountV2, PRICE, MEDIA, SERVICE } from "@/v2/config";
-import { COMPANIES, PROJECTS } from "@/v2/data";
+import { COMPANIES, PROJECTS } from "@/v2/legacy/data";
 import {
   EMPTY_DRAFT, NO_APPROVALS, SCENARIOS, approvalsValid, draftHash, filterProjects, looksLikeStreetAddress,
   placeOrder, reportTotals, validateDraft, validateEstimate, type Draft,
   EMPTY_PAGE_JOB, MY_SLUG, addPageJob, draftFromPageJob, pageJobToProject, validatePageJob, type PageJobInput,
-} from "@/v2/logic";
-import { V2App, markDocumentPrivate } from "@/v2/mount";
+} from "@/v2/legacy/logic";
+import { markDocumentPrivate } from "@/v2/mount";
+import { V2App } from "@/v2/legacy/app";
 
 // jsdom has no scrolling; the demo scrolls to the top on each page change.
 beforeAll(() => { window.scrollTo = () => {}; });
@@ -47,8 +48,8 @@ describe("v2 demo host gate", () => {
   it("keeps the demo out of the v1 router, sitemap and tracking", () => {
     expect(readFileSync("src/App.tsx", "utf8")).not.toMatch(/v2/i);
     expect(readFileSync("src/main.tsx", "utf8")).toMatch(/import\("\.\/v2\/mount"\)/);
-    for (const file of ["mount.tsx", "ui.tsx", "state.tsx", "pages/Promote.tsx", "pages/Report.tsx", "pages/Discover.tsx", "pages/ProjectDetail.tsx", "pages/CompanyProfile.tsx", "pages/CreateProfile.tsx", "pages/AddJob.tsx"]) {
-      const src = readFileSync(`src/v2/${file}`, "utf8");
+    for (const file of ["app.tsx", "ui.tsx", "state.tsx", "pages/Promote.tsx", "pages/Report.tsx", "pages/Discover.tsx", "pages/ProjectDetail.tsx", "pages/CompanyProfile.tsx", "pages/CreateProfile.tsx", "pages/AddJob.tsx"]) {
+      const src = readFileSync(`src/v2/legacy/${file}`, "utf8");
       expect(src, file).not.toMatch(/from "@\//);
       expect(src, file).not.toMatch(/fetch\(|supabase|localStorage|sessionStorage|gtag|fbq|track\(/);
       expect(src, file).not.toContain("\u2014");

@@ -1,5 +1,5 @@
 import { MATERIALS, SCOPES, type MaterialKey, type Project, type ScopeKey } from "./data";
-import { PRICE, MEDIA, SERVICE } from "./config";
+import { PRICE, MEDIA, SERVICE } from "../config";
 
 export interface Filters { q: string; city: string; material: string; scope: string }
 

@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
-import { V2_BASE } from "./config";
+import { V2_BASE } from "../config";
 import { COMPANIES, type Project } from "./data";
 import { type EstimateErrors, type EstimateValues, MY_SLUG, validateEstimate } from "./logic";
 import { useV2 } from "./state";

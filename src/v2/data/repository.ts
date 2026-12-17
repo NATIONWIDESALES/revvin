@@ -1,0 +1,187 @@
+import type {
+  City, CityTradePage, Contractor, Market, Project, ProjectFilter, QuoteRequest, QuoteRequestInput,
+  Service, SimulatedNotification, Trade,
+} from "./types";
+import { TIMEFRAMES, type Timeframe } from "./types";
+import { normalizePostalCode, validateQuoteRequest, type QuoteErrors } from "./validation";
+
+/**
+ * Everything the pages may ask of the data. Every method is async so a hosted
+ * database can stand in for the local fixtures without changing a page.
+ */
+export interface Repository {
+  listTrades(): Promise<Trade[]>;
+  listServices(): Promise<Service[]>;
+  listMarkets(): Promise<Market[]>;
+  listCities(): Promise<City[]>;
+  listProjects(filter?: ProjectFilter): Promise<Project[]>;
+  getProject(slug: string): Promise<Project | null>;
+  listContractors(): Promise<Contractor[]>;
+  getContractor(slug: string): Promise<Contractor | null>;
+  getContractorById(id: string): Promise<Contractor | null>;
+  listCityTradePages(): Promise<CityTradePage[]>;
+  getCityTradePage(citySlug: string, tradeSlug: string): Promise<CityTradePage | null>;
+  createQuoteRequest(input: QuoteRequestInput): Promise<QuoteRequest>;
+  listQuoteRequests(): Promise<QuoteRequest[]>;
+  listNotifications(): Promise<SimulatedNotification[]>;
+  /** Notifies when a request or notification is added. Returns the unsubscribe. */
+  subscribe(listener: () => void): () => void;
+  /** Synchronous view for the dev panel. */
+  snapshot(): DevSnapshot;
+}
+
+export interface DevSnapshot { requests: QuoteRequest[]; notifications: SimulatedNotification[] }
+
+export class QuoteValidationError extends Error {
+  constructor(public errors: QuoteErrors) { super("The quote request is not valid."); this.name = "QuoteValidationError"; }
+}
+
+export interface Seed {
+  trades: Trade[]; services: Service[]; markets: Market[]; cities: City[];
+  contractors: Contractor[]; projects: Project[];
+}
+
+export interface LocalOptions {
+  now?: () => Date;
+  /** Six characters for the reference code. Injected in tests. */
+  code?: () => string;
+}
+
+const ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+export function randomCode(length = 6): string {
+  const bytes = new Uint8Array(length);
+  globalThis.crypto.getRandomValues(bytes);
+  return Array.from(bytes, (b) => ALPHABET[b % ALPHABET.length]).join("");
+}
+
+const monthIndex = (ym: string) => { const [y, m] = ym.split("-").map(Number); return y * 12 + (m - 1); };
+
+export function createLocalRepository(seed: Seed, options: LocalOptions = {}): Repository {
+  const now = options.now ?? (() => new Date());
+  const code = options.code ?? (() => randomCode());
+  const requests: QuoteRequest[] = [];
+  const notifications: SimulatedNotification[] = [];
+  const listeners = new Set<() => void>();
+  let snap: DevSnapshot = { requests: [], notifications: [] };
+  const emit = () => { snap = { requests: [...requests], notifications: [...notifications] }; listeners.forEach((l) => l()); };
+
+  const cityBySlug = new Map(seed.cities.map((c) => [c.slug, c]));
+  const marketBySlug = new Map(seed.markets.map((m) => [m.slug, m]));
+  const contractorById = new Map(seed.contractors.map((c) => [c.id, c]));
+
+  const filterProjects = (f: ProjectFilter = {}): Project[] => {
+    const current = now();
+    const nowIndex = current.getFullYear() * 12 + current.getMonth();
+    let list = seed.projects.filter((p) => {
+      if (f.trade && p.tradeSlug !== f.trade) return false;
+      if (f.service && p.serviceSlug !== f.service) return false;
+      if (f.city && p.citySlug !== f.city) return false;
+      if (f.market && cityBySlug.get(p.citySlug)?.marketSlug !== f.market) return false;
+      if (f.contractorId && p.contractorId !== f.contractorId) return false;
+      if (f.withinMonths && nowIndex - monthIndex(p.completed) >= f.withinMonths) return false;
+      return true;
+    });
+    const dir = f.sort === "oldest" ? 1 : -1;
+    list = list.sort((a, b) => dir * (monthIndex(a.completed) - monthIndex(b.completed)) || a.id.localeCompare(b.id));
+    return f.limit ? list.slice(0, f.limit) : list;
+  };
+
+  const buildPage = (citySlug: string, slug: string): CityTradePage | null => {
+    const city = cityBySlug.get(citySlug);
+    if (!city) return null;
+    const service = seed.services.find((s) => s.slug === slug);
+    const trade = seed.trades.find((t) => t.slug === slug);
+    if (!service && !trade) return null;
+    const projects = filterProjects(service ? { city: citySlug, service: slug } : { city: citySlug, trade: slug });
+    if (projects.length === 0) return null;
+    const ids = Array.from(new Set(projects.map((p) => p.contractorId)));
+    return {
+      city, market: marketBySlug.get(city.marketSlug)!, slug,
+      label: service ? service.name : trade!.name,
+      singular: service ? service.singular : `${trade!.name.toLowerCase()} job`,
+      tradeSlug: service ? service.tradeSlug : trade!.slug,
+      projects,
+      contractors: ids.map((id) => contractorById.get(id)!).filter(Boolean),
+    };
+  };
+
+  return {
+    listTrades: async () => seed.trades,
+    listServices: async () => seed.services,
+    listMarkets: async () => seed.markets,
+    listCities: async () => seed.cities,
+    listProjects: async (filter) => filterProjects(filter),
+    getProject: async (slug) => seed.projects.find((p) => p.slug === slug) ?? null,
+    listContractors: async () => seed.contractors,
+    getContractor: async (slug) => seed.contractors.find((c) => c.slug === slug) ?? null,
+    getContractorById: async (id) => contractorById.get(id) ?? null,
+    listCityTradePages: async () => {
+      const seen = new Set<string>();
+      const pages: CityTradePage[] = [];
+      for (const p of seed.projects) {
+        const key = `${p.citySlug}/${p.serviceSlug}`;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        const page = buildPage(p.citySlug, p.serviceSlug);
+        if (page) pages.push(page);
+      }
+      return pages;
+    },
+    getCityTradePage: async (citySlug, tradeSlug) => buildPage(citySlug, tradeSlug),
+
+    createQuoteRequest: async (input) => {
+      const errors = validateQuoteRequest(input);
+      if (Object.keys(errors).length) throw new QuoteValidationError(errors);
+      const contractor = contractorById.get(input.contractorId);
+      if (!contractor) throw new Error("That company could not be found.");
+      const project = input.projectId ? seed.projects.find((p) => p.id === input.projectId) : undefined;
+      // A request can only reference a project by the company receiving it.
+      if (input.projectId && (!project || project.contractorId !== contractor.id)) throw new Error("That project does not belong to this company.");
+
+      let reference = `RV-${code()}`;
+      while (requests.some((r) => r.reference === reference)) reference = `RV-${code()}`;
+      const at = now().toISOString();
+      const request: QuoteRequest = {
+        id: `q${requests.length + 1}`,
+        reference,
+        contractorId: contractor.id,
+        projectId: project?.id,
+        name: input.name.trim(),
+        email: input.email.trim().toLowerCase(),
+        phone: input.phone.trim(),
+        postalCode: normalizePostalCode(input.postalCode),
+        need: input.need.trim(),
+        timeframe: input.timeframe as Timeframe,
+        photoCount: input.photoCount,
+        consentedAt: at,
+        createdAt: at,
+        status: "new",
+      };
+      requests.push(request);
+      const timeframe = TIMEFRAMES.find((t) => t.value === request.timeframe)!.label;
+      notifications.push({
+        id: `n${notifications.length + 1}`,
+        at,
+        reference,
+        contractorId: contractor.id,
+        to: contractor.name,
+        subject: `New quote request ${reference}`,
+        body: [
+          `From ${request.name} in ${request.postalCode}.`,
+          project ? `About: ${project.title}.` : "Sent from the company page.",
+          `Timeframe: ${timeframe}.`,
+          `Reply by: ${[request.email, request.phone].filter(Boolean).join(" or ")}.`,
+          request.photoCount ? `${request.photoCount} photo${request.photoCount === 1 ? "" : "s"} attached (kept on the visitor's device in this step).` : "No photos.",
+          `Need: ${request.need}`,
+        ].join("\n"),
+        delivered: false,
+      });
+      emit();
+      return request;
+    },
+    listQuoteRequests: async () => [...requests],
+    listNotifications: async () => [...notifications],
+    subscribe: (listener) => { listeners.add(listener); return () => listeners.delete(listener); },
+    snapshot: () => snap,
+  };
+}

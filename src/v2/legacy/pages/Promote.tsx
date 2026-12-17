@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, Navigate, useSearchParams } from "react-router-dom";
-import { ACTIVE_DAYS, MEDIA, PRICE, SERVICE } from "../config";
+import { ACTIVE_DAYS, MEDIA, PRICE, SERVICE } from "../../config";
 import { FEATURED, METRO_CITIES } from "../data";
 import { type Draft, type DraftErrors, EMPTY_DRAFT, approvalsValid, draftHash, usd, validateDraft } from "../logic";
 import { useV2 } from "../state";

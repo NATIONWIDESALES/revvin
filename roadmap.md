@@ -260,3 +260,8 @@
 # REVVIN 2.0 demo, December 16
 - [x] Unpublished demo at /v2-preview (discovery, project and company pages, Project Boost flow, sample report), preview hosts only.
 - [ ] Owner review of sample copy, company names and report figures before any of it is treated as real.
+
+# REVVIN 2.0 build, December 17
+- [x] Step 1 of 3: /v2 foundation, design system and homeowner side on local fixtures. Details: docs/revvin-2-step1-2026-12-17.md. No publication, no database change.
+- [ ] Google tag still loads on /v2 in previews (loader skips only /v2-preview). Waits on the owner allowing a one-line change to the page shell.
+- [ ] Steps 2 and 3 (contractor side and the rest) wait on the owner's briefs. The earlier walkthrough stays at /v2-preview until then.

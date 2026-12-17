@@ -1,13 +1,19 @@
 import { Link } from "react-router-dom";
-import { path } from "../ui";
+import { paths } from "../lib/paths";
+import { usePageTitle } from "../Shell";
+import { Button } from "../ui";
 
-export default function NotFound() {
+export default function NotFound({ title = "Page not found", children = "That page is not part of this preview." }: { title?: string; children?: string }) {
+  usePageTitle(title);
   return (
-    <section className="v2-wrap v2-section v2-narrow">
-      <p className="v2-eyebrow">Not in this demo</p>
-      <h1 className="v2-display v2-display-sm">That page is not here.</h1>
-      <p className="v2-lede">The link may be mistyped, or it pointed to something that only existed before a reload.</p>
-      <p><Link to={path()} className="v2-btn">Browse projects</Link></p>
-    </section>
+    <div className="r2-section"><div className="r2-wrap r2-narrow" style={{ display: "grid", gap: 16, justifyItems: "start" }}>
+      <h1 className="r2-h1">{title}</h1>
+      <p className="r2-lede">{children}</p>
+      <Button asChild><Link to={paths.explore()}>Explore projects</Link></Button>
+    </div></div>
   );
+}
+
+export function Loading() {
+  return <div className="r2-section" aria-busy="true"><div className="r2-wrap"><div className="r2-skeleton" /><p className="r2-sr">Loading</p></div></div>;
 }
