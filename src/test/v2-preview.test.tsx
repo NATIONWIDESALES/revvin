@@ -7,6 +7,7 @@ import { COMPANIES, PROJECTS } from "@/v2/data";
 import {
   EMPTY_DRAFT, NO_APPROVALS, SCENARIOS, approvalsValid, draftHash, filterProjects, looksLikeStreetAddress,
   placeOrder, reportTotals, validateDraft, validateEstimate, type Draft,
+  EMPTY_PAGE_JOB, MY_SLUG, addPageJob, draftFromPageJob, pageJobToProject, validatePageJob, type PageJobInput,
 } from "@/v2/logic";
 import { V2App, markDocumentPrivate } from "@/v2/mount";
 
@@ -46,7 +47,7 @@ describe("v2 demo host gate", () => {
   it("keeps the demo out of the v1 router, sitemap and tracking", () => {
     expect(readFileSync("src/App.tsx", "utf8")).not.toMatch(/v2/i);
     expect(readFileSync("src/main.tsx", "utf8")).toMatch(/import\("\.\/v2\/mount"\)/);
-    for (const file of ["mount.tsx", "ui.tsx", "state.tsx", "pages/Promote.tsx", "pages/Report.tsx", "pages/Discover.tsx", "pages/ProjectDetail.tsx", "pages/CompanyProfile.tsx", "pages/CreateProfile.tsx"]) {
+    for (const file of ["mount.tsx", "ui.tsx", "state.tsx", "pages/Promote.tsx", "pages/Report.tsx", "pages/Discover.tsx", "pages/ProjectDetail.tsx", "pages/CompanyProfile.tsx", "pages/CreateProfile.tsx", "pages/AddJob.tsx"]) {
       const src = readFileSync(`src/v2/${file}`, "utf8");
       expect(src, file).not.toMatch(/from "@\//);
       expect(src, file).not.toMatch(/fetch\(|supabase|localStorage|sessionStorage|gtag|fbq|track\(/);
@@ -127,6 +128,50 @@ describe("v2 demo promotion rules", () => {
   });
 });
 
+describe("v2 demo free page work", () => {
+  const job: PageJobInput = { title: "Flat roof recoat", city: "Tempe", materialKey: "flat", scopeKey: "coating", description: "Cleaned, patched and recoated the whole flat roof.", photoUrl: PROJECTS[1].image, photoLabel: "Sample photo", samplePhoto: true };
+  const ok = { rights: true, homeowner: true };
+
+  it("needs a photo, title, roof type, work type, city, scope and both permissions, and refuses a street address", () => {
+    expect(Object.keys(validatePageJob(EMPTY_PAGE_JOB, { rights: false, homeowner: false })).sort())
+      .toEqual(["city", "description", "homeowner", "materialKey", "photo", "rights", "scopeKey", "title"]);
+    expect(validatePageJob(job, ok)).toEqual({});
+    expect(validatePageJob(job, { rights: true, homeowner: false }).homeowner).toBeTruthy();
+    expect(validatePageJob({ ...job, title: "Recoat at 4821 N Central Ave" }, ok).title).toBeTruthy();
+    expect(validatePageJob({ ...job, description: "Recoated the roof at 1234 E Main St for the owner." }, ok).description).toBeTruthy();
+  });
+
+  it("adds a job once and allows a different one", () => {
+    const first = addPageJob([], job, new Date("2026-12-16T00:00:00Z"));
+    expect(first.duplicate).toBe(false);
+    const again = addPageJob(first.jobs, { ...job, title: " flat roof RECOAT ", photoUrl: "blob:other" }, new Date("2026-12-16T00:00:01Z"));
+    expect(again.duplicate).toBe(true);
+    expect(again.jobs).toHaveLength(1);
+    expect(again.job).toBe(first.job);
+    const other = addPageJob(first.jobs, { ...job, title: "Tile roof reset" }, new Date("2026-12-16T00:00:02Z"));
+    expect(other.jobs).toHaveLength(2);
+    expect(new Set(other.jobs.map((j) => j.id)).size).toBe(2);
+  });
+
+  it("puts the job under the owner's page only and makes it findable in search", () => {
+    const { job: saved } = addPageJob([], job, new Date("2026-12-16T00:00:00Z"));
+    const project = pageJobToProject(saved, "Test Roofing");
+    expect(project).toMatchObject({ companySlug: MY_SLUG, ownerName: "Test Roofing", city: "Tempe", materialKey: "flat", scopeKey: "coating", samplePhoto: true });
+    expect(COMPANIES.some((c) => c.slug === project.companySlug)).toBe(false);
+    const all = [project, ...PROJECTS];
+    expect(filterProjects(all, { q: "recoat tempe" }).map((p) => p.slug)).toEqual([project.slug]);
+    expect(filterProjects(all, { q: "test roofing" }, (slug) => (slug === MY_SLUG ? "Test Roofing" : ""))).toEqual([project]);
+  });
+
+  it("starts an ad from the job's own photo, text, company and city, with no approvals carried over", () => {
+    const { job: saved } = addPageJob([], job, new Date("2026-12-16T00:00:00Z"));
+    const d = draftFromPageJob(saved, "Test Roofing");
+    expect(d).toMatchObject({ company: "Test Roofing", work: "Flat roof recoat", city: "Tempe", scope: job.description, photoUrl: job.photoUrl });
+    expect(validateDraft(d)).toEqual({});
+    expect(approvalsValid(NO_APPROVALS, d)).toBe(false);
+  });
+});
+
 describe("v2 demo report", () => {
   it("counts 5 submissions minus 1 duplicate and 1 outside area as 3 valid at $133", () => {
     const s = SCENARIOS.find((x) => x.key === "sample")!;
@@ -202,5 +247,56 @@ describe("v2 demo pages", () => {
     expect(screen.getByText("Outcome updated for this demo session.")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "No requests" }));
     expect(screen.getByText("Not applicable")).toBeInTheDocument();
+  });
+  it("adds free work to my page once, shows it in browsing, and keeps promotion separate", () => {
+    at("/v2-preview/promote/profile");
+    fireEvent.change(screen.getByLabelText("Business name"), { target: { value: "Test Roofing" } });
+    fireEvent.change(screen.getByLabelText("Main city"), { target: { value: "Tempe" } });
+    fireEvent.click(screen.getByLabelText("Flat roofs"));
+    fireEvent.change(screen.getByLabelText("About your work"), { target: { value: "Flat roof coatings and repairs in Tempe." } });
+    fireEvent.click(screen.getByLabelText("I am authorized to create a page for this business."));
+    fireEvent.click(screen.getByRole("button", { name: "Preview my page" }));
+    expect(screen.getByRole("heading", { level: 1, name: "Test Roofing" })).toBeInTheDocument();
+    expect(screen.queryAllByRole("article").filter((a) => a.classList.contains("v2-card"))).toHaveLength(0);
+
+    fireEvent.click(screen.getAllByRole("link", { name: "Add a job" })[0]);
+    expect(screen.getByRole("heading", { level: 1, name: "Add a finished job." })).toBeInTheDocument();
+    expect(screen.getByText("Test Roofing", { selector: "strong" })).toBeInTheDocument();
+    expect(screen.getByLabelText("City")).toHaveValue("Tempe");
+    expect(screen.queryByText(/Preview my ad/)).toBeNull();
+    const add = screen.getByRole("button", { name: "Add to my page · Free" });
+    fireEvent.click(add);
+    expect(screen.getByRole("heading", { level: 1, name: "Add a finished job." })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Sample photo: Foam with elastomeric coating, Phoenix" }));
+    fireEvent.change(screen.getByLabelText("Job title"), { target: { value: "Flat roof recoat" } });
+    fireEvent.change(screen.getByLabelText("Roof type"), { target: { value: "flat" } });
+    fireEvent.change(screen.getByLabelText("Type of work"), { target: { value: "coating" } });
+    fireEvent.change(screen.getByLabelText("Scope"), { target: { value: "Cleaned, patched and recoated the whole flat roof." } });
+    for (const box of screen.getAllByRole("checkbox")) fireEvent.click(box);
+    fireEvent.click(add); fireEvent.click(add);
+
+    expect(screen.getByRole("heading", { level: 1, name: "Test Roofing" })).toBeInTheDocument();
+    expect(screen.getByText("Added to your page.")).toBeInTheDocument();
+    const cards = () => screen.getAllByRole("article").filter((a) => a.classList.contains("v2-card"));
+    expect(cards()).toHaveLength(1);
+    expect(within(cards()[0]).getByText("Sample photo")).toBeInTheDocument();
+    expect(screen.queryByText(/Arroyo|Palo Brea|Ocotillo/)).toBeNull();
+
+    fireEvent.click(screen.getAllByRole("link", { name: "Browse projects" })[0]);
+    expect(screen.getByText(`${PROJECTS.length + 1} of ${PROJECTS.length + 1} projects`)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("link", { name: "Flat roof recoat" }));
+    expect(screen.getByRole("heading", { level: 1, name: "Flat roof recoat" })).toBeInTheDocument();
+    expect(screen.queryByText("REVVIN Sponsored")).toBeNull();
+    expect(screen.getByRole("button", { name: "Ask Test Roofing for an estimate" })).toBeInTheDocument();
+
+    fireEvent.click(screen.getAllByRole("link", { name: "My page" })[0]);
+    expect(cards()).toHaveLength(1);
+    fireEvent.click(screen.getByRole("button", { name: "Promote this job" }));
+    expect(screen.getByRole("heading", { level: 1, name: "Here is your ad." })).toBeInTheDocument();
+    expect(screen.getByText("Sponsored. Paid for by Test Roofing")).toBeInTheDocument();
+    expect(screen.getByText("Tempe, completed by Test Roofing")).toBeInTheDocument();
+    for (const box of screen.getAllByRole("checkbox")) expect(box).not.toBeChecked();
+    fireEvent.click(screen.getAllByRole("link", { name: "My page" })[0]);
+    expect(cards()).toHaveLength(1);
   });
 });

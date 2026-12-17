@@ -1,7 +1,8 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { CITIES, FEATURED, MATERIALS, PROJECTS, SCOPES } from "../data";
-import { filterProjects } from "../logic";
+import { MY_SLUG, filterProjects, pageJobToProject } from "../logic";
+import { useV2 } from "../state";
 import { Photo, ProjectCard, SampleNote, companyName, path } from "../ui";
 
 const GRID = ["v2-g-wide", "v2-g-tall", "v2-g-third", "v2-g-third", "v2-g-third", "v2-g-tall", "v2-g-wide"];
@@ -15,7 +16,11 @@ export default function Discover() {
     scope: params.get("scope") || "",
   };
   const active = !!(filters.q || filters.city || filters.material || filters.scope);
-  const results = filterProjects(PROJECTS, filters, companyName);
+  // Work added to the visitor's own free page joins local browsing for this session.
+  const { profile, jobs } = useV2();
+  const mine = profile ? jobs.map((j) => pageJobToProject(j, profile.name)) : [];
+  const all = [...mine, ...PROJECTS];
+  const results = filterProjects(all, filters, (slug) => (slug === MY_SLUG ? profile?.name ?? "" : companyName(slug)));
 
   const [q, setQ] = useState(filters.q);
   const [city, setCity] = useState(filters.city);
@@ -81,7 +86,7 @@ export default function Discover() {
         <div className="v2-section-head">
           <h2 id="v2-projects-h" className="v2-h2">Recent projects</h2>
           <p className="v2-count" role="status">
-            {results.length} of {PROJECTS.length} projects
+            {results.length} of {all.length} projects
             {active && <> <button type="button" className="v2-link" onClick={reset}>Reset filters</button></>}
           </p>
         </div>
@@ -103,7 +108,7 @@ export default function Discover() {
             {results.map((p, i) => <ProjectCard key={p.slug} project={p} variant={GRID[i % GRID.length]} />)}
           </div>
         )}
-        <SampleNote>These are sample projects from fictional companies, made for this demo.</SampleNote>
+        <SampleNote>{mine.length > 0 ? "Work you added to your page is listed first and shows in this browser tab only. The other projects are samples from fictional companies." : "These are sample projects from fictional companies, made for this demo."}</SampleNote>
       </section>
 
       <section className="v2-band">

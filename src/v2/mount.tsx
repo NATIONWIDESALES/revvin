@@ -9,6 +9,7 @@ import Discover from "./pages/Discover";
 import ProjectDetail, { AdLanding } from "./pages/ProjectDetail";
 import CompanyProfile from "./pages/CompanyProfile";
 import Promote from "./pages/Promote";
+import AddJob from "./pages/AddJob";
 import CreateProfile from "./pages/CreateProfile";
 import Report from "./pages/Report";
 import NotFound from "./pages/NotFound";
@@ -25,7 +26,7 @@ export function markDocumentPrivate(doc: Document = document) {
 function Title() {
   const { pathname } = useLocation();
   useEffect(() => {
-    const name = pathname.includes("/promote") ? "For businesses" : pathname.includes("/report") ? "Sample report" : "Projects";
+    const name = pathname.includes("/companies/your-preview") ? "My page" : pathname.includes("/promote") ? "For businesses" : pathname.includes("/report") ? "Sample report" : "Projects";
     document.title = `${name} | REVVIN 2.0 demo`;
   }, [pathname]);
   return null;
@@ -57,6 +58,7 @@ export function V2App({ Router = BrowserRouter }: { Router?: typeof BrowserRoute
             <Route path={V2_BASE} element={<Shell />}>
               <Route index element={<Discover />} />
               <Route path="projects/:slug" element={<ProjectDetail />} />
+              <Route path="companies/your-preview/add-job" element={<AddJob />} />
               <Route path="companies/:slug" element={<CompanyProfile />} />
               <Route path="promote" element={<Promote />} />
               <Route path="promote/landing" element={<AdLanding />} />

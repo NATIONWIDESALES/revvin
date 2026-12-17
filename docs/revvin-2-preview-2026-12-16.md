@@ -45,3 +45,20 @@ The seven projects, the three companies (Arroyo Roofing, Palo Brea Roofworks, Oc
 
 - The site-wide Google tag in `index.html` still loads on the demo URL in its all-denied state, as it does on every page. The demo sends it no events. Removing it for the demo would mean editing the page shell.
 - State is memory only, so a reload or a direct link to a later step starts over.
+
+## Free page work, independent of ads (2026-12-17)
+
+Gap: on a free business page preview, "Add a job" led into Project Boost and only offered "Preview my ad".
+
+Change, in `src/v2` and `src/test/v2-preview.test.tsx` only:
+
+- New page `/v2-preview/companies/your-preview/add-job` (`pages/AddJob.tsx`): company and city prefilled from the page, own photo (kept on the device) or one of the seven sample photos (labeled "Sample photo" wherever it shows), title, roof type, type of work, city (list only, so no address can be typed), scope, two permissions. Street addresses in the title or scope are refused. Action: "Add to my page · Free".
+- Page work lives in its own in-memory list (`jobs` in `state.tsx`), separate from the ad draft, approvals and orders. Rules are pure functions in `logic.ts` (`validatePageJob`, `addPageJob`, `pageJobToProject`, `draftFromPageJob`).
+- Same job twice (double click, or the same words again) returns the first one. After adding, the form is replaced in history, so Back does not return to it.
+- My page shows only work its owner added. The earlier behaviour that showed an ad draft there when the company name matched was removed, so a sample job for another business cannot appear on it.
+- Added work opens as an unsponsored project page whose estimate request names that business only, and it joins browsing and search for the session.
+- "My page" appears in the header and footer once a page exists.
+- "Promote this job" is optional on each job. It copies that job's photo, text, company and city into the ad preview and clears approvals, so both must be given again.
+- Removing a job or resetting the page does not touch the ad draft or orders, and placing an order does not touch the page.
+
+Not changed: v1, the page shell, tracking, billing, backend, auth, data, the host gate.

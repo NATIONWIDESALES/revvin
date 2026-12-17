@@ -2,9 +2,12 @@ import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } fr
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { V2_BASE } from "./config";
 import { COMPANIES, type Project } from "./data";
-import { type EstimateErrors, type EstimateValues, validateEstimate } from "./logic";
+import { type EstimateErrors, type EstimateValues, MY_SLUG, validateEstimate } from "./logic";
+import { useV2 } from "./state";
 
 export const path = (rest = "") => `${V2_BASE}${rest}`;
+export const MY_PAGE = `/companies/${MY_SLUG}`;
+export const ADD_JOB = `${MY_PAGE}/add-job`;
 export const companyName = (slug: string) => COMPANIES.find((c) => c.slug === slug)?.name ?? "";
 
 export function DemoTag({ children = "Demo" }: { children?: ReactNode }) {
@@ -40,18 +43,19 @@ export function Photo({ src, alt, eager, className = "", label }: { src: string;
   );
 }
 
-export function ProjectCard({ project, variant = "" }: { project: Project; variant?: string }) {
-  const company = companyName(project.companySlug);
+export function ProjectCard({ project, variant = "", children }: { project: Project; variant?: string; children?: ReactNode }) {
+  const company = project.ownerName ?? companyName(project.companySlug);
   return (
     <article className={`v2-card ${variant}`}>
       <Link to={path(`/projects/${project.slug}`)} className="v2-card-photo" aria-label={`${project.title} ${project.city}`}>
         <Photo src={project.image} alt={project.alt} label={project.material} />
       </Link>
       <div className="v2-card-body">
-        <p className="v2-meta">{project.material}<span aria-hidden="true"> / </span>{project.city}</p>
+        <p className="v2-meta">{project.material}<span aria-hidden="true"> / </span>{project.city}{project.samplePhoto && <> <DemoTag>Sample photo</DemoTag></>}</p>
         <h3 className="v2-card-title"><Link to={path(`/projects/${project.slug}`)}>{project.title}</Link></h3>
-        <p className="v2-card-sub">{project.scope}. Completed {project.completed}.</p>
+        <p className="v2-card-sub">{project.scope}.{project.completed ? ` Completed ${project.completed}.` : ""}</p>
         <p className="v2-card-by">By <Link to={path(`/companies/${project.companySlug}`)}>{company}</Link></p>
+        {children}
       </div>
     </article>
   );
@@ -213,6 +217,7 @@ function ScrollTop() {
 }
 
 export function Shell() {
+  const { profile } = useV2();
   return (
     <div className="v2">
       <ScrollTop />
@@ -224,6 +229,7 @@ export function Shell() {
           <nav aria-label="Main" className="v2-nav">
             <NavLink to={path()} end>Browse projects</NavLink>
             <NavLink to={path("/promote")}>For businesses</NavLink>
+            {profile && <NavLink to={path(MY_PAGE)}>My page</NavLink>}
           </nav>
         </div>
       </header>
@@ -235,6 +241,7 @@ export function Shell() {
           <nav aria-label="Footer">
             <Link to={path()}>Browse projects</Link>
             <Link to={path("/promote")}>For businesses</Link>
+            {profile && <Link to={path(MY_PAGE)}>My page</Link>}
             <Link to={path("/report")}>Sample report</Link>
           </nav>
         </div>

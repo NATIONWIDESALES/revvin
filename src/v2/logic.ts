@@ -1,4 +1,4 @@
-import type { Project } from "./data";
+import { MATERIALS, SCOPES, type MaterialKey, type Project, type ScopeKey } from "./data";
 import { PRICE, MEDIA, SERVICE } from "./config";
 
 export interface Filters { q: string; city: string; material: string; scope: string }
@@ -130,3 +130,76 @@ export function reportTotals(s: ReportScenario) {
 }
 
 export const usd = (n: number) => `$${n.toLocaleString("en-US")}`;
+
+/** Slug of the free business page a visitor builds in this tab. */
+export const MY_SLUG = "your-preview";
+
+/** A finished job a business adds to its own free page. No ad, no order. */
+export interface PageJobInput {
+  title: string;
+  city: string;
+  materialKey: MaterialKey | "";
+  scopeKey: ScopeKey | "";
+  description: string;
+  photoUrl: string;
+  photoLabel: string;
+  samplePhoto: boolean;
+}
+export interface PageJob extends PageJobInput { id: string; addedAt: string }
+export interface PageJobPermissions { rights: boolean; homeowner: boolean }
+export type PageJobErrors = Partial<Record<"photo" | "title" | "materialKey" | "scopeKey" | "city" | "description" | "rights" | "homeowner", string>>;
+
+export const EMPTY_PAGE_JOB: PageJobInput = { title: "", city: "", materialKey: "", scopeKey: "", description: "", photoUrl: "", photoLabel: "", samplePhoto: false };
+
+export function validatePageJob(v: PageJobInput, p: PageJobPermissions): PageJobErrors {
+  const e: PageJobErrors = {};
+  if (!v.photoUrl) e.photo = "Add a photo of the finished job, or pick a sample photo.";
+  if (v.title.trim().length < 4) e.title = "Give the job a short title, such as Tile roof, new underlayment.";
+  else if (looksLikeStreetAddress(v.title)) e.title = "Remove the street address from the title.";
+  if (!v.materialKey) e.materialKey = "Choose the roof type.";
+  if (!v.scopeKey) e.scopeKey = "Choose the type of work.";
+  if (!v.city.trim()) e.city = "Choose the city where the work was done.";
+  else if (looksLikeStreetAddress(v.city)) e.city = "Use a city only. Do not enter the homeowner's street address.";
+  if (v.description.trim().length < 12) e.description = "Add one or two sentences on what was done.";
+  else if (looksLikeStreetAddress(v.description)) e.description = "Remove the street address. Describe the area broadly instead.";
+  if (!p.rights) e.rights = "Confirm you can show this job and use this photo.";
+  if (!p.homeowner) e.homeowner = "Confirm the homeowner agreed to this job being shown.";
+  return e;
+}
+
+/** Two entries with the same words describe the same job, whatever the photo. */
+export function pageJobKey(j: PageJobInput): string {
+  return JSON.stringify([j.title.trim().toLowerCase(), j.city.trim().toLowerCase(), j.materialKey, j.scopeKey, j.description.trim().toLowerCase()]);
+}
+
+/** Adding the same job twice returns the first one instead of a second card. */
+export function addPageJob(jobs: PageJob[], input: PageJobInput, now: Date): { jobs: PageJob[]; job: PageJob; duplicate: boolean } {
+  const key = pageJobKey(input);
+  const existing = jobs.find((j) => pageJobKey(j) === key);
+  if (existing) return { jobs, job: existing, duplicate: true };
+  const job: PageJob = {
+    ...input, title: input.title.trim(), city: input.city.trim(), description: input.description.trim(),
+    id: `${now.getTime().toString(36)}${jobs.length}`, addedAt: now.toISOString(),
+  };
+  return { jobs: [job, ...jobs], job, duplicate: false };
+}
+
+export const pageJobSlug = (job: PageJob) => `my-${job.id}`;
+
+/** The same shape as a sample project, so cards, search and the detail page can show it. */
+export function pageJobToProject(job: PageJob, ownerName: string): Project {
+  const material = MATERIALS.find((m) => m.key === job.materialKey);
+  const scope = SCOPES.find((s) => s.key === job.scopeKey);
+  return {
+    slug: pageJobSlug(job), title: job.title, companySlug: MY_SLUG, ownerName, city: job.city, area: job.city,
+    materialKey: (material?.key ?? "tile"), material: material?.label ?? "", scopeKey: (scope?.key ?? "repair"), scope: scope?.label ?? "",
+    duration: "", completed: "", completedISO: job.addedAt, image: job.photoUrl,
+    alt: job.samplePhoto ? `Sample photo used for ${job.title}` : `Photo for ${job.title}`,
+    summary: job.description, stayed: "", changed: "", why: "", samplePhoto: job.samplePhoto,
+  };
+}
+
+/** Promoting a page job starts an ad from that job's own photo, text, company and city. */
+export function draftFromPageJob(job: PageJob, company: string): Draft {
+  return { source: "own", company, work: job.title, city: job.city, scope: job.description, photoUrl: job.photoUrl, photoLabel: job.samplePhoto ? "Sample photo" : job.photoLabel };
+}

@@ -37,6 +37,9 @@ export interface Project {
   stayed: string;
   changed: string;
   why: string;
+  /** Set only for work a business added to its own preview page this session. */
+  ownerName?: string;
+  samplePhoto?: boolean;
 }
 
 export const MATERIALS: { key: MaterialKey; label: string }[] = [

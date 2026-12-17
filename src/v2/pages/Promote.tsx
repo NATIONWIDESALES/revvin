@@ -4,7 +4,7 @@ import { ACTIVE_DAYS, MEDIA, PRICE, SERVICE } from "../config";
 import { FEATURED, METRO_CITIES } from "../data";
 import { type Draft, type DraftErrors, EMPTY_DRAFT, approvalsValid, draftHash, usd, validateDraft } from "../logic";
 import { useV2 } from "../state";
-import { AdMockup, DemoTag, Field, Photo, SampleNote, companyName, describedBy, path } from "../ui";
+import { ADD_JOB, AdMockup, DemoTag, Field, MY_PAGE, Photo, SampleNote, companyName, describedBy, path } from "../ui";
 
 const EXAMPLE: Draft = {
   source: "example",
@@ -62,6 +62,7 @@ function Frame({ step, title, children }: { step: string; title: string; childre
 }
 
 function Intro({ go }: { go: (s: string) => void }) {
+  const { profile } = useV2();
   return (
     <>
       <section className="v2-promo">
@@ -92,11 +93,14 @@ function Intro({ go }: { go: (s: string) => void }) {
             <p className="v2-plan-price">$0</p>
             <ul className="v2-list">
               <li>Your own page with service area, services and finished projects</li>
+              <li>Add finished jobs yourself, with no ad needed</li>
               <li>Projects appear in local browsing and search</li>
               <li>Estimate requests go to you only</li>
               <li>No ads, no time limit</li>
             </ul>
-            <Link to={path("/promote/profile")} className="v2-btn v2-btn-ghost">Create a free business page</Link>
+            {profile
+              ? <Link to={path(MY_PAGE)} className="v2-btn v2-btn-ghost">Go to my page</Link>
+              : <Link to={path("/promote/profile")} className="v2-btn v2-btn-ghost">Create a free business page</Link>}
           </div>
           <div className="v2-plan v2-plan-boost">
             <p className="v2-label">Project Boost</p>
@@ -173,6 +177,11 @@ function JobStep({ go }: { go: (s: string) => void }) {
   const pErr = errors.photo || photoError;
 
   return (
+    <>
+    <p className="v2-notice v2-free-note">
+      <span><strong>Only want to show this work?</strong> Adding a job to your free business page costs nothing and needs no ad.</span>
+      <Link to={path(profile ? ADD_JOB : "/promote/profile")} className="v2-link">{profile ? "Add a job to my page · Free" : "Create a free business page"}</Link>
+    </p>
     <div className="v2-two">
       <div className="v2-example">
         <p className="v2-label">Fastest</p>
@@ -225,6 +234,7 @@ function JobStep({ go }: { go: (s: string) => void }) {
         </div>
       </form>
     </div>
+    </>
   );
 }
 

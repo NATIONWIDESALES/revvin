@@ -1,15 +1,25 @@
-import { useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { companyBySlug, projectsByCompany } from "../data";
+import { MY_SLUG, type PageJob, pageJobSlug, pageJobToProject } from "../logic";
 import { useV2 } from "../state";
-import { EstimateRequest, Photo, ProjectCard, SampleNote, path } from "../ui";
+import { ADD_JOB, EstimateRequest, ProjectCard, SampleNote, path } from "../ui";
 import NotFound from "./NotFound";
 
 export default function CompanyProfile() {
   const { slug } = useParams();
-  const { profile, draft, saveProfile } = useV2();
+  const { profile, jobs, justAdded, clearJustAdded, saveProfile, removeJob, promoteJob } = useV2();
+  const navigate = useNavigate();
   const [open, setOpen] = useState(false);
-  const mine = slug === "your-preview";
+  const mine = slug === MY_SLUG;
+  const arrival = justAdded;
+  const added = mine ? jobs.find((j) => j.id === arrival?.id) : undefined;
+  // The confirmation shows until the visitor leaves this page.
+  useEffect(() => clearJustAdded, [clearJustAdded]);
+  // Coming back from adding a job lands on the work, not the top of the page.
+  useEffect(() => { if (added) document.getElementById("v2-work")?.scrollIntoView?.({ block: "start" }); }, [added]);
+
+  const promote = (job: PageJob) => { promoteJob(job); navigate(path("/promote?step=preview")); };
   const fixture = companyBySlug(slug);
 
   if (mine && !profile) {
@@ -27,8 +37,9 @@ export default function CompanyProfile() {
   const c = mine
     ? { name: profile!.name, city: profile!.city, area: profile!.city, about: profile!.about, services: profile!.services }
     : fixture!;
+  // A preview page shows only the work its owner added here. Sample projects
+  // and ad drafts belong elsewhere and never appear on it.
   const projects = mine ? [] : projectsByCompany(fixture!.slug);
-  const showDraft = mine && draft && draft.company.trim().toLowerCase() === c.name.trim().toLowerCase();
 
   return (
     <article className="v2-profile">
@@ -50,8 +61,8 @@ export default function CompanyProfile() {
             <p><strong>Preview of your free business page.</strong> It exists only in this browser tab and is not public.</p>
             <p className="v2-actions">
               <Link to={path("/promote/profile")} className="v2-link">Edit page</Link>
-              <button type="button" className="v2-link" onClick={() => saveProfile(null)}>Reset</button>
-              <Link to={path("/promote?step=job")} className="v2-link">Promote a job</Link>
+              <Link to={path(ADD_JOB)} className="v2-link">Add a job</Link>
+              <button type="button" className="v2-link" onClick={() => saveProfile(null)}>Reset page</button>
             </p>
           </div>
         )}
@@ -67,26 +78,36 @@ export default function CompanyProfile() {
           </section>
         </div>
 
-        <section className="v2-section" aria-labelledby="v2-work">
-          <h2 id="v2-work" className="v2-h2">Completed projects</h2>
-          {projects.length > 0 && <div className="v2-grid v2-grid-even">{projects.map((p) => <ProjectCard key={p.slug} project={p} />)}</div>}
-          {showDraft && draft && (
-            <div className="v2-grid v2-grid-even">
-              <article className="v2-card">
-                <Link to={path("/promote/landing")} className="v2-card-photo" aria-label={draft.work}><Photo src={draft.photoUrl} alt={`Photo for ${draft.work}`} label="Your photo" /></Link>
-                <div className="v2-card-body">
-                  <p className="v2-meta">{draft.city}</p>
-                  <h3 className="v2-card-title"><Link to={path("/promote/landing")}>{draft.work}</Link></h3>
-                  <p className="v2-card-sub">{draft.scope}</p>
-                </div>
-              </article>
+        <section className="v2-section" id="v2-work-section" aria-labelledby="v2-work">
+          <div className="v2-work-head">
+            <h2 id="v2-work" className="v2-h2">Completed projects</h2>
+            {mine && jobs.length > 0 && <Link to={path(ADD_JOB)} className="v2-btn v2-btn-ghost">Add another job</Link>}
+          </div>
+          {added && (
+            <div className="v2-notice" role="status">
+              <p><strong>{arrival?.duplicate ? "That job is already on your page." : "Added to your page."}</strong> {arrival?.duplicate ? "A second copy was not created." : `"${added.title}" now shows here and in local browsing for this session. It was free and no ad was created.`}</p>
+              <p className="v2-actions"><Link to={path(`/projects/${pageJobSlug(added)}`)} className="v2-link">View the project page</Link></p>
             </div>
           )}
-          {projects.length === 0 && !showDraft && (
+          {projects.length > 0 && <div className="v2-grid v2-grid-even">{projects.map((p) => <ProjectCard key={p.slug} project={p} />)}</div>}
+          {mine && jobs.length > 0 && (
+            <div className="v2-grid v2-grid-even">
+              {jobs.map((job) => (
+                <ProjectCard key={job.id} project={pageJobToProject(job, c.name)}>
+                  <p className="v2-card-own">
+                    <button type="button" className="v2-link" onClick={() => promote(job)}>Promote this job</button>
+                    <button type="button" className="v2-link" aria-label={`Remove ${job.title}`} onClick={() => removeJob(job.id)}>Remove</button>
+                  </p>
+                </ProjectCard>
+              ))}
+            </div>
+          )}
+          {mine && jobs.length > 0 && <p className="v2-small v2-muted v2-photo-note">Promoting a job is optional. It opens a separate Project Boost ad preview and changes nothing on this page.</p>}
+          {projects.length === 0 && !(mine && jobs.length > 0) && (
             <div className="v2-empty">
               <h3 className="v2-h3">No projects yet.</h3>
-              <p className="v2-body">Add your last finished job and it appears here.</p>
-              <Link to={path("/promote?step=job")} className="v2-btn">Add a job</Link>
+              <p className="v2-body">{mine ? "Add your last finished job and it appears here. It is free and needs no ad." : "This company has not added any projects."}</p>
+              {mine && <Link to={path(ADD_JOB)} className="v2-btn">Add a job</Link>}
             </div>
           )}
         </section>

@@ -1,13 +1,14 @@
 import { useState } from "react";
-import { Link, Navigate, useParams, useSearchParams } from "react-router-dom";
-import { PROJECTS, companyBySlug, projectBySlug, projectsByCompany } from "../data";
+import { Link, Navigate, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { COMPANIES, PROJECTS, companyBySlug, projectBySlug, projectsByCompany } from "../data";
+import { pageJobSlug, pageJobToProject } from "../logic";
 import { useV2 } from "../state";
-import { EstimateRequest, Photo, ProjectCard, SampleNote, path } from "../ui";
+import { ADD_JOB, EstimateRequest, MY_PAGE, Photo, ProjectCard, SampleNote, path } from "../ui";
 import NotFound from "./NotFound";
 
 interface View {
   title: string; company: string; companyTo: string; city: string; area: string; material?: string; duration?: string; completed?: string;
-  scope: string; image: string; alt: string; summary: string; stayed?: string; changed?: string; why?: string;
+  scope: string; image: string; alt: string; summary: string; stayed?: string; changed?: string; why?: string; photoNote?: string;
 }
 
 function DetailBody({ v, sponsored, children, backTo, backLabel }: { v: View; sponsored: boolean; children?: React.ReactNode; backTo: string; backLabel: string }) {
@@ -27,6 +28,7 @@ function DetailBody({ v, sponsored, children, backTo, backLabel }: { v: View; sp
       </div>
       <div className="v2-wrap v2-detail-photo">
         <Photo src={v.image} alt={v.alt} eager label={v.material || "Job photo"} />
+        {v.photoNote && <p className="v2-photo-note">{v.photoNote}</p>}
       </div>
       <div className="v2-wrap v2-detail-grid">
         <dl className="v2-facts">
@@ -59,6 +61,7 @@ export default function ProjectDetail() {
   const { slug } = useParams();
   const [params] = useSearchParams();
   const project = projectBySlug(slug);
+  if (!project && slug?.startsWith("my-")) return <MyProject slug={slug} />;
   if (!project) return <NotFound />;
   const company = companyBySlug(project.companySlug)!;
   const sponsored = params.get("sponsored") === "1";
@@ -94,17 +97,68 @@ export default function ProjectDetail() {
   );
 }
 
+/** Work a business added to its own free page: unsponsored, and requests go to that business only. */
+function MyProject({ slug }: { slug: string }) {
+  const { profile, jobs, promoteJob } = useV2();
+  const navigate = useNavigate();
+  const job = jobs.find((j) => pageJobSlug(j) === slug);
+  if (!profile || !job) {
+    return (
+      <section className="v2-wrap v2-section v2-narrow">
+        <p className="v2-eyebrow">Free business page</p>
+        <h1 className="v2-display v2-display-sm">That project is gone.</h1>
+        <p className="v2-lede">Work added in this demo lives in one browser tab, so a reload or reset clears it.</p>
+        <p><Link to={path(profile ? MY_PAGE : "/promote/profile")} className="v2-btn">{profile ? "Back to my page" : "Create a free business page"}</Link></p>
+      </section>
+    );
+  }
+  const project = pageJobToProject(job, profile.name);
+  const others = jobs.filter((j) => j.id !== job.id).map((j) => pageJobToProject(j, profile.name));
+  return (
+    <DetailBody
+      key={slug}
+      sponsored={false}
+      backTo={path(MY_PAGE)}
+      backLabel="My page"
+      v={{
+        ...project, duration: undefined, completed: undefined, stayed: undefined, changed: undefined, why: undefined,
+        company: profile.name, companyTo: path(MY_PAGE),
+        photoNote: job.samplePhoto ? "Sample photo chosen for this demo. It is not a photo of this job." : undefined,
+      }}
+    >
+      <div className="v2-wrap">
+        <div className="v2-notice" role="note">
+          <p><strong>This is your project page, as a homeowner would see it.</strong> It is on your free page, not sponsored, and exists only in this browser tab.</p>
+          <p className="v2-actions">
+            <Link to={path(MY_PAGE)} className="v2-link">Back to my page</Link>
+            <Link to={path(ADD_JOB)} className="v2-link">Add another job</Link>
+            <button type="button" className="v2-link" onClick={() => { promoteJob(job); navigate(path("/promote?step=preview")); }}>Promote this job (optional)</button>
+          </p>
+        </div>
+        {others.length > 0 && (
+          <section className="v2-section" aria-labelledby="v2-more">
+            <h2 id="v2-more" className="v2-h2">More from {profile.name}</h2>
+            <div className="v2-grid v2-grid-even">{others.map((p) => <ProjectCard key={p.slug} project={p} />)}</div>
+          </section>
+        )}
+      </div>
+    </DetailBody>
+  );
+}
+
 /** The landing page behind "Learn more" on the ad built in this session. */
 export function AdLanding() {
   const { draft } = useV2();
   if (!draft) return <Navigate to={path("/promote?step=job")} replace />;
+  // An ad for a sample company links to that company, never to the visitor's own page.
+  const fixture = COMPANIES.find((c) => c.name === draft.company);
   return (
     <DetailBody
       sponsored
       backTo={path("/promote?step=preview")}
       backLabel="Back to my ad preview"
       v={{
-        title: draft.work, company: draft.company, companyTo: path("/companies/your-preview"), city: draft.city, area: draft.city,
+        title: draft.work, company: draft.company, companyTo: path(fixture ? `/companies/${fixture.slug}` : MY_PAGE), city: draft.city, area: draft.city,
         scope: draft.work, image: draft.photoUrl, alt: `Photo for ${draft.work}`, summary: draft.scope,
       }}
     >
