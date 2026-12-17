@@ -197,6 +197,7 @@ function ShareTools({ project, business }: { project: OwnerProject; business: Ow
       </div>
       <CopyBox label="Send with an estimate" rows={5} editable value={estimateCopy(business.name, project.latest.project_type, projectLink(origin, project.slug, "estimate"))} />
       <CopyBox label="Link for an ad you run yourself" value={projectLink(origin, project.slug, "own_ad")} />
+      <CopyBox label="Link for a past customer to pass on" value={projectLink(origin, project.slug, "referral")} />
     </div>
   );
 }
@@ -314,7 +315,7 @@ function Manage({ project, business }: { project: OwnerProject; business: OwnerB
                 {project.promotion?.status === "ended" && published && <p className="pl-small">The promotion ended. The free page stays up while permission is valid.</p>}
               </li>
             </ol>
-            {published && <details className="pl-more" open><summary>Share this project</summary><div className="pl-more-body"><ShareTools project={project} business={business} /></div></details>}
+            {published && <details className="pl-more" open id="share"><summary>Share this project</summary><div className="pl-more-body"><ShareTools project={project} business={business} /></div></details>}
             {project.takedown && <p className="pl-note" role="status">{project.takedown.scope === "all" ? "This project was taken down and is hidden everywhere we control. " : "Advertising permission was withdrawn. "}{takedownLine(project.takedown)}</p>}
             <details className="pl-more">
               <summary>Edit or take down</summary>

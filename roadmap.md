@@ -272,7 +272,7 @@
 
 ## REVVIN pilot (private, /pilot, draft only)
 - [x] Step 1 of 4: front doors (/pilot, /pilot/pros, /pilot/roofers/phoenix), sample work, project form, private preview, simulated claim, free page. Details: docs/pilot-front-door-2026-12-17.md. Not published, draft not accepted.
-- [ ] Steps 2 to 4: waiting on the owner's next briefs (extended sample work, payment in step 3).
 - [x] Step 2 of 4: server persistence in the draft's own test database, permissions per version and photo, private review and withdrawal links, public project and business pages, requests, inbox, tester panel. Details: docs/pilot-sharing-2026-12-17.md. Not published, draft not accepted.
 - [ ] Step 2 open question: request throttling (waits on the owner accepting an ad-hoc limit).
 - [x] Step 3 of 4: server offer catalogue, order ledger, campaign states, payment and ad simulators, refunds ledger, operator queue, guided test. Details: docs/pilot-paid-workflow-2026-12-17.md. Not published, draft not accepted.
+- [x] Step 4 of 4: contractor results, valid-request rules, step tracking, internal follow-ups, private pilot report with editable scenario, test guide with one-tap sample, release checklist. Details: docs/pilot-close-2026-12-17.md. Not published, draft not accepted. Launch is blocked by the items listed there.

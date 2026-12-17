@@ -3,7 +3,7 @@ import qrcode from "qrcode-generator";
 import { paths } from "../config";
 import type { RequestSource } from "./server";
 
-export const SOURCES: Record<RequestSource, string> = { page: "Project page", business_page: "Business page", share: "Share link", qr: "QR code", estimate: "Sent with an estimate", own_ad: "Contractor's own ad", sponsored: "REVVIN promotion" };
+export const SOURCES: Record<RequestSource, string> = { page: "Project page", business_page: "Business page", share: "Share link", qr: "QR code", estimate: "Sent with an estimate", own_ad: "Contractor's own ad", sponsored: "REVVIN promotion", referral: "Passed on by a customer" };
 export const isSource = (v: string | null): v is RequestSource => v !== null && Object.prototype.hasOwnProperty.call(SOURCES, v);
 
 /** A full address on this preview host. The source is one of a fixed list, never typed text. */
@@ -51,3 +51,8 @@ export const ORDER_STATES: Record<import("./server").OrderState, string> = {
 };
 export const REFUND_KINDS: Record<string, string> = { full_non_launch: "Full refund, not launched", full_rejection: "Full refund, ad rejected", partial_delivery: "Partial refund, stopped early", unused_media: "Unused ad budget" };
 export const activeDaysText = (seconds: number, days: number) => `${(Math.min(seconds, days * 86400) / 86400).toFixed(1)} of ${days} active days`;
+
+export const SOURCE_GROUPS: Record<import("./server").SourceGroup, string> = { paid: "REVVIN promotion", self_shared: "Shared by you (link, QR, estimate)", referral: "Passed on by a customer", own_ad: "Your own ad", independent: "Found on REVVIN" };
+export const REQUEST_CLASSES: Record<import("./server").RequestClass, string> = { valid: "Valid request", unreviewed: "Not checked yet", unanswered: "Unanswered", spam_or_invalid: "Spam or invalid", duplicate_30d: "Repeat within 30 days",
+  existing_opportunity: "Already an open opportunity", not_decision_maker: "Not the decision-maker", other_service: "Asked about other work" };
+export const EXIT_REASONS: [import("./server").ExitReason, string][] = [["price", "The price"], ["own_ads", "I run my own ads"], ["low_confidence", "Not sure it would work"], ["no_usable_job", "No job I can show"], ["permission_friction", "Getting the owner's permission"]];

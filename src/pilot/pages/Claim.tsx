@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { paths } from "../config";
+import { visitorId } from "../data/session";
 import { useDraft, useRepo, useSaveDraftToServer, useServer, useSession, useSwitchSession } from "../data/hooks";
 import { FIXTURES } from "../data/session";
 import { messageFor } from "../data/server";
@@ -39,6 +40,8 @@ export default function Claim() {
       if (!who) {
         who = await server.createBusiness(draft.businessName.trim(), draft.trade, draft.metro, [draft.area.trim()]);
         switchSession(who);
+        // Ties the new business to this browser's anonymous id, so its first source is known. A failure leaves the source unknown.
+        await server.acquisitionLink(who.token, visitorId()).catch(() => undefined);
         // A tester who chose the comparison offer keeps it through checkout. Only the tester role can set it.
         if ((await repo.getOffer()) === "A") await server.simAct(FIXTURES.tester, "assign_offer", who.business.id, "A");
       }

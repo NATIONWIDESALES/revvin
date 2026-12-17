@@ -7,7 +7,7 @@
 export type Screening = "not_submitted" | "pending_review" | "cleared_test" | "rejected";
 export type Scope = "free_publication" | "paid_promotion";
 export type RequestStatus = "received" | "contacted" | "qualified" | "estimate_scheduled" | "estimate_issued" | "won" | "lost" | "duplicate" | "invalid" | "unanswered";
-export type RequestSource = "page" | "business_page" | "share" | "qr" | "estimate" | "own_ad" | "sponsored";
+export type RequestSource = "page" | "business_page" | "share" | "qr" | "estimate" | "own_ad" | "sponsored" | "referral";
 export type ProviderStatus = "not_applicable" | "requested" | "failed" | "acknowledged" | "escalated";
 
 export interface AssetRef { id: string; kind: "after" | "before"; width: number; height: number }
@@ -35,8 +35,33 @@ export interface RevokeView { state: "open" | "not_found"; business?: string; pr
 export interface InboxRequest {
   id: string; reference: string; project_slug: string; project_type: string; source: RequestSource; name: string; postal_code: string; work_needed: string; timeframe: string;
   contact_method: "email" | "phone" | "text"; contact_value: string; status: RequestStatus; status_reason: string | null; estimate_day: string | null; created_at: string; updated_at: string;
+  validity: "unreviewed" | "valid" | "not_valid"; two_way: boolean | null; counts_as: RequestClass;
   notification: "pending" | "delivered" | "failed" | null; events: { status: RequestStatus; reason: string | null; at: string }[];
 }
+/** What a request counts as in results. Only "valid" is a valid request. */
+export type RequestClass = "valid" | "unreviewed" | "unanswered" | "spam_or_invalid" | "duplicate_30d" | "existing_opportunity" | "not_decision_maker" | "other_service";
+export interface QualifyAnswers { reachable: boolean | null; decisionMaker: boolean | null; serviceMatch: boolean | null; existingOpen: boolean | null; twoWay: boolean | null }
+export type SourceGroup = "paid" | "self_shared" | "referral" | "own_ad" | "independent";
+/** A contractor's results for one promotion. A null is a value nobody observed; it is shown as unknown, never as zero. */
+export interface ResultsView {
+  order_id: string; state: OrderState; project_id: string; project_slug: string; headline: string; business: string; sample: boolean; simulated: boolean; cutoff: string;
+  delivery_started_at: string | null; delivery_ended_at: string | null; active_seconds: number; active_days: number; area_label: string;
+  total_cents: number; media_cents: number; fee_cents: number; paid_cents: number; spend_cents: number | null; spend_confirmed_at: string | null;
+  credits_cents: number; refunds_settled_cents: number; refunds_pending_cents: number; net_cents: number;
+  impressions: number | null; landing_visits: number | null; phone_reveals: number | null;
+  paid: { forms: number; two_way: number; two_way_unknown: number; valid: number; unreviewed: number; unanswered: number; spam_or_invalid: number; duplicate_30d: number; existing_opportunity: number; not_decision_maker: number; other_service: number; estimates: number; won: number };
+  sources: { group: SourceGroup; visits: number | null; requests: number; valid: number }[];
+}
+export type Cohort = "cold" | "assisted" | "organic" | "unknown";
+export type CostKind = "contractor_traffic" | "failed_free_signups" | "sales_labour" | "free_servicing" | "overhead" | "service_cost" | "handling_minutes";
+export interface ReportOrder { id: string; state: OrderState; paid_cents: number; paid_at: string; processor_fee_cents: number | null; media_cents: number; fee_cents: number; spend_cents: number | null; refunds_settled_cents: number; refunds_open_cents: number; ended_at: string | null; delivered: boolean; valid_requests: number }
+export interface ReportBusiness { id: string; name: string; fixture: boolean; cohort: Cohort; acq_source: "unknown" | "paid" | "organic" | "referral"; sales_assisted: boolean; projects: number; orders: ReportOrder[] }
+export interface CostEntry { id: string; cohort: Cohort | "repeat"; kind: CostKind; amount_cents: number | null; minutes: number | null; is_example: boolean }
+export interface ReminderView { id: string; order_id: string; business: string; kind: "outcome_7" | "outcome_30" | "outcome_60" | "outcome_90" | "reorder_45"; due_at: string; done_at: string | null; outcome: "recorded" | "no_answer" | "declined" | null; due: boolean; sent: boolean; reordered: boolean | null }
+export interface PilotReport { scope: "test" | "live"; generated_at: string; funnel: Record<string, number>; exits: Record<string, number>; visitors: Record<string, number>; businesses: ReportBusiness[]; costs: CostEntry[]; reminders: ReminderView[] }
+export type BusinessStep = "landing" | "draft_started" | "usable_photo" | "preview_viewed" | "exit";
+export type ExitReason = "price" | "own_ads" | "low_confidence" | "no_usable_job" | "permission_friction";
+
 export interface TesterState {
   settings: Record<string, boolean>;
   businesses: { id: string; slug: string; name: string; identity_status: string; fixture: boolean }[];
@@ -78,6 +103,14 @@ export interface OpsState {
 }
 
 export interface PilotServer {
+  /** One step for an anonymous random visitor id. Fixed names and sources only; nothing a person typed. */
+  eventRecord(visitor: string, audience: "business" | "homeowner", name: BusinessStep | "form_started", source: string | null, slug: string | null, exitReason: ExitReason | null): Promise<void>;
+  acquisitionLink(token: string, visitor: string): Promise<{ source: string }>;
+  requestQualify(token: string, requestId: string, a: QualifyAnswers): Promise<{ validity: string; counts_as: RequestClass }>;
+  results(token: string, orderId: string): Promise<ResultsView>;
+  report(token: string, scope: "test" | "live"): Promise<PilotReport>;
+  reportAct(token: string, action: string, id: string | null, value: string | null): Promise<{ result: string }>;
+  reportSim(token: string, action: string, id: string | null, value: string | null): Promise<{ result: string }>;
   promotionReview(token: string, projectId: string): Promise<PromotionReview>;
   /** One explicit confirmation creates one order. The key makes a refresh or double tap return the same order. */
   orderStart(token: string, projectId: string, key: string, confirm: boolean, offer: ServerOffer): Promise<{ order_id: string; repeat: boolean }>;
@@ -169,6 +202,8 @@ const MESSAGES: Record<string, string> = {
   spend_unconfirmed: "The final ad spend is not confirmed yet, so this cannot be worked out.",
   alerts_open: "An alert on this promotion is still open. Confirm or dismiss it first.",
   refund_open: "A refund is still due or not yet settled.",
+  not_due: "That follow-up is not due yet.",
+  invalid_amount: "Enter a whole amount, without symbols.",
 };
 
 /** A plain sentence for a server refusal. Codes may carry a field after a colon. */
@@ -210,9 +245,17 @@ export function createHttpServer(baseUrl: string, publishableKey: string, fetche
       try { const j = await res.json() as { message?: string }; if (typeof j.message === "string" && /^[a-z_]+(:[a-z_]+)?$/.test(j.message)) code = j.message; else code = "server"; } catch { /* keep */ }
       throw new ServerError(code);
     }
-    return await res.json() as T;
+    const text = await res.text();
+    return (text ? JSON.parse(text) : null) as T;
   };
   return {
+    eventRecord: async (visitor, audience, name, source, slug, exitReason) => { await rpc("pilot_event_record", { p_visitor: visitor, p_audience: audience, p_name: name, p_source: source, p_slug: slug, p_exit_reason: exitReason }); },
+    acquisitionLink: (token, visitor) => rpc("pilot_acquisition_link", { p_token: token, p_visitor: visitor }),
+    requestQualify: (token, requestId, a) => rpc("pilot_request_qualify", { p_token: token, p_request_id: requestId, p_reachable: a.reachable, p_decision_maker: a.decisionMaker, p_service_match: a.serviceMatch, p_existing_open: a.existingOpen, p_two_way: a.twoWay }),
+    results: (token, orderId) => rpc("pilot_results", { p_token: token, p_order_id: orderId }),
+    report: (token, scope) => rpc("pilot_report", { p_token: token, p_scope: scope }),
+    reportAct: (token, action, id, value) => rpc("pilot_report_act", { p_token: token, p_action: action, p_id: id, p_value: value }),
+    reportSim: (token, action, id, value) => rpc("pilot_report_sim", { p_token: token, p_action: action, p_id: id, p_value: value }),
     promotionReview: (token, projectId) => rpc("pilot_promotion_review", { p_token: token, p_project_id: projectId }),
     orderStart: (token, projectId, key, confirm, offer) => rpc("pilot_order_start", { p_token: token, p_project_id: projectId, p_key: key, p_confirm: confirm, p_offer_id: offer.id, p_offer_version: offer.version, p_total_cents: offer.total_cents }),
     checkoutPay: (token, orderId) => rpc("pilot_checkout_pay", { p_token: token, p_order_id: orderId }),

@@ -1,5 +1,5 @@
 -- Review only. Not applied automatically. Removes what pilot step 4 added.
--- After running this, re-create pilot_submit_request from db/pilot/step2.sql.
+-- After running this, re-create pilot_submit_request and pilot_inbox from db/pilot/step2.sql.
 DROP TRIGGER IF EXISTS pilot_events_version ON public.pilot_project_versions;
 DROP TRIGGER IF EXISTS pilot_events_link ON public.pilot_links;
 DROP TRIGGER IF EXISTS pilot_events_permission ON public.pilot_permissions;

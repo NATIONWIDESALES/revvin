@@ -136,6 +136,7 @@ export default function Order() {
         {o.state === "delivering" && <button type="button" className="pl-btn pl-btn-quiet" onClick={() => void ask("pause")} disabled={busy}>Pause</button>}
         {["paid", "in_review", "scheduled", "delivering", "paused"].includes(o.state) && <button type="button" className="pl-btn pl-btn-danger" onClick={() => void ask("stop")} disabled={busy}>Stop promotion</button>}
       </p>
+      {(o.payment?.charges ?? 0) > 0 && <p><Link to={paths.results(o.id)} className="pl-link">See results for this promotion</Link></p>}
       <Sums o={o} />
       {o.campaign && (
         <div className="pl-stack">

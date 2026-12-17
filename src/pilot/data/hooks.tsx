@@ -4,6 +4,7 @@ import type { PilotRepository } from "./repository";
 import { OFFERS } from "./offers";
 import type { OwnerSession, PhotoUpload, PilotServer, ProjectFields, VersionView } from "./server";
 import { getSession, setSession, subscribeSession } from "./session";
+import { visitorId } from "./session";
 import type { ProjectDraft } from "./types";
 
 const Ctx = createContext<PilotRepository | null>(null);
@@ -136,5 +137,15 @@ export function useSaveDraft() {
   return async (draft: import("./types").ProjectDraft) => {
     qc.setQueryData([KEY, "draft"], draft);
     await repo.saveDraft(draft);
+  };
+}
+
+/** Counts a step for this browser's anonymous id. A failed count never blocks the person, and nothing typed is ever sent. */
+export function useTrack() {
+  const server = useServer();
+  return {
+    business: (name: Exclude<import("./server").BusinessStep, "exit">, source: string | null = null) => { void server.eventRecord(visitorId(), "business", name, source, null, null).catch(() => undefined); },
+    homeowner: (name: "landing" | "form_started", slug: string, source: string) => { void server.eventRecord(visitorId(), "homeowner", name, source, slug, null).catch(() => undefined); },
+    exit: (reason: import("./server").ExitReason) => server.eventRecord(visitorId(), "business", "exit", null, null, reason),
   };
 }

@@ -2,35 +2,15 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { paths } from "../config";
-import { TILE_SAMPLE } from "../data/catalog";
 import { useServer, useSwitchSession } from "../data/hooks";
 import { formatUsd } from "../data/offers";
-import { blobFromAsset, processPhoto } from "../data/photo";
-import { messageFor, type OrderView, type PilotServer } from "../data/server";
+import { advance, buildExample } from "../data/samplePath";
+import { messageFor, type OrderView } from "../data/server";
 import { FIXTURES } from "../data/session";
 import { activeDaysText, ORDER_STATES } from "../data/share";
 import { usePageTitle } from "../ui";
 
 const T = FIXTURES.tester, OP = FIXTURES.operator, OWNER = FIXTURES.owners[0];
-const lastMonth = () => { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - 1); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`; };
-
-async function buildExample(server: PilotServer): Promise<string> {
-  const file = await blobFromAsset(TILE_SAMPLE.hero.src);
-  const derivative = await processPhoto(new File([file], "sample.jpg", { type: file.type || "image/jpeg" }));
-  const saved = await server.saveProject(OWNER.token, null, {
-    trade: "roofing", metro: "greater-phoenix", area_label: "North Phoenix", postal_code: "85032", project_type: "Tile roof underlayment replacement (fictional example)",
-    problem: "Rain got in under the original clay tiles.", work: "We lifted the original clay tiles, replaced the worn underlayment and reset the same tiles.", kept: "The original clay tiles.",
-    duration_days: "3", completed_month: lastMonth(), materials: "",
-  }, [{ kind: "after", derivative, original: derivative }]);
-  await server.attest(OWNER.token, saved.version_id, { authority: true, photo_rights: true, street_numbers: "not_visible", faces: "not_visible", plates: "not_visible", personal_info: "not_visible" });
-  await server.testerAct(T, "screen", saved.version_id, "cleared_test");
-  const link = await server.createReviewLink(OWNER.token, saved.version_id, 72);
-  const opened = await server.reviewOpen(link.token);
-  await server.reviewDecide(link.token, { name: "Pat Example (fictional)", assetIds: (opened.images ?? []).map((i) => i.id), free: true, paid: true, locationLabel: "North Phoenix", rightsSource: "contractor_took_photos_with_my_permission", confirm: true });
-  await server.setPublish(OWNER.token, saved.project_id, true);
-  return saved.project_id;
-}
-
 /** The next step of the clean path, for whoever would normally do it. */
 export function nextStep(o: OrderView | null): { who: string; label: string } | null {
   if (!o) return { who: "Owner", label: "Confirm and start checkout" };
@@ -83,40 +63,7 @@ export default function PromoTest() {
   const sim = (label: string, action: string, value: string | null = null, id: string | null = o?.id ?? null) => run(label, () => server.simAct(T, action, id, value));
   const ops = (label: string, action: string, id: string | null = o?.id ?? null) => run(label, () => server.opsAct(OP, action, id, null));
   const step = d?.project && o?.state !== "reconciled" ? nextStep(o) : null;
-  const doNext = () => run(step?.label ?? "Step", async () => {
-    if (!d?.project) return;
-    if (!o || o.state === "reconciled") {
-      const review = await server.promotionReview(OWNER.token, d.project.id);
-      return server.orderStart(OWNER.token, d.project.id, crypto.randomUUID(), true, review.offer);
-    }
-    switch (o.state) {
-      case "payment_pending": return o.payment?.status === "processing" ? server.simAct(T, "deliver_webhooks", o.id, null) : server.checkoutPay(OWNER.token, o.id);
-      case "eligible": await server.orderRetry(OWNER.token, o.id, crypto.randomUUID(), true); return server.checkoutPay(OWNER.token, o.id);
-      case "paid": return server.opsAct(OP, "launch", o.id, null);
-      case "in_review": return server.simAct(T, "review_approve", o.id, null);
-      case "scheduled": return server.simAct(T, "start_delivery", o.id, null);
-      case "delivering":
-        if ((o.campaign?.landing_visits ?? 0) === 0) return server.sponsoredVisit(d.project.slug);
-        await server.simAct(T, "advance", o.id, "168");
-        return server.simAct(T, "report", o.id, "31000:fresh");
-      case "pause_requested": {
-        const r = await server.simAct(T, "ack", o.id, null);
-        if (r.result === "ok") await server.simAct(T, "report", o.id, `${o.campaign?.spend_cents ?? 0}:fresh`).catch(() => undefined);
-        return r;
-      }
-      case "paused": await server.simAct(T, "report", o.id, `${o.campaign?.spend_cents ?? 0}:fresh`); return server.opsAct(OP, "resume", o.id, null);
-      default: {
-        const r = o.refunds.find((x) => x.status !== "settled");
-        if (r) return r.status === "due" ? server.opsAct(OP, "refund_submit", r.id, null) : server.simAct(T, "settle_refund", r.id, null);
-        if (o.refunds.length === 0 && (o.payment?.charges ?? 0) > 0) {
-          if (o.campaign) await server.simAct(T, "report", o.id, `${o.campaign.spend_cents}:fresh`);
-          const c = await server.opsAct(OP, "refund_compute", o.id, null);
-          if (c.result === "due") return c;
-        }
-        return server.opsAct(OP, "reconcile", o.id, null);
-      }
-    }
-  });
+  const doNext = () => run(step?.label ?? "Step", async () => (d?.project ? advance(server, d.project, o) : undefined));
   const quarter = o ? Math.ceil(o.media_cents / 4) : 0;
   return (
     <section className="pl-section"><div className="pl-wrap pl-narrow pl-stack-lg" style={{ maxWidth: 860 }}>
@@ -124,7 +71,7 @@ export default function PromoTest() {
         <p className="pl-kicker">Testers only</p>
         <h1 className="pl-h1">Paid promotion test</h1>
         <p className="pl-muted">One fictional Phoenix roofing job, taken through the paid path. Every step uses the same server rules as the real screens. The payment processor, the ad provider and the clock are simulated. No money moves and no ad runs.</p>
-        <p className="pl-actions" style={{ gap: "0 20px" }}><Link to={paths.ops()} className="pl-link">Operator queue</Link><Link to={paths.tester()} className="pl-link">Tester panel</Link></p>
+        <p className="pl-actions" style={{ gap: "0 20px" }}><Link to={paths.guide()} className="pl-link">Pilot test guide</Link><Link to={paths.ops()} className="pl-link">Operator queue</Link><Link to={paths.tester()} className="pl-link">Tester panel</Link><Link to={paths.report()} className="pl-link">Pilot report</Link></p>
       </div>
       {failure && <p className="pl-error" role="alert">{failure}</p>}
       {state.error && <p className="pl-error" role="alert">The test could not load. {messageFor(state.error)}</p>}
@@ -158,6 +105,7 @@ export default function PromoTest() {
             <p className="pl-actions" style={{ gap: "0 20px" }}>
               <Link to={paths.review(d.project.id)} className="pl-link">Owner: Review promotion</Link>
               {o && <Link to={paths.order(o.id)} className="pl-link">Owner: promotion status</Link>}
+              {o && <Link to={paths.results(o.id)} className="pl-link">Owner: results</Link>}
               <Link to={`${paths.workDetail(d.project.slug)}?src=sponsored`} className="pl-link">Homeowner: sponsored visit</Link>
             </p>
             <p className="pl-small pl-muted">The owner links work after "Act as the owner".</p>
@@ -189,6 +137,12 @@ export default function PromoTest() {
               <button type="button" className="pl-btn pl-btn-sm pl-btn-quiet" disabled={busy} onClick={() => void sim("Overspend", "report", `${o.media_cents + 1}:fresh`)}>Spend over the budget</button>
               <button type="button" className="pl-btn pl-btn-sm pl-btn-quiet" disabled={busy} onClick={() => void sim("Two days, no spend", "advance", "49").then(() => sim("No spend", "report", "0:fresh"))}>Two days with no spend</button>
               <button type="button" className="pl-btn pl-btn-sm pl-btn-quiet" disabled={busy} onClick={() => void sim("One active day", "advance", "24")}>Advance one active day</button>
+            </p>
+            <p className="pl-legend">Reporting</p>
+            <p className="pl-btn-row">
+              <button type="button" className="pl-btn pl-btn-sm pl-btn-quiet" disabled={busy} onClick={() => void run("Impressions reported", () => server.reportSim(T, "impressions", o.id, "4200"))}>Provider reports 4,200 impressions</button>
+              <button type="button" className="pl-btn pl-btn-sm pl-btn-quiet" disabled={busy} onClick={() => void run("Calendar moved 46 days", () => server.reportSim(T, "age_reminders", o.id, "46"))}>Move 46 days past the end of delivery</button>
+              <button type="button" className="pl-btn pl-btn-sm pl-btn-quiet" disabled={busy} onClick={() => void run("Marked as arriving from a contractor ad", () => server.reportSim(T, "acq_source", OWNER.business.id, "paid"))}>Business arrived from a contractor ad</button>
             </p>
             <p className="pl-legend">Account</p>
             <p className="pl-btn-row">

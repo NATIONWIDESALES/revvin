@@ -7,7 +7,7 @@ import { formatUsd } from "../data/offers";
 import { messageFor, type CheckKey, type PromoCheck, type ServerOffer } from "../data/server";
 import { ORDER_STATES } from "../data/share";
 import { isValidDraft } from "../data/validation";
-import { SponsoredAd, usePageTitle } from "../ui";
+import { ExitReason, SponsoredAd, usePageTitle } from "../ui";
 import Coverage from "./Coverage";
 
 const CHECKS: Record<CheckKey, [string, string]> = {
@@ -143,6 +143,7 @@ export default function Review() {
                 {failure && <p className="pl-error" role="alert">{failure}</p>}
                 <p className="pl-actions"><button type="button" className="pl-btn pl-btn-primary" onClick={() => void start()} disabled={busy || !agree || !r.eligible}>Continue to test checkout</button></p>
                 <p className="pl-small pl-muted">The next step is a payment simulator. No card is asked for and no money moves.</p>
+                <ExitReason />
               </>
             )}
           </div>

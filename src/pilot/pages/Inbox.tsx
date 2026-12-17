@@ -4,6 +4,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { paths } from "../config";
 import { useServer, useSession } from "../data/hooks";
 import { messageFor, type InboxRequest, type RequestStatus } from "../data/server";
+import { REQUEST_CLASSES } from "../data/share";
 import { postalArea, SOURCES, STATUSES, statusName, TIMEFRAMES } from "../data/share";
 import { usePageTitle } from "../ui";
 
@@ -23,6 +24,17 @@ function Item({ r, onSaved }: { r: InboxRequest; onSaved: () => Promise<unknown>
     try { await server.requestUpdate(session.token, r.id, status, reason, day || null); await onSaved(); }
     catch (err) { setFailure(messageFor(err)); } finally { setBusy(false); }
   };
+  const [q, setQ] = useState({ reachable: "", decisionMaker: "", serviceMatch: "", existingOpen: "", twoWay: "" });
+  const tri = (v: string) => (v === "yes" ? true : v === "no" ? false : null);
+  const qualify = async () => {
+    setBusy(true); setFailure("");
+    try { await server.requestQualify(session.token, r.id, { reachable: tri(q.reachable), decisionMaker: tri(q.decisionMaker), serviceMatch: tri(q.serviceMatch), existingOpen: tri(q.existingOpen), twoWay: tri(q.twoWay) }); await onSaved(); }
+    catch (err) { setFailure(messageFor(err)); } finally { setBusy(false); }
+  };
+  const ask = (k: keyof typeof q, label: string) => (
+    <div className="pl-field"><label htmlFor={`${k}-${r.id}`}>{label}</label>
+      <select id={`${k}-${r.id}`} className="pl-select" value={q[k]} onChange={(e) => setQ({ ...q, [k]: e.target.value })}><option value="">Not known</option><option value="yes">Yes</option><option value="no">No</option></select></div>
+  );
   const changed = status !== r.status || reason !== (r.status_reason ?? "") || day !== (r.estimate_day ?? "");
   return (
     <li>
@@ -31,6 +43,19 @@ function Item({ r, onSaved }: { r: InboxRequest; onSaved: () => Promise<unknown>
       <p>{r.work_needed}</p>
       <div className="pl-meta"><span><b>When</b> {TIMEFRAMES.find(([k]) => k === r.timeframe)?.[1]}</span><span><b>{r.contact_method === "email" ? "Email" : r.contact_method === "phone" ? "Call" : "Text"}</b> {r.contact_value}</span>{r.estimate_day && <span><b>Estimate day</b> {r.estimate_day}</span>}{r.status_reason && <span><b>Reason</b> {r.status_reason}</span>}</div>
       <p className="pl-small pl-muted">{r.notification === "delivered" ? "Notice delivered to the test inbox." : r.notification === "failed" ? "The notice failed and will be retried. The request itself is saved." : "No notice was sent for this one."}</p>
+      <p className="pl-small"><b>Counts as:</b> {REQUEST_CLASSES[r.counts_as]}{r.two_way === null ? "" : r.two_way ? ". Two-way conversation recorded." : ". No two-way conversation."}</p>
+      <details className="pl-more">
+        <summary>Was this a valid request?</summary>
+        <div className="pl-more-body">
+          <p className="pl-small pl-muted">A request is valid when you reached a decision-maker who allowed contact about this kind of work, and you were not already quoting them. Spam and repeats within 30 days are left out automatically. Leave an answer at Not known if you do not know.</p>
+          {ask("reachable", "Did you reach them?")}
+          {ask("decisionMaker", "Were they the decision-maker?")}
+          {ask("serviceMatch", "Was it about this kind of work?")}
+          {ask("existingOpen", "Were you already quoting them?")}
+          {ask("twoWay", "Did you have a two-way conversation?")}
+          <p><button type="button" className="pl-btn pl-btn-quiet" onClick={() => void qualify()} disabled={busy}>Save answers</button></p>
+        </div>
+      </details>
       <details className="pl-more">
         <summary>Update status</summary>
         <div className="pl-more-body">

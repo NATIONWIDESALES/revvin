@@ -3,7 +3,9 @@ import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-do
 import type { Project } from "@/v2/data/types";
 import { paths } from "./config";
 import { companyOf, placeOf, tradeName, type PageModel } from "./data/catalog";
-import { useAccount, useOffer, useRefresh, useRepo, useServer, useSession, useSwitchSession } from "./data/hooks";
+import { useAccount, useOffer, useRefresh, useRepo, useServer, useSession, useSwitchSession, useTrack } from "./data/hooks";
+import type { ExitReason as ExitReasonKey } from "./data/server";
+import { EXIT_REASONS } from "./data/share";
 import { FIXTURES } from "./data/session";
 import type { AdModel } from "./data/model";
 import { formatUsd, type Offer } from "./data/offers";
@@ -32,6 +34,7 @@ function TesterTools() {
       <summary>Tester tools</summary>
       <div className="pl-tools-body">
         <nav className="pl-tools-links" aria-label="Pilot pages">
+          <Link to={paths.guide()}>Pilot test guide</Link>
           <Link to={paths.home()}>Homeowner front door</Link>
           <Link to={paths.work()}>Sample work</Link>
           <Link to={paths.pros()}>Business front door</Link>
@@ -42,6 +45,7 @@ function TesterTools() {
           <Link to={paths.inbox()}>Inbox</Link>
           <Link to={paths.tester()}>Tester panel</Link>
           <Link to={paths.promoTest()}>Paid promotion test</Link>
+          <Link to={paths.report()}>Pilot report</Link>
           <Link to={paths.ops()}>Operator queue</Link>
         </nav>
         <fieldset>
@@ -77,10 +81,38 @@ export function Shell() {
       <footer className="pl-footer">
         <div className="pl-wrap pl-footer-in">
           <p style={{ maxWidth: "62ch" }}>This pilot is private. Sample companies are invented and sample photos were made for the pilot. Real pages will show approved contractor work only.</p>
+          <p className="pl-small"><Link to={paths.guide()} className="pl-link">Pilot test guide</Link></p>
           <TesterTools />
         </div>
       </footer>
     </div>
+  );
+}
+
+/** An optional reason for not going ahead. One of five fixed answers; nothing typed is collected. */
+export function ExitReason() {
+  const track = useTrack();
+  const [choice, setChoice] = useState<ExitReasonKey | "">("");
+  const [state, setState] = useState<"idle" | "busy" | "saved" | "failed">("idle");
+  const send = async () => {
+    if (!choice || state === "busy") return;
+    setState("busy");
+    try { await track.exit(choice); setState("saved"); } catch { setState("failed"); }
+  };
+  return (
+    <details className="pl-more">
+      <summary>Not going ahead? Tell us why (optional)</summary>
+      <div className="pl-more-body">
+        <fieldset className="pl-fieldset">
+          <legend>What is holding you back?</legend>
+          <div className="pl-choice" style={{ display: "grid" }}>
+            {EXIT_REASONS.map(([k, l]) => <label key={k}><input type="radio" name="pl-exit" checked={choice === k} onChange={() => { setChoice(k); setState("idle"); }} /> {l}</label>)}
+          </div>
+        </fieldset>
+        <p className="pl-actions"><button type="button" className="pl-btn pl-btn-quiet" onClick={() => void send()} disabled={!choice || state === "busy" || state === "saved"}>Send answer</button></p>
+        <p className="pl-small" role="status">{state === "saved" ? "Thank you. Your answer was recorded without your name or any contact details." : state === "failed" ? "That did not send. Nothing was recorded. Try again." : ""}</p>
+      </div>
+    </details>
   );
 }
 

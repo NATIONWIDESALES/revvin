@@ -46,4 +46,7 @@ export const paths = {
   ops: () => `${PILOT_ROOT}/ops`,
   checkout: (orderId: string) => `${PILOT_ROOT}/checkout/${orderId}`,
   order: (orderId: string) => `${PILOT_ROOT}/orders/${orderId}`,
+  results: (orderId: string) => `${PILOT_ROOT}/results/${orderId}`,
+  report: () => `${PILOT_ROOT}/report`,
+  guide: () => `${PILOT_ROOT}/guide`,
 };

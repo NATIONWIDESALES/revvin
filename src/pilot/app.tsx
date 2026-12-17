@@ -23,6 +23,9 @@ import Tester from "./pages/Tester";
 import Order, { Checkout } from "./pages/Order";
 import Ops from "./pages/Ops";
 import PromoTest from "./pages/PromoTest";
+import Results from "./pages/Results";
+import Report from "./pages/Report";
+import Guide from "./pages/Guide";
 import NotFound from "./pages/NotFound";
 
 class Boundary extends Component<{ children: ReactNode }, { failed: boolean }> {
@@ -81,6 +84,9 @@ export default function PilotRoot({ Router = BrowserRouter, repository, server }
                 <Route path="ops" element={<Ops />} />
                 <Route path="checkout/:id" element={<Checkout />} />
                 <Route path="orders/:id" element={<Order />} />
+                <Route path="results/:order" element={<Results />} />
+                <Route path="report" element={<Report />} />
+                <Route path="guide" element={<Guide />} />
                 <Route path="*" element={<NotFound />} />
               </Route>
               <Route path="*" element={<div className="pl"><NotFound /></div>} />

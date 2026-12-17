@@ -3003,6 +3003,8 @@ export type Database = {
       }
       pilot_businesses: {
         Row: {
+          acq_source: string
+          acq_visitor: string | null
           created_at: string
           fixture: boolean
           id: string
@@ -3011,11 +3013,14 @@ export type Database = {
           metro: string
           name: string
           partner_attribution: string
+          sales_assisted: boolean
           service_areas: string[]
           slug: string
           trade: string
         }
         Insert: {
+          acq_source?: string
+          acq_visitor?: string | null
           created_at?: string
           fixture?: boolean
           id?: string
@@ -3024,11 +3029,14 @@ export type Database = {
           metro: string
           name: string
           partner_attribution?: string
+          sales_assisted?: boolean
           service_areas?: string[]
           slug: string
           trade: string
         }
         Update: {
+          acq_source?: string
+          acq_visitor?: string | null
           created_at?: string
           fixture?: boolean
           id?: string
@@ -3037,6 +3045,7 @@ export type Database = {
           metro?: string
           name?: string
           partner_attribution?: string
+          sales_assisted?: boolean
           service_areas?: string[]
           slug?: string
           trade?: string
@@ -3046,6 +3055,8 @@ export type Database = {
       pilot_campaigns: {
         Row: {
           created_at: string
+          impressions: number | null
+          impressions_at: string | null
           landing_visits: number
           order_id: string
           provider_ref: string
@@ -3054,6 +3065,8 @@ export type Database = {
         }
         Insert: {
           created_at?: string
+          impressions?: number | null
+          impressions_at?: string | null
           landing_visits?: number
           order_id: string
           provider_ref: string
@@ -3062,6 +3075,8 @@ export type Database = {
         }
         Update: {
           created_at?: string
+          impressions?: number | null
+          impressions_at?: string | null
           landing_visits?: number
           order_id?: string
           provider_ref?: string
@@ -3074,6 +3089,112 @@ export type Database = {
             columns: ["order_id"]
             isOneToOne: true
             referencedRelation: "pilot_orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      pilot_cost_entries: {
+        Row: {
+          amount_cents: number | null
+          cohort: string
+          created_at: string
+          id: string
+          is_example: boolean
+          kind: string
+          minutes: number | null
+        }
+        Insert: {
+          amount_cents?: number | null
+          cohort: string
+          created_at?: string
+          id?: string
+          is_example: boolean
+          kind: string
+          minutes?: number | null
+        }
+        Update: {
+          amount_cents?: number | null
+          cohort?: string
+          created_at?: string
+          id?: string
+          is_example?: boolean
+          kind?: string
+          minutes?: number | null
+        }
+        Relationships: []
+      }
+      pilot_events: {
+        Row: {
+          at: string
+          audience: string
+          business_id: string | null
+          campaign_ref: string | null
+          dedupe_key: string
+          exit_reason: string | null
+          id: number
+          name: string
+          offer_id: string | null
+          offer_version: number | null
+          order_id: string | null
+          project_id: string | null
+          source: string | null
+          test: boolean
+          visitor_id: string | null
+        }
+        Insert: {
+          at?: string
+          audience: string
+          business_id?: string | null
+          campaign_ref?: string | null
+          dedupe_key: string
+          exit_reason?: string | null
+          id?: never
+          name: string
+          offer_id?: string | null
+          offer_version?: number | null
+          order_id?: string | null
+          project_id?: string | null
+          source?: string | null
+          test?: boolean
+          visitor_id?: string | null
+        }
+        Update: {
+          at?: string
+          audience?: string
+          business_id?: string | null
+          campaign_ref?: string | null
+          dedupe_key?: string
+          exit_reason?: string | null
+          id?: never
+          name?: string
+          offer_id?: string | null
+          offer_version?: number | null
+          order_id?: string | null
+          project_id?: string | null
+          source?: string | null
+          test?: boolean
+          visitor_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pilot_events_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "pilot_businesses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pilot_events_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "pilot_orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pilot_events_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "pilot_projects"
             referencedColumns: ["id"]
           },
         ]
@@ -3993,6 +4114,47 @@ export type Database = {
           },
         ]
       }
+      pilot_reminders: {
+        Row: {
+          created_at: string
+          done_at: string | null
+          due_at: string
+          id: string
+          kind: string
+          order_id: string
+          outcome: string | null
+          sent: boolean
+        }
+        Insert: {
+          created_at?: string
+          done_at?: string | null
+          due_at: string
+          id?: string
+          kind: string
+          order_id: string
+          outcome?: string | null
+          sent?: boolean
+        }
+        Update: {
+          created_at?: string
+          done_at?: string | null
+          due_at?: string
+          id?: string
+          kind?: string
+          order_id?: string
+          outcome?: string | null
+          sent?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pilot_reminders_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "pilot_orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       pilot_request_events: {
         Row: {
           at: string
@@ -4044,7 +4206,11 @@ export type Database = {
           status: string
           status_reason: string | null
           timeframe: string
+          two_way: boolean | null
           updated_at: string
+          validity: string
+          validity_at: string | null
+          validity_reason: string | null
           version_id: string
           work_needed: string
         }
@@ -4066,7 +4232,11 @@ export type Database = {
           status: string
           status_reason?: string | null
           timeframe: string
+          two_way?: boolean | null
           updated_at?: string
+          validity?: string
+          validity_at?: string | null
+          validity_reason?: string | null
           version_id: string
           work_needed: string
         }
@@ -4088,7 +4258,11 @@ export type Database = {
           status?: string
           status_reason?: string | null
           timeframe?: string
+          two_way?: boolean | null
           updated_at?: string
+          validity?: string
+          validity_at?: string | null
+          validity_reason?: string | null
           version_id?: string
           work_needed?: string
         }
@@ -7020,6 +7194,10 @@ export type Database = {
         }
         Returns: number
       }
+      pilot_acquisition_link: {
+        Args: { p_token: string; p_visitor: string }
+        Returns: Json
+      }
       pilot_actor: {
         Args: { p_token: string }
         Returns: {
@@ -7061,6 +7239,10 @@ export type Database = {
         Returns: Json
       }
       pilot_checks_ok: { Args: { p_checks: Json }; Returns: boolean }
+      pilot_cohort: {
+        Args: { b: Database["public"]["Tables"]["pilot_businesses"]["Row"] }
+        Returns: string
+      }
       pilot_create_business: {
         Args: {
           p_metro: string
@@ -7083,6 +7265,29 @@ export type Database = {
           p_scope: string
         }
         Returns: string
+      }
+      pilot_ev: {
+        Args: {
+          p_audience: string
+          p_business: string
+          p_key: string
+          p_name: string
+          p_order: string
+          p_project: string
+          p_source: string
+        }
+        Returns: undefined
+      }
+      pilot_event_record: {
+        Args: {
+          p_audience: string
+          p_exit_reason: string
+          p_name: string
+          p_slug: string
+          p_source: string
+          p_visitor: string
+        }
+        Returns: undefined
       }
       pilot_flag: { Args: { p_key: string }; Returns: boolean }
       pilot_guard: { Args: never; Returns: undefined }
@@ -7247,6 +7452,48 @@ export type Database = {
         Args: { p_order: string; p_spent: number }
         Returns: undefined
       }
+      pilot_report: {
+        Args: { p_scope: string; p_token: string }
+        Returns: Json
+      }
+      pilot_report_act: {
+        Args: {
+          p_action: string
+          p_id: string
+          p_token: string
+          p_value: string
+        }
+        Returns: Json
+      }
+      pilot_report_sim: {
+        Args: {
+          p_action: string
+          p_id: string
+          p_token: string
+          p_value: string
+        }
+        Returns: Json
+      }
+      pilot_request_class: {
+        Args: { r: Database["public"]["Tables"]["pilot_requests"]["Row"] }
+        Returns: string
+      }
+      pilot_request_order: {
+        Args: { r: Database["public"]["Tables"]["pilot_requests"]["Row"] }
+        Returns: string
+      }
+      pilot_request_qualify: {
+        Args: {
+          p_decision_maker: boolean
+          p_existing_open: boolean
+          p_reachable: boolean
+          p_request_id: string
+          p_service_match: boolean
+          p_token: string
+          p_two_way: boolean
+        }
+        Returns: Json
+      }
       pilot_request_update: {
         Args: {
           p_estimate_day: string
@@ -7260,6 +7507,10 @@ export type Database = {
       pilot_reserve: {
         Args: { p_cents: number; p_order: string }
         Returns: undefined
+      }
+      pilot_results: {
+        Args: { p_order_id: string; p_token: string }
+        Returns: Json
       }
       pilot_review_decide: {
         Args: {
@@ -7317,6 +7568,7 @@ export type Database = {
         Returns: string
       }
       pilot_slug: { Args: { p: string }; Returns: string }
+      pilot_source_group: { Args: { p_source: string }; Returns: string }
       pilot_sponsored_visit: { Args: { p_slug: string }; Returns: undefined }
       pilot_submit_request: {
         Args: {

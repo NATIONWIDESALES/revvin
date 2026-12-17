@@ -3,7 +3,7 @@ import { Link, useParams, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { paths } from "../config";
 import { findWork, metroName, metroOf, pageFromSample } from "../data/catalog";
-import { usePublicImage, useServer } from "../data/hooks";
+import { usePublicImage, useServer, useTrack } from "../data/hooks";
 import { pageFromStored } from "../data/model";
 import { errorCode, messageFor, type PublicProject, type RequestSource } from "../data/server";
 import { isSource, normalizePostal, postalInMetro, TIMEFRAMES } from "../data/share";
@@ -101,6 +101,14 @@ function Approved({ slug }: { slug: string }) {
     counted.current = true;
     void server.sponsoredVisit(slug).catch(() => undefined);
   }, [live, server, slug]);
+  // One page view per visitor, project and source a day, by anonymous id. The source is from the fixed list.
+  const track = useTrack();
+  const seen = useRef(false);
+  useEffect(() => {
+    if (!data || seen.current) return;
+    seen.current = true;
+    track.homeowner("landing", slug, source);
+  }, [data]); // eslint-disable-line react-hooks/exhaustive-deps
   if (isLoading) return <div className="pl-section" aria-busy="true" style={{ minHeight: "50vh" }} />;
   if (error) return <div className="pl-section"><div className="pl-wrap pl-narrow"><p className="pl-error" role="alert">This project could not be loaded. Reload the page to try again.</p></div></div>;
   if (!data) return <NotFound />;
@@ -118,7 +126,7 @@ function Approved({ slug }: { slug: string }) {
         <div style={{ marginTop: 32 }} className="pl-stack-lg">
           {open
             ? <RequestForm project={data} source={effective} />
-            : <p className="pl-actions"><button type="button" className="pl-btn pl-btn-primary" onClick={() => setOpen(true)}>Request similar work from {data.business.name}</button></p>}
+            : <p className="pl-actions"><button type="button" className="pl-btn pl-btn-primary" onClick={() => { setOpen(true); track.homeowner("form_started", slug, effective); }}>Request similar work from {data.business.name}</button></p>}
           <p className="pl-small pl-muted">No account is needed. Your request goes to {data.business.name} and to no other business.</p>
           {!isolated && <p><Link to={paths.business(data.business.slug)} className="pl-link">More from {data.business.name}</Link></p>}
         </div>

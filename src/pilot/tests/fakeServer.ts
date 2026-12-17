@@ -1,8 +1,8 @@
-import { ServerError, type OwnerBusiness, type OwnerProject, type PilotServer, type ProjectFields, type PublicProject, type InboxRequest, type PromotionReview, type OrderView } from "@/pilot/data/server";
+import { ServerError, type OwnerBusiness, type OwnerProject, type PilotServer, type ProjectFields, type PublicProject, type InboxRequest, type PromotionReview, type OrderView, type ResultsView, type PilotReport } from "@/pilot/data/server";
 
 /** A small in-memory stand-in for page tests. Anything it does not cover fails loudly, like the real one. */
-export function fakeServer(opts: { failSaves?: boolean; publicProjects?: PublicProject[]; inbox?: InboxRequest[]; review?: PromotionReview; order?: OrderView } = {}) {
-  const state = { businessName: "", projects: [] as { id: string; fields: ProjectFields }[], requests: [] as Record<string, unknown>[], calls: [] as string[], visits: 0, pays: 0, orders: [] as Record<string, unknown>[] };
+export function fakeServer(opts: { failSaves?: boolean; publicProjects?: PublicProject[]; inbox?: InboxRequest[]; review?: PromotionReview; order?: OrderView; results?: ResultsView; report?: PilotReport; liveReport?: PilotReport } = {}) {
+  const state = { businessName: "", projects: [] as { id: string; fields: ProjectFields }[], requests: [] as Record<string, unknown>[], calls: [] as string[], visits: 0, pays: 0, events: [] as string[], reportActs: [] as string[], orders: [] as Record<string, unknown>[] };
   const project = (p: { id: string; fields: ProjectFields }): OwnerProject => ({
     id: p.id, slug: `p-${p.id}`, status: "private", publish_free: false, public_version_id: null, paid_ok: false, review_link: null, permissions: [], promotion: null, takedown: null,
     latest: { version_id: `v-${p.id}`, version_no: 1, trade: p.fields.trade, metro: p.fields.metro, area_label: p.fields.area_label, postal_code: null, project_type: p.fields.project_type, problem: p.fields.problem, work: p.fields.work,
@@ -29,6 +29,12 @@ export function fakeServer(opts: { failSaves?: boolean; publicProjects?: PublicP
     async orderView() { if (!opts.order) throw new ServerError("pilot_forbidden"); return opts.order; },
     async checkoutPay() { state.pays += 1; return { result: "submitted" as const }; },
     async simAct() { return { result: "ok" }; },
+    async eventRecord(_v, audience, name, source, _slug, reason) { state.events.push([audience, name, source ?? "", reason ?? ""].join(":")); },
+    async acquisitionLink() { return { source: "organic" }; },
+    async results() { if (!opts.results) throw new ServerError("pilot_forbidden"); return opts.results; },
+    async report(_t, scope) { const r = scope === "live" ? opts.liveReport : opts.report; if (!r) throw new ServerError("pilot_forbidden"); return r; },
+    async reportAct(_t, action, _id, value) { state.reportActs.push(`${action}:${value ?? ""}`); return { result: "ok" }; },
+    async myOrders() { return []; },
     async submitRequest(input) {
       if (opts.failSaves) throw new ServerError("pilot_save_failed");
       state.requests.push({ ...input });

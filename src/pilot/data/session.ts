@@ -36,3 +36,27 @@ export function setSession(next: OwnerSession | null) {
 export function subscribeSession(l: Listener) { listeners.add(l); return () => { listeners.delete(l); }; }
 /** Test helper. */
 export function resetSessionCache() { cached = undefined; }
+
+/** An anonymous random id for this browser, used only inside the pilot to count steps. It is not an account and holds nothing a person typed. */
+const VISITOR_KEY = "revvin-pilot-visitor";
+let memory: string | null = null;
+
+export function visitorId(): string {
+  if (memory) return memory;
+  try {
+    const saved = window.localStorage.getItem(VISITOR_KEY);
+    if (saved && /^[0-9a-f-]{36}$/.test(saved)) { memory = saved; return saved; }
+  } catch { /* memory only */ }
+  memory = crypto.randomUUID();
+  try { window.localStorage.setItem(VISITOR_KEY, memory); } catch { /* memory only */ }
+  return memory;
+}
+/** Tester helper: the next step is counted as a new visitor. */
+export function resetVisitor() {
+  memory = null;
+  try { window.localStorage.removeItem(VISITOR_KEY); } catch { /* nothing stored */ }
+}
+/** Where a business visitor came from. A fixed list read from the address, never typed text. */
+export function businessSource(raw: string | null): "ad" | "organic" | "referral" {
+  return raw === "ad" || raw === "referral" ? raw : "organic";
+}

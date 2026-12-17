@@ -1,11 +1,18 @@
-import { Link } from "react-router-dom";
+import { useEffect } from "react";
+import { Link, useSearchParams } from "react-router-dom";
 import { paths } from "../config";
+import { useTrack } from "../data/hooks";
+import { businessSource } from "../data/session";
 import { companyOf, PAVING_SAMPLE, placeOf } from "../data/catalog";
 import { firstSentence } from "../data/model";
 import { SponsoredAd, usePageTitle } from "../ui";
 
 export default function Pros() {
   usePageTitle("Turn your last job into your next ad");
+  const [params] = useSearchParams();
+  const track = useTrack();
+  // Counts one landing for this browser's anonymous id. The source is one of three fixed words.
+  useEffect(() => { track.business("landing", businessSource(params.get("src"))); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const sample = PAVING_SAMPLE;
   const ad = { business: companyOf(sample)?.name ?? "", headline: sample.title, body: firstSentence(sample.done), destination: paths.workDetail(sample.slug) };
   return (

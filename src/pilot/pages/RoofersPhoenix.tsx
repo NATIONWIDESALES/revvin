@@ -1,11 +1,18 @@
-import { Link } from "react-router-dom";
+import { useEffect } from "react";
+import { Link, useSearchParams } from "react-router-dom";
 import { paths } from "../config";
+import { useTrack } from "../data/hooks";
+import { businessSource } from "../data/session";
 import { TILE_SAMPLE } from "../data/catalog";
 import { useOffer } from "../data/hooks";
 import { OfferBox, Photo, usePageTitle } from "../ui";
 
 export default function RoofersPhoenix() {
   usePageTitle("Put your last roof to work");
+  const [params] = useSearchParams();
+  const track = useTrack();
+  // Counts one landing for this browser's anonymous id. The source is one of three fixed words.
+  useEffect(() => { track.business("landing", businessSource(params.get("src"))); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const offer = useOffer();
   return (
     <>

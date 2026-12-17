@@ -2,13 +2,13 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { paths } from "../config";
 import { ILLUSTRATION, MARKETS, TRADES } from "../data/catalog";
-import { useAccount, useDraft, useOffer, usePhotoUrl, useRepo, useSaveDraft } from "../data/hooks";
+import { useAccount, useDraft, useOffer, usePhotoUrl, useRepo, useSaveDraft, useTrack } from "../data/hooks";
 import { adFromDraft, missingDetails, pageFromDraft } from "../data/model";
 import { ACCEPT_ATTR, PhotoError, processPhoto } from "../data/photo";
 import { emptyDraft } from "../data/repository";
 import type { DraftErrors, ProjectDraft } from "../data/types";
 import { asksMaterials, currentMonth, isPaidEligible, isValidDraft, validateDraft } from "../data/validation";
-import { OfferBox, Photo, ProjectPageView, SelectField, SponsoredAd, TextArea, TextField, usePageTitle } from "../ui";
+import { ExitReason, OfferBox, Photo, ProjectPageView, SelectField, SponsoredAd, TextArea, TextField, usePageTitle } from "../ui";
 
 function PhotoInput({ label, hint, optional, photoId, error, onChange }: { label: string; hint: string; optional?: boolean; photoId: string | null; error?: string; onChange: (id: string | null, originalId: string | null) => void }) {
   const repo = useRepo();
@@ -62,6 +62,8 @@ export function ProjectPreview({ draft, onEdit }: { draft: ProjectDraft; onEdit?
   const eligible = isPaidEligible(draft);
   const missing = draft.sample ? [] : missingDetails(draft);
   const sample = Boolean(draft.sample);
+  const track = useTrack();
+  useEffect(() => { if (!sample) track.business("preview_viewed"); }, [sample]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <section className="pl-section" style={{ paddingBottom: 0 }}>
       <div className="pl-wrap">
@@ -122,6 +124,7 @@ export function ProjectPreview({ draft, onEdit }: { draft: ProjectDraft; onEdit?
               <Link to={paths.claim("save")} className={`pl-btn ${eligible ? "pl-btn-quiet" : "pl-btn-primary"}`}>Save free project</Link>
             </p>
           )}
+          {!sample && <div style={{ marginTop: 20, maxWidth: 560 }}><ExitReason /></div>}
         </div>
       </div>
     </section>
@@ -147,6 +150,8 @@ export default function ProjectNew() {
   const latest = useRef<ProjectDraft | null>(null);
   latest.current = draft;
   const summary = useRef<HTMLDivElement>(null);
+  const started = useRef(false);
+  const track = useTrack();
   const preset = params.get("for") === "phoenix-roofing";
   const wantsPreview = params.get("step") === "preview";
 
@@ -175,6 +180,8 @@ export default function ProjectNew() {
   if (!draft) return <div className="pl-section" aria-busy="true" style={{ minHeight: "60vh" }} />;
 
   const update = (patch: Partial<ProjectDraft>) => {
+    if (!started.current) { started.current = true; track.business("draft_started"); }
+    if (patch.photoId) track.business("usable_photo");
     dirty.current = true;
     setDraft((prev) => (prev ? { ...prev, ...patch } : prev));
     setErrors((prev) => { const next = { ...prev }; for (const k of Object.keys(patch)) delete next[(k === "photoId" ? "photo" : k) as keyof DraftErrors]; return next; });
