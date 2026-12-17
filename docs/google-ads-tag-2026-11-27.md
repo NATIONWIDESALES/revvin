@@ -39,3 +39,7 @@ No publishing, database migrations, edge-function changes, Stripe/billing change
 ## Tag loader skips the unpublished demo paths (2026-12-17)
 
 The `<script async src=".../gtm.js?id=GTM-TX7W9QD3">` line in `index.html` became an inline loader (`#google-tag-loader`) placed directly after the denied-consent defaults. On every path except `/v2-preview` and its nested paths it adds the same async tag file in the same position, so the app's check for that script element and all consent, page-view and sign-up logic are unchanged. On the demo paths nothing is added and no request is made. The tag ID still appears once in the page source. Not verified: Google's own tag checker against the published site, since nothing was published.
+
+## Tag skip extended to /v2 (2026-12-17)
+
+At the owner's request the path check in `#google-tag-loader` changed from `/v2-preview` only to `/v2` and `/v2-preview`, each with its nested paths (`/^\/v2(-preview)?(\/|$)/`). Nothing else in the tag or consent code changed: same ID, same position, same denied defaults. Look-alike paths such as `/v2x` and `/b/v2` still load the tag. Tests updated in `src/test/google-ads-tag.test.tsx` and `src/test/v2-preview.test.tsx`. A browser run with outside requests blocked and counted made zero outside requests across the whole `/v2` contractor walkthrough. On the published site `/v2` is a not-found page, and that page will now also skip the tag because the check goes by path only. Not published.

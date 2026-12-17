@@ -35,12 +35,12 @@ export function DevPanel() {
         <button type="button" onClick={() => setOpen(false)}>Close</button>
       </header>
       <div className="r2-dev-body">
-        <p>Simulated company notifications. Nothing is sent, and a reload clears this list. Saved requests: {requests.length}.</p>
-        {notifications.length === 0 && <p>No requests yet. Send one from a project or company page.</p>}
+        <p>Everything that would leave REVVIN: notices, texts, payments and ad changes. Nothing is sent or charged, and a reload clears this list. Saved requests: {requests.length}.</p>
+        {notifications.length === 0 && <p>Nothing yet. Send a request from a project page, or set up a business under For contractors.</p>}
         {[...notifications].reverse().map((n) => (
           <article key={n.id}>
             <p><strong>{n.subject}</strong></p>
-            <p>To {n.to} at {time(n.at)}. Not sent.</p>
+            <p>To {n.to} at {time(n.at)}. Simulated, not sent.</p>
             <pre>{n.body}</pre>
           </article>
         ))}

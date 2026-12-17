@@ -12,7 +12,7 @@
     </script>
     <script id="google-tag-loader">
       (function (d, p) {
-        if (/^\/v2-preview(\/|$)/.test(p)) return;
+        if (/^\/v2(-preview)?(\/|$)/.test(p)) return;
         var s = d.createElement('script'); s.async = true;
         s.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-TX7W9QD3';
         var at = d.getElementById('google-tag-loader'); at.parentNode.insertBefore(s, at.nextSibling);

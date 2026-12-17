@@ -14,6 +14,19 @@ import ProjectPage from "./pages/ProjectPage";
 import CompanyPage from "./pages/CompanyPage";
 import CityTradePage from "./pages/CityTradePage";
 import Pros from "./pages/Pros";
+import ProsTry from "./pages/ProsTry";
+import ProsStart from "./pages/ProsStart";
+import Pricing from "./pages/Pricing";
+import ProLayout from "./pro/ProLayout";
+import Projects from "./pro/Projects";
+import JobEdit from "./pro/JobEdit";
+import Boost from "./pro/Boost";
+import Boosts from "./pro/Boosts";
+import Campaign from "./pro/Campaign";
+import Results from "./pro/Results";
+import Requests from "./pro/Requests";
+import Profile from "./pro/Profile";
+import Billing from "./pro/Billing";
 import NotFound from "./pages/NotFound";
 
 class Boundary extends Component<{ children: ReactNode }, { failed: boolean }> {
@@ -60,6 +73,22 @@ export default function V2Root({ Router = BrowserRouter, repository }: { Router?
                     <Route path="companies/:slug" element={<CompanyPage />} />
                     <Route path="cities/:city/:trade" element={<CityTradePage />} />
                     <Route path="pros" element={<Pros />} />
+                    <Route path="pros/try" element={<ProsTry />} />
+                    <Route path="pros/start" element={<ProsStart />} />
+                    <Route path="pricing" element={<Pricing />} />
+                    <Route path="pro" element={<ProLayout />}>
+                      <Route index element={<Projects />} />
+                      <Route path="projects/new" element={<JobEdit />} />
+                      <Route path="projects/:id" element={<JobEdit />} />
+                      <Route path="boost/:projectId" element={<Boost />} />
+                      <Route path="boosts" element={<Boosts />} />
+                      <Route path="boosts/:orderId" element={<Campaign />} />
+                      <Route path="results/:orderId" element={<Results />} />
+                      <Route path="requests" element={<Requests />} />
+                      <Route path="profile" element={<Profile />} />
+                      <Route path="billing" element={<Billing />} />
+                      <Route path="*" element={<NotFound />} />
+                    </Route>
                     <Route path="*" element={<NotFound />} />
                   </Route>
                   <Route path="*" element={<Navigate to={V2_ROOT} replace />} />

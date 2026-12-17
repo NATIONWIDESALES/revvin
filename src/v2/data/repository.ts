@@ -3,13 +3,15 @@ import type {
   Service, SimulatedNotification, Trade,
 } from "./types";
 import { TIMEFRAMES, type Timeframe } from "./types";
+import type { Order } from "./types";
 import { normalizePostalCode, validateQuoteRequest, type QuoteErrors } from "./validation";
+import { createProStore, type ProRepository } from "./pro";
 
 /**
  * Everything the pages may ask of the data. Every method is async so a hosted
  * database can stand in for the local fixtures without changing a page.
  */
-export interface Repository {
+export interface Repository extends ProRepository {
   listTrades(): Promise<Trade[]>;
   listServices(): Promise<Service[]>;
   listMarkets(): Promise<Market[]>;
@@ -39,6 +41,8 @@ export class QuoteValidationError extends Error {
 export interface Seed {
   trades: Trade[]; services: Service[]; markets: Market[]; cities: City[];
   contractors: Contractor[]; projects: Project[];
+  /** Finished sample Boosts. */
+  orders?: Order[];
 }
 
 export interface LocalOptions {
@@ -67,12 +71,24 @@ export function createLocalRepository(seed: Seed, options: LocalOptions = {}): R
 
   const cityBySlug = new Map(seed.cities.map((c) => [c.slug, c]));
   const marketBySlug = new Map(seed.markets.map((m) => [m.slug, m]));
-  const contractorById = new Map(seed.contractors.map((c) => [c.id, c]));
+  // The public side and the contractor side share these lists, so a published job shows up for homeowners.
+  const projects: Project[] = [...seed.projects];
+  const contractors: Contractor[] = [...seed.contractors];
+  const contractorById = { get: (id: string) => contractors.find((c) => c.id === id) };
+  const isPublic = (p: Project) => p.visibility !== "draft";
+  const log = (entry: Pick<SimulatedNotification, "kind" | "to" | "subject" | "body"> & { reference?: string }) => {
+    notifications.push({ id: `n${notifications.length + 1}`, at: now().toISOString(), reference: entry.reference ?? "", contractorId: "", delivered: false, ...entry });
+  };
+  const pro = createProStore({
+    trades: seed.trades, services: seed.services, markets: seed.markets, cities: seed.cities,
+    projects, contractors, requests, sampleOrders: seed.orders ?? [], now, code, log, emit: () => emit(),
+  });
 
   const filterProjects = (f: ProjectFilter = {}): Project[] => {
     const current = now();
     const nowIndex = current.getFullYear() * 12 + current.getMonth();
-    let list = seed.projects.filter((p) => {
+    let list = projects.filter((p) => {
+      if (!isPublic(p)) return false;
       if (f.trade && p.tradeSlug !== f.trade) return false;
       if (f.service && p.serviceSlug !== f.service) return false;
       if (f.city && p.citySlug !== f.city) return false;
@@ -105,20 +121,23 @@ export function createLocalRepository(seed: Seed, options: LocalOptions = {}): R
     };
   };
 
+  const { instantReplyFor: _unused, ...proMethods } = pro;
+  void _unused;
   return {
+    ...proMethods,
     listTrades: async () => seed.trades,
     listServices: async () => seed.services,
     listMarkets: async () => seed.markets,
     listCities: async () => seed.cities,
     listProjects: async (filter) => filterProjects(filter),
-    getProject: async (slug) => seed.projects.find((p) => p.slug === slug) ?? null,
-    listContractors: async () => seed.contractors,
-    getContractor: async (slug) => seed.contractors.find((c) => c.slug === slug) ?? null,
+    getProject: async (slug) => projects.find((p) => p.slug === slug && isPublic(p)) ?? null,
+    listContractors: async () => [...contractors],
+    getContractor: async (slug) => contractors.find((c) => c.slug === slug) ?? null,
     getContractorById: async (id) => contractorById.get(id) ?? null,
     listCityTradePages: async () => {
       const seen = new Set<string>();
       const pages: CityTradePage[] = [];
-      for (const p of seed.projects) {
+      for (const p of projects.filter(isPublic)) {
         const key = `${p.citySlug}/${p.serviceSlug}`;
         if (seen.has(key)) continue;
         seen.add(key);
@@ -134,7 +153,7 @@ export function createLocalRepository(seed: Seed, options: LocalOptions = {}): R
       if (Object.keys(errors).length) throw new QuoteValidationError(errors);
       const contractor = contractorById.get(input.contractorId);
       if (!contractor) throw new Error("That company could not be found.");
-      const project = input.projectId ? seed.projects.find((p) => p.id === input.projectId) : undefined;
+      const project = input.projectId ? projects.find((p) => p.id === input.projectId && isPublic(p)) : undefined;
       // A request can only reference a project by the company receiving it.
       if (input.projectId && (!project || project.contractorId !== contractor.id)) throw new Error("That project does not belong to this company.");
 
@@ -156,6 +175,9 @@ export function createLocalRepository(seed: Seed, options: LocalOptions = {}): R
         consentedAt: at,
         createdAt: at,
         status: "new",
+        source: input.source === "ad" || input.source === "project" ? (project ? input.source : "profile") : project ? "project" : "profile",
+        stage: "new",
+        valid: true,
       };
       requests.push(request);
       const timeframe = TIMEFRAMES.find((t) => t.value === request.timeframe)!.label;
@@ -175,7 +197,13 @@ export function createLocalRepository(seed: Seed, options: LocalOptions = {}): R
           `Need: ${request.need}`,
         ].join("\n"),
         delivered: false,
+        kind: "request",
       });
+      const reply = pro.instantReplyFor(contractor.id);
+      if (reply) {
+        log({ kind: "instant-reply", reference, to: request.phone || request.email, subject: `Instant Reply for ${reference} (simulated)`,
+          body: reply.text.replace(/\[first name\]/gi, request.name.split(" ")[0]).replace(/\[company\]/gi, contractor.name) });
+      }
       emit();
       return request;
     },

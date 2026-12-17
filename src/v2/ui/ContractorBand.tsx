@@ -6,8 +6,12 @@ import { paths } from "../lib/paths";
 import { SampleBadge, VerifiedTag } from "./primitives";
 import { cn } from "@/lib/utils";
 
-export function Logo({ contractor, large }: { contractor: Contractor; large?: boolean }) {
-  return <span className={cn("r2-logo", large && "r2-logo-lg")} aria-hidden="true">{contractor.initials}</span>;
+export function Logo({ contractor, large, small }: { contractor: Pick<Contractor, "initials" | "logo">; large?: boolean; small?: boolean }) {
+  return (
+    <span className={cn("r2-logo", large && "r2-logo-lg", small && "r2-logo-sm")} aria-hidden="true">
+      {contractor.logo ? <img src={contractor.logo} alt="" /> : contractor.initials}
+    </span>
+  );
 }
 
 /** Who did the work. "Verified on REVVIN" shows only for companies marked verified. */
@@ -25,7 +29,7 @@ export function ContractorBand({ contractor, catalog, children, heading: Heading
       </div>
       <div className="r2-tags">
         {contractor.verified && <VerifiedTag />}
-        <SampleBadge>Sample company</SampleBadge>
+        {contractor.sample && <SampleBadge>Sample company</SampleBadge>}
       </div>
       {children}
     </section>

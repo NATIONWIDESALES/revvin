@@ -12,7 +12,8 @@ export interface Market { slug: MarketSlug; name: string; region: "BC" | "AZ" | 
 /** x and y place the pin on the schematic area map, in percent. */
 export interface City { slug: string; name: string; marketSlug: MarketSlug; x: number; y: number }
 
-export interface Photo { src: string; alt: string }
+/** own marks a photo the contractor added from their device. Everything else is a labelled sample. */
+export interface Photo { src: string; alt: string; own?: boolean }
 
 export interface Contractor {
   id: string;
@@ -26,7 +27,9 @@ export interface Contractor {
   about: string;
   /** Only verified sample companies show "Verified on REVVIN". */
   verified: boolean;
-  sample: true;
+  /** An uploaded logo, kept in the browser. Initials show when there is none. */
+  logo?: string;
+  sample: boolean;
 }
 
 export interface Project {
@@ -51,7 +54,10 @@ export interface Project {
   details: Photo[];
   contractorId: string;
   sponsored: boolean;
-  sample: true;
+  sample: boolean;
+  /** Contractor jobs only: "draft" stays out of every public list. */
+  visibility?: "page" | "draft";
+  origin?: "form" | "jobdrop";
 }
 
 export type ProjectSort = "recent" | "oldest";
@@ -100,6 +106,8 @@ export interface QuoteRequestInput {
   /** Photos stay on the visitor's device in this step. Only the count is kept. */
   photoCount: number;
   consent: boolean;
+  /** Where the homeowner came from. Defaults to the company page. */
+  source?: LeadSource;
 }
 
 export interface QuoteRequest extends Omit<QuoteRequestInput, "timeframe" | "consent"> {
@@ -109,6 +117,11 @@ export interface QuoteRequest extends Omit<QuoteRequestInput, "timeframe" | "con
   consentedAt: string;
   createdAt: string;
   status: "new";
+  source: LeadSource;
+  stage: LeadStage;
+  /** The contractor can mark a request as not real (spam, wrong number). */
+  valid: boolean;
+  sample?: boolean;
 }
 
 /** A contractor notice that would be sent. Nothing leaves the browser in this step. */
@@ -121,4 +134,101 @@ export interface SimulatedNotification {
   subject: string;
   body: string;
   delivered: false;
+  kind?: "request" | "instant-reply" | "payment" | "campaign" | "sms" | "account" | "billing";
+}
+
+export const LEAD_STAGES = [
+  { value: "new", label: "New" },
+  { value: "contacted", label: "Contacted" },
+  { value: "estimate-booked", label: "Estimate booked" },
+  { value: "estimate-sent", label: "Estimate sent" },
+  { value: "won", label: "Won" },
+  { value: "lost", label: "Lost" },
+] as const;
+export type LeadStage = (typeof LEAD_STAGES)[number]["value"];
+export type LeadSource = "ad" | "project" | "profile";
+export const SOURCE_LABEL: Record<LeadSource, string> = { ad: "REVVIN ad", project: "Project page", profile: "Company page" };
+
+/** The job form, shared by the free preview tool and "Add a job". Values are kept as typed. */
+export interface JobInput {
+  serviceSlug: string;
+  citySlug: string;
+  title: string;
+  done: string;
+  size: string;
+  days: string;
+  stayed: string;
+  photos: Photo[];
+}
+/** A job started in the preview tool before there is an account. */
+export interface JobDraft { businessName: string; job: JobInput; intent: "boost" | "page" | null }
+
+export interface ProfileInput {
+  name: string;
+  tradeSlugs: string[];
+  citySlug: string;
+  otherCitySlugs: string[];
+  phone: string;
+  email: string;
+  initials: string;
+  logo: string;
+  about: string;
+}
+
+export type PlanId = "free" | "pro" | "growth";
+export type ProductId = "boost" | "boost-plus";
+export type Currency = "USD" | "CAD";
+export interface InstantReply { enabled: boolean; text: string }
+/** The simulated signed-in business. There is no real sign-in in this step. */
+export interface ProAccount {
+  contractor: Contractor;
+  email: string;
+  plan: PlanId;
+  currency: Currency;
+  instantReply: InstantReply;
+  /** A sample number. Nothing can be texted to it. */
+  jobDropNumber: string;
+  createdAt: string;
+}
+
+export type OrderStatus = "draft" | "paid" | "in_review" | "live" | "paused" | "completed" | "refunded";
+export interface OrderEvent { status: OrderStatus; at: string; note?: string }
+export interface OrderMetrics { reached: number; clicks: number; requests: number; validRequests: number }
+export interface Order {
+  id: string;
+  reference: string;
+  contractorId: string;
+  projectId: string;
+  productId: ProductId;
+  currency: Currency;
+  /** Money is whole cents. totalCents always equals adsCents plus feeCents. */
+  totalCents: number;
+  adsCents: number;
+  feeCents: number;
+  days: number;
+  areaLabel: string;
+  /** Planned dates, YYYY-MM-DD. */
+  startDate: string;
+  endDate: string;
+  status: OrderStatus;
+  events: OrderEvent[];
+  /** One order per confirmation: the same id never creates a second order. */
+  confirmationId: string;
+  confirmedAt: string;
+  createdAt: string;
+  adSpentCents: number;
+  refundCents: number;
+  metrics: OrderMetrics | null;
+  /** Entered by the owner. null means not logged yet. */
+  outcomes: { estimates: number | null; won: number | null };
+  sample: boolean;
+  /** True when reach and clicks were made up by the preview controls. */
+  simulated: boolean;
+}
+export interface CheckoutInput {
+  projectId: string;
+  productId: string;
+  confirmationId: string;
+  ownsPhotos: boolean;
+  homeownerAgreed: boolean;
 }

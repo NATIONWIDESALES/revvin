@@ -25,7 +25,7 @@ export default function ProjectPage() {
   const cityLabel = catalog.cityLabel(project.citySlug);
   const sponsored = params.get("sponsored") === "1";
   const others = (more ?? []).filter((p) => p.id !== project.id).slice(0, 3);
-  const request = () => quote.request({ contractor: company, project, cityLabel });
+  const request = () => quote.request({ contractor: company, project, cityLabel, source: sponsored ? "ad" : "project" });
   const cta = `Request a quote from ${company.name}`;
 
   return (
@@ -36,19 +36,19 @@ export default function ProjectPage() {
           <div className="r2-tags">
             <p className="r2-kicker r2-kicker-clay">{capitalize(service?.singular ?? "")}</p>
             {sponsored && <Tag tone="featured">Featured by REVVIN</Tag>}
-            <SampleBadge>Sample project</SampleBadge>
+            {project.sample && <SampleBadge>Sample project</SampleBadge>}
           </div>
           <h1 className="r2-h1" style={{ maxWidth: "22ch" }}>{project.title}</h1>
-          <p className="r2-lede" style={{ fontSize: 17, maxWidth: "none" }}>{project.neighbourhood}, {cityLabel}. Completed {formatMonth(project.completed)} by <Link className="r2-inline" to={paths.company(company.slug)} style={{ color: "hsl(var(--r2-ink))" }}>{company.name}</Link>.</p>
+          <p className="r2-lede" style={{ fontSize: 17, maxWidth: "none" }}>{project.neighbourhood ? `${project.neighbourhood}, ` : ""}{cityLabel}. Completed {formatMonth(project.completed)} by <Link className="r2-inline" to={paths.company(company.slug)} style={{ color: "hsl(var(--r2-ink))" }}>{company.name}</Link>.</p>
         </header>
-        <div className="r2-project-hero"><Photo src={project.hero.src} alt={project.hero.alt} eager /></div>
+        <div className="r2-project-hero"><Photo src={project.hero.src} alt={project.hero.alt} eager sample={!project.hero.own} /></div>
 
         <div className="r2-project-grid">
           <div className="r2-main">
             <div className="r2-story">
-              <section><h2>What was wrong</h2><p>{project.wrong}</p></section>
+              {project.wrong && <section><h2>What was wrong</h2><p>{project.wrong}</p></section>}
               <section><h2>What we did</h2><p>{project.done}</p></section>
-              <section><h2>What stayed</h2><p>{project.stayed}</p></section>
+              {project.stayed && <section><h2>What stayed</h2><p>{project.stayed}</p></section>}
             </div>
 
             {project.before && (
@@ -66,8 +66,10 @@ export default function ProjectPage() {
                 {project.size && <div><dt>Size</dt><dd>{project.size}</dd></div>}
                 <div><dt>Completed</dt><dd>{formatMonth(project.completed)}</dd></div>
               </dl>
-              <h3 className="r2-kicker" style={{ marginTop: 12, fontFamily: "var(--r2-sans)" }}>Materials</h3>
-              <ul className="r2-materials">{project.materials.map((m) => <li key={m}>{m}</li>)}</ul>
+              {project.materials.length > 0 && <>
+                <h3 className="r2-kicker" style={{ marginTop: 12, fontFamily: "var(--r2-sans)" }}>Materials</h3>
+                <ul className="r2-materials">{project.materials.map((m) => <li key={m}>{m}</li>)}</ul>
+              </>}
             </section>
 
             {project.details.length > 0 && (

@@ -1,4 +1,4 @@
-import { TIMEFRAMES, type QuoteRequestInput, type Timeframe } from "./types";
+import { TIMEFRAMES, type JobInput, type ProfileInput, type QuoteRequestInput, type Timeframe } from "./types";
 
 export type QuoteField = "name" | "contact" | "email" | "phone" | "postalCode" | "need" | "timeframe" | "photos" | "consent";
 export type QuoteErrors = Partial<Record<QuoteField, string>>;
@@ -58,4 +58,70 @@ export function validateQuoteRequest(input: Omit<QuoteRequestInput, "contractorI
   if (!Number.isInteger(input.photoCount) || input.photoCount < 0 || input.photoCount > MAX_PHOTOS) errors.photos = `Add up to ${MAX_PHOTOS} photos.`;
   if (input.consent !== true) errors.consent = "Tick the box so the company may contact you.";
   return errors;
+}
+
+/** A house number followed by a street word. Jobs show the city only. */
+export const STREET_ADDRESS = /\b\d{2,5}\s+[\w.'-]+(\s[\w.'-]+)?\s(street|st|avenue|ave|road|rd|drive|dr|boulevard|blvd|lane|ln|way|crescent|cres|court|ct|place|pl)\b/i;
+const NO_ADDRESS = "Leave out the street address. The city is enough.";
+
+export const MAX_JOB_PHOTOS = 4;
+export type JobField = "serviceSlug" | "citySlug" | "title" | "done" | "size" | "days" | "stayed" | "photos";
+export type JobErrors = Partial<Record<JobField, string>>;
+export interface Known { services: string[]; cities: string[]; trades?: string[] }
+
+/** One rule set for the preview tool, "Add a job" and the repository. */
+export function validateJob(job: JobInput, known: Known): JobErrors {
+  const errors: JobErrors = {};
+  if (!known.services.includes(job.serviceSlug)) errors.serviceSlug = "Choose the kind of job.";
+  if (!known.cities.includes(job.citySlug)) errors.citySlug = "Choose the city.";
+  const title = job.title.trim();
+  if (title.length < 4) errors.title = "Give the job a short title.";
+  else if (title.length > 80) errors.title = "Use 80 characters or fewer.";
+  else if (STREET_ADDRESS.test(title)) errors.title = NO_ADDRESS;
+  const done = job.done.trim();
+  if (done.length < 10) errors.done = "Say what was done in a sentence or two.";
+  else if (done.length > 600) errors.done = "Use 600 characters or fewer.";
+  else if (STREET_ADDRESS.test(done)) errors.done = NO_ADDRESS;
+  if (job.size.trim().length > 40) errors.size = "Use 40 characters or fewer.";
+  const days = job.days.trim();
+  if (!/^\d{1,3}$/.test(days) || Number(days) < 1 || Number(days) > 365) errors.days = "Enter the days on site, from 1 to 365.";
+  const stayed = job.stayed.trim();
+  if (stayed.length > 300) errors.stayed = "Use 300 characters or fewer.";
+  else if (STREET_ADDRESS.test(stayed)) errors.stayed = NO_ADDRESS;
+  if (job.photos.length < 1) errors.photos = "Add at least one photo of the finished job.";
+  else if (job.photos.length > MAX_JOB_PHOTOS) errors.photos = `Use up to ${MAX_JOB_PHOTOS} photos.`;
+  return errors;
+}
+
+export type ProfileField = "name" | "tradeSlugs" | "citySlug" | "phone" | "email" | "initials" | "about";
+export type ProfileErrors = Partial<Record<ProfileField, string>>;
+
+export function validateProfile(input: ProfileInput, known: Known): ProfileErrors {
+  const errors: ProfileErrors = {};
+  const name = input.name.trim();
+  if (name.length < 2) errors.name = "Enter your business name.";
+  else if (name.length > 60) errors.name = "Use 60 characters or fewer.";
+  if (input.tradeSlugs.length === 0 || input.tradeSlugs.some((t) => !(known.trades ?? []).includes(t))) errors.tradeSlugs = "Choose at least one trade.";
+  if (!known.cities.includes(input.citySlug)) errors.citySlug = "Choose your main city.";
+  const digits = phoneDigits(input.phone);
+  if (digits.length < 10 || digits.length > 15 || /[a-z]/i.test(input.phone)) errors.phone = "Enter a phone number with area code.";
+  const email = input.email.trim();
+  if (!EMAIL.test(email) || email.length > 254) errors.email = "Enter an email address.";
+  if (!/^[A-Za-z0-9]{1,3}$/.test(input.initials.trim())) errors.initials = "Use 1 to 3 letters.";
+  if (input.about.trim().length > 400) errors.about = "Use 400 characters or fewer.";
+  return errors;
+}
+
+export const INSTANT_REPLY_MAX = 320;
+export function validateInstantReply(text: string): string | undefined {
+  const t = text.trim();
+  if (t.length < 10) return "Write at least a short sentence.";
+  if (t.length > INSTANT_REPLY_MAX) return `Use ${INSTANT_REPLY_MAX} characters or fewer.`;
+  return undefined;
+}
+
+/** "Alouette Stoneworks" becomes "AS". */
+export function initialsFor(name: string): string {
+  const words = name.trim().split(/\s+/).filter((w) => /^[A-Za-z0-9]/.test(w) && !/^(and|of|the|co\.?|inc\.?|ltd\.?|llc)$/i.test(w));
+  return words.slice(0, 2).map((w) => w[0].toUpperCase()).join("");
 }

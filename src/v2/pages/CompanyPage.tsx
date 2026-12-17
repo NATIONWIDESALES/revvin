@@ -30,16 +30,16 @@ export default function CompanyPage() {
             <Logo contractor={company} large />
             <div style={{ display: "grid", gap: 8 }}>
               <h1 className="r2-h1">{company.name}</h1>
-              <div className="r2-tags">{company.verified && <VerifiedTag />}<SampleBadge>Sample company</SampleBadge></div>
+              <div className="r2-tags">{company.verified && <VerifiedTag />}{company.sample && <SampleBadge>Sample company</SampleBadge>}</div>
             </div>
           </div>
-          <p className="r2-lede" style={{ color: "hsl(var(--r2-ink))" }}>{company.about}</p>
+          {company.about && <p className="r2-lede" style={{ color: "hsl(var(--r2-ink))" }}>{company.about}</p>}
         </div>
         <div style={{ display: "grid", gap: 16 }}>
           <dl className="r2-dl">
             <div><dt>Trades</dt><dd>{trades.join(", ")}</dd></div>
             <div><dt>Service area</dt><dd>{listWords(cities)}{market ? `, ${market.region}` : ""}</dd></div>
-            <div><dt>Phone</dt><dd>{company.phone} <span className="r2-muted">(sample number)</span></dd></div>
+            <div><dt>Phone</dt><dd>{company.phone}{company.sample && <span className="r2-muted"> (sample number)</span>}</dd></div>
           </dl>
           <Button block onClick={request}>{cta}</Button>
           <p className="r2-band-only">Only {company.name} receives this request.</p>

@@ -3,12 +3,12 @@ import { useMutation } from "@tanstack/react-query";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { useRepo } from "../data/hooks";
 import { QuoteValidationError } from "../data/repository";
-import { TIMEFRAMES, type Contractor, type Project, type QuoteRequest } from "../data/types";
+import { TIMEFRAMES, type Contractor, type LeadSource, type Project, type QuoteRequest } from "../data/types";
 import { MAX_PHOTOS, validatePhotos, validateQuoteRequest, type QuoteErrors } from "../data/validation";
 import { Button, CheckField, SelectField, TextAreaField, TextField } from "../ui";
 import { useDevPanel } from "./dev";
 
-interface Target { contractor: Contractor; project?: Project; cityLabel?: string }
+interface Target { contractor: Contractor; project?: Project; cityLabel?: string; source?: LeadSource }
 
 const QuoteContext = createContext<{ request: (target: Target) => void } | null>(null);
 
@@ -70,7 +70,7 @@ function QuoteForm({ target, onClose }: { target: Target; onClose: () => void })
   };
 
   const save = useMutation({
-    mutationFn: () => repo.createQuoteRequest({ ...values, contractorId: contractor.id, projectId: project?.id, photoCount: photos.length }),
+    mutationFn: () => repo.createQuoteRequest({ ...values, contractorId: contractor.id, projectId: project?.id, photoCount: photos.length, source: target.source }),
     onSuccess: (request) => { savedAt.current = Date.now(); setSaved(request); },
     onError: (error) => { if (error instanceof QuoteValidationError) setErrors(error.errors); },
   });

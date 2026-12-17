@@ -69,7 +69,7 @@ describe("v2 demo host gate", () => {
     expect(doc.head.querySelector("script#google-tag-loader")).not.toBeNull();
     expect(doc.querySelectorAll("script[src]:not([type='module'])")).toHaveLength(0);
     expect(html).not.toMatch(/connect\.facebook|fbevents|oaistatic|plausible\.io/);
-    for (const path of ["/v2-preview", "/v2-preview/", "/v2-preview/promote", "/v2-preview/promote/landing", "/v2-preview/report", "/v2-preview/companies/your-preview", "/v2-preview/nope/deeper", "/", "/pricing", "/v2-previews", "/V2-PREVIEW", "/b/v2-preview"]) {
+    for (const path of ["/v2-preview", "/v2-preview/", "/v2-preview/promote", "/v2-preview/promote/landing", "/v2-preview/report", "/v2-preview/companies/your-preview", "/v2-preview/nope/deeper", "/", "/pricing", "/v2-previews", "/V2-PREVIEW", "/b/v2-preview", "/v2", "/v2/", "/v2/pros/try", "/v2/pro/results/x", "/v2x", "/b/v2"]) {
       expect(loads(path), path).toBe(isV2Path(path) ? 0 : 1);
     }
     expect(loads("/v2-preview")).toBe(0);

@@ -12,12 +12,12 @@ export function ProjectCard({ project, catalog, showCompany = true, heading: Hea
   return (
     <article className="r2-card">
       <Link to={paths.project(project.slug)} className="r2-card-photo" tabIndex={-1} aria-hidden="true">
-        <Photo src={project.hero.src} alt="" />
+        <Photo src={project.hero.src} alt="" sample={!project.hero.own} />
       </Link>
       <div className="r2-card-body">
         <p className="r2-kicker">{capitalize(service?.singular ?? "")}<span aria-hidden="true"> · </span>{catalog.cityLabel(project.citySlug)}</p>
         <Heading className="r2-card-title"><Link to={paths.project(project.slug)}>{project.title}</Link></Heading>
-        <p className="r2-card-meta">{project.neighbourhood}. Completed {formatMonth(project.completed)}.</p>
+        <p className="r2-card-meta">{project.neighbourhood ? `${project.neighbourhood}. ` : ""}Completed {formatMonth(project.completed)}.</p>
         {showCompany && company && <p className="r2-card-by">By <Link to={paths.company(company.slug)}>{company.name}</Link></p>}
         {children}
       </div>

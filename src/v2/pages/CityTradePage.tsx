@@ -37,7 +37,7 @@ export default function CityTradePage() {
             <article className="r2-row" key={p.id}>
               <Link to={paths.project(p.slug)} tabIndex={-1} aria-hidden="true"><Photo src={p.hero.src} alt="" /></Link>
               <div className="r2-row-body">
-                <p className="r2-kicker">{p.neighbourhood}<span aria-hidden="true"> · </span>{formatMonth(p.completed)}</p>
+                <p className="r2-kicker">{p.neighbourhood && <>{p.neighbourhood}<span aria-hidden="true"> · </span></>}{formatMonth(p.completed)}</p>
                 <h2 className="r2-h3" style={{ fontSize: 26, lineHeight: "32px" }}><Link to={paths.project(p.slug)} style={{ textDecoration: "none" }}>{p.title}</Link></h2>
                 <p>{p.done}</p>
                 <p className="r2-small r2-muted">{formatDays(p.durationDays)} on site{p.size ? `. ${p.size}` : ""}. By <Link className="r2-inline" to={paths.company(company.slug)}>{company.name}</Link>.</p>

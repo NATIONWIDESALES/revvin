@@ -134,14 +134,14 @@ describe("Google tag permission and SPA page views", () => {
       runLoader(doc, loader.textContent!, pathname);
       return { loader, tags: doc.querySelectorAll('script[src*="googletagmanager.com/"]') };
     };
-    for (const path of ["/", "/pricing", "/signup", "/welcome", "/r/some-business", "/v2-previews", "/v2", "/x/v2-preview"]) {
+    for (const path of ["/", "/pricing", "/signup", "/welcome", "/r/some-business", "/v2-previews", "/v2x", "/b/v2", "/x/v2-preview"]) {
       const { loader, tags } = fresh(path);
       expect(tags, path).toHaveLength(1);
       expect(tags[0].getAttribute("src"), path).toBe(`https://www.googletagmanager.com/gtm.js?id=${GOOGLE_TAG_ID}`);
       expect((tags[0] as HTMLScriptElement).async, path).toBe(true);
       expect(loader.nextElementSibling, path).toBe(tags[0]);
     }
-    for (const path of ["/v2-preview", "/v2-preview/", "/v2-preview/promote", "/v2-preview/projects/original-tile-new-underlayment", "/v2-preview/companies/your-preview/add-job"])
+    for (const path of ["/v2-preview", "/v2-preview/", "/v2-preview/promote", "/v2-preview/projects/original-tile-new-underlayment", "/v2-preview/companies/your-preview/add-job", "/v2", "/v2/", "/v2/explore", "/v2/pros/try", "/v2/pro/boost/abc"])
       expect(fresh(path).tags, path).toHaveLength(0);
   });
   it("blocks stored refusal", async () => { localStorage.setItem("revvin_advertising_choice", "denied"); await mount(); expectDenied(); });

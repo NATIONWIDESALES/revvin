@@ -1,11 +1,14 @@
-import { createContext, useContext, useMemo, type ReactNode } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { createContext, useContext, useEffect, useMemo, type ReactNode } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { Repository } from "./repository";
 import type { City, Contractor, Market, Project, ProjectFilter, Service, Trade } from "./types";
 
 const RepoContext = createContext<Repository | null>(null);
 
 export function RepoProvider({ repository, children }: { repository: Repository; children: ReactNode }) {
+  const client = useQueryClient();
+  // Any write refreshes what the pages have read, so a new job or request shows up everywhere at once.
+  useEffect(() => repository.subscribe(() => { void client.invalidateQueries({ queryKey: ["v2"] }); }), [repository, client]);
   return <RepoContext.Provider value={repository}>{children}</RepoContext.Provider>;
 }
 
@@ -75,4 +78,34 @@ export function useCityTradePage(city: string | undefined, trade: string | undef
 export function useCityTradePages() {
   const repo = useRepo();
   return useQuery({ queryKey: ["v2", "city-trade-pages"], queryFn: () => repo.listCityTradePages() });
+}
+
+/** The simulated signed-in business, or null when none has been set up in this tab. */
+export function useAccount() {
+  const repo = useRepo();
+  return useQuery({ queryKey: ["v2", "pro", "account"], queryFn: () => repo.getAccount() });
+}
+export function useJobDraft() {
+  const repo = useRepo();
+  return useQuery({ queryKey: ["v2", "pro", "draft"], queryFn: () => repo.getDraft() });
+}
+export function useOwnProjects() {
+  const repo = useRepo();
+  return useQuery({ queryKey: ["v2", "pro", "projects"], queryFn: () => repo.listOwnProjects() });
+}
+export function useOwnProject(id: string | undefined) {
+  const repo = useRepo();
+  return useQuery({ queryKey: ["v2", "pro", "project", id], queryFn: () => repo.getOwnProject(id ?? ""), enabled: Boolean(id) });
+}
+export function useOrders() {
+  const repo = useRepo();
+  return useQuery({ queryKey: ["v2", "pro", "orders"], queryFn: () => repo.listOrders() });
+}
+export function useOrder(id: string | undefined) {
+  const repo = useRepo();
+  return useQuery({ queryKey: ["v2", "pro", "order", id], queryFn: () => repo.getOrder(id ?? ""), enabled: Boolean(id) });
+}
+export function useLeads() {
+  const repo = useRepo();
+  return useQuery({ queryKey: ["v2", "pro", "leads"], queryFn: () => repo.listLeads() });
 }

@@ -14,7 +14,7 @@ export function Gallery({ photos, title }: { photos: PhotoData[]; title: string 
         {photos.map((p, i) => (
           <li key={p.src + i}>
             <button type="button" onClick={() => setOpen(i)} aria-label={`Open photo ${i + 1} of ${photos.length}: ${p.alt}`}>
-              <Photo src={p.src} alt={p.alt} ratio="4/3" />
+              <Photo src={p.src} alt={p.alt} ratio="4/3" sample={!p.own} />
             </button>
           </li>
         ))}
@@ -25,7 +25,7 @@ export function Gallery({ photos, title }: { photos: PhotoData[]; title: string 
           <DialogTitle className="r2-sr">{title}: photos</DialogTitle>
           {current && (
             <div className="grid gap-3 pt-10">
-              <Photo src={current.src} alt={current.alt} ratio="4/3" eager />
+              <Photo src={current.src} alt={current.alt} ratio="4/3" eager sample={!current.own} />
               <div className="r2-lightbox-bar">
                 <DialogDescription className="text-[15px] leading-[22px] text-[hsl(var(--r2-ink))]">{current.alt}. Photo {open! + 1} of {photos.length}.</DialogDescription>
                 {photos.length > 1 && (

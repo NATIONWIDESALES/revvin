@@ -263,5 +263,7 @@
 
 # REVVIN 2.0 build, December 17
 - [x] Step 1 of 3: /v2 foundation, design system and homeowner side on local fixtures. Details: docs/revvin-2-step1-2026-12-17.md. No publication, no database change.
-- [ ] Google tag still loads on /v2 in previews (loader skips only /v2-preview). Waits on the owner allowing a one-line change to the page shell.
-- [ ] Steps 2 and 3 (contractor side and the rest) wait on the owner's briefs. The earlier walkthrough stays at /v2-preview until then.
+- [x] Google tag skip extended to /v2 (owner approved, path check only).
+- [x] Step 2 of 3: contractor side and the paid offer under /v2 (marketing home, preview tool, setup, contractor app, pricing), all simulated. Details: docs/revvin-2-step2-2026-12-17.md.
+- [ ] Owner to confirm the figures I had to choose: CAD splits for Boost and Boost Plus, CAD prices for Pro and Growth, Growth's split, what Pro includes, the ad radius, and the founder note wording.
+- [ ] Step 3 waits on the owner's brief. The earlier walkthrough stays at /v2-preview until then.
