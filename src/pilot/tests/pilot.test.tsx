@@ -1,7 +1,7 @@
 import { describe, expect, it, beforeAll, beforeEach } from "vitest";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
-import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import { render, screen, fireEvent, waitFor, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import type { ReactNode } from "react";
 import PilotRoot from "@/pilot/app";
@@ -245,7 +245,9 @@ describe("pilot pages", () => {
     const server = fakeServer();
     render(<PilotRoot Router={at(paths.preview())} repository={repo} server={server} />);
     expect(await screen.findByRole("heading", { level: 1, name: "Here is your project" })).toBeInTheDocument();
-    expect(screen.getAllByText("We lifted the tiles, replaced the underlayment and reset the same tiles.").length).toBe(2);
+    expect(screen.getAllByText("We lifted the tiles, replaced the underlayment and reset the same tiles.").length).toBe(1);
+    // The same sentence in the ad is attributed to the contractor, not stated in REVVIN's voice.
+    expect(document.querySelector(".pl-ad-body")).toHaveTextContent("Test Roofing says: “We lifted the tiles, replaced the underlayment and reset the same tiles.”");
     expect(screen.getByRole("link", { name: "Review promotion" })).toHaveAttribute("href", "/pilot/claim?next=review");
     expect(await screen.findByTestId("offer")).toHaveTextContent("US$599");
     fireEvent.click(screen.getByRole("link", { name: "Save free project" }));
@@ -271,5 +273,57 @@ describe("pilot pages", () => {
     render(<PilotRoot Router={at(paths.preview())} repository={await seeded()} server={fakeServer()} />);
     fireEvent.click(await screen.findByRole("button", { name: "Preview my project" }));
     expect(await screen.findByText("7 things are needed before the preview:")).toBeInTheDocument();
+  });
+});
+
+describe("pilot final visual pass", () => {
+  const empty = () => createPilotRepository();
+
+  it("shows REVVIN as proposed publisher, the business as payer and a separate contractor credit, outside-labelled as illustrative", async () => {
+    render(<PilotRoot Router={at(paths.pros())} repository={empty()} server={fakeServer()} />);
+    const ad = await screen.findByRole("figure", { name: "Proposed sponsored placement" });
+    expect(within(ad).getByRole("img", { name: "REVVIN" })).toHaveClass("pl-wordmark");
+    expect(within(ad).getByTestId("ad-disclosure")).toHaveTextContent("Sponsored · Paid for by Saguaro Line Pavers");
+    expect(within(ad).getByTestId("ad-credit")).toHaveTextContent("Work by Saguaro Line PaversAgritopia, Gilbert, AZ");
+    expect(within(ad).getByRole("link", { name: "See the job" })).toHaveAttribute("href", "/pilot/work/paver-driveway-agritopia-gilbert");
+    expect(ad).not.toHaveTextContent(/Illustrative|\/pilot\//);
+    expect(screen.getByText("Illustrative proposed placement")).toBeInTheDocument();
+    expect(document.body.textContent).not.toMatch(/Shown with REVVIN|approved by Meta|Meta approved/i);
+    expect(screen.getByText(/No ad network has reviewed or approved this layout/)).toBeInTheDocument();
+  });
+
+  it("puts the assigned offer beside the first action on the roofer page, for B and for A", async () => {
+    for (const [id, line, split] of [["B", "Optional 7-day promotion US$599 once", "$350 ad spend + $249 REVVIN fee. Seven active days."], ["A", "Optional 7-day promotion US$399 once", "$245 ad spend + $154 REVVIN fee. Seven active days."]] as const) {
+      const repo = empty();
+      await repo.setOffer(id);
+      const view = render(<PilotRoot Router={at(paths.roofersPhoenix())} repository={repo} server={fakeServer()} />);
+      const price = await screen.findByTestId("priceline");
+      await waitFor(() => expect(price).toHaveTextContent(`Free project page · ${line}`));
+      expect(price).toHaveTextContent(split);
+      // It sits in the first block, before the photo.
+      expect(price.compareDocumentPosition(document.querySelector(".pl-lead-fig")!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      view.unmount();
+    }
+  });
+
+  it("offers the labelled sample from the empty form without touching what was typed", async () => {
+    const repo = empty();
+    await repo.saveDraft(roofDraft({ photoId: null }));
+    render(<PilotRoot Router={at(paths.newProject())} repository={repo} server={fakeServer()} />);
+    fireEvent.click(await screen.findByRole("link", { name: "Open the labelled sample" }));
+    expect(await screen.findByRole("heading", { level: 1, name: "A sample project" })).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Save free project" })).toBeNull();
+    expect((await repo.getDraft())?.businessName).toBe("Test Roofing");
+    expect((await repo.getDraft())?.sample).toBeUndefined();
+  });
+
+  it("searches with Find projects and tells a sample job's visitor plainly that it takes no requests", async () => {
+    const view = render(<PilotRoot Router={at(paths.home())} repository={empty()} server={fakeServer()} />);
+    expect(await screen.findByRole("button", { name: "Find projects" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Show work" })).toBeNull();
+    view.unmount();
+    render(<PilotRoot Router={at(paths.workDetail("paver-driveway-agritopia-gilbert"))} repository={empty()} server={fakeServer()} />);
+    expect(await screen.findByText(/This is sample work, so it takes no estimate requests/)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Request similar work/ })).toBeNull();
   });
 });

@@ -14,20 +14,20 @@ export default function Pros() {
   // Counts one landing for this browser's anonymous id. The source is one of three fixed words.
   useEffect(() => { track.business("landing", businessSource(params.get("src"))); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const sample = PAVING_SAMPLE;
-  const ad = { business: companyOf(sample)?.name ?? "", headline: sample.title, body: firstSentence(sample.done), destination: paths.workDetail(sample.slug) };
+  const ad = { business: companyOf(sample)?.name ?? "", headline: sample.title, body: firstSentence(sample.done), destination: paths.workDetail(sample.slug), area: placeOf(sample) };
   return (
     <>
       <section className="pl-hero">
-        <div className="pl-wrap pl-split">
-          <div className="pl-stack">
-            <h1 className="pl-h1">Turn your last job into your next ad.</h1>
+        <div className="pl-wrap pl-lead pl-lead-ad">
+          <div className="pl-lead-copy">
+            <p className="pl-kicker">For businesses</p>
+            <h1 className="pl-lead-title">Turn your last job into your next ad.</h1>
             <p className="pl-lede">Add one finished job. See its page and its ad before you sign in or pay anything.</p>
             <p className="pl-actions"><Link to={paths.newProject()} className="pl-btn pl-btn-primary">Preview my project</Link></p>
             <p className="pl-small pl-muted">Any trade. No sign-in, card or client list.</p>
           </div>
-          <div>
-            <SponsoredAd ad={ad} photo={sample.hero} badge="Sample" />
-            <p className="pl-caption">A sample job. {placeOf(sample)}. <Link to={paths.workDetail(sample.slug)}>See this sample job</Link></p>
+          <div className="pl-lead-fig">
+            <SponsoredAd ad={ad} photo={sample.hero} badge="Sample" open={{ to: paths.workDetail(sample.slug) }} />
           </div>
         </div>
       </section>

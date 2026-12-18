@@ -118,13 +118,14 @@ export function ExitReason() {
 
 export function Badge({ children }: { children: ReactNode }) { return <span className="pl-badge">{children}</span>; }
 
-export function Photo({ src, alt, small, ratio, eager, badge, sizes = "(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" }: { src: string | null | undefined; alt: string; small?: string; ratio?: "4/3" | "16/9"; eager?: boolean; badge?: string; sizes?: string }) {
+/** `focus` tightens the frame onto the work itself (the deck, the roof) instead of the sky above it. */
+export function Photo({ src, alt, small, ratio, eager, badge, focus, sizes = "(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" }: { src: string | null | undefined; alt: string; small?: string; ratio?: "4/3" | "16/9"; eager?: boolean; badge?: string; focus?: "deck" | "roof"; sizes?: string }) {
   const [failed, setFailed] = useState(false);
   const ref = useRef<HTMLImageElement>(null);
   useEffect(() => { setFailed(false); }, [src]);
   useEffect(() => { const img = ref.current; if (img && img.complete && img.naturalWidth === 0 && src) setFailed(true); }, [src]);
   return (
-    <span className="pl-photo" data-ratio={ratio}>
+    <span className="pl-photo" data-ratio={ratio} data-focus={focus}>
       {!src || failed
         ? <span className="pl-photo-missing" role="img" aria-label={alt}>Photo unavailable</span>
         : <img ref={ref} src={src} srcSet={small ? `${small} 840w, ${src} 1400w` : undefined} sizes={small ? sizes : undefined} alt={alt} loading={eager ? "eager" : "lazy"} decoding="async" onError={() => setFailed(true)} />}
@@ -167,23 +168,37 @@ export function OfferBox({ offer, area = "the Phoenix area" }: { offer: Offer; a
   );
 }
 
-const initials = (name: string) => name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase() ?? "").join("") || "R";
+/** Where "See the job" goes: a page, or an action inside a private preview. */
+export type AdOpen = { to: string } | { onClick: () => void };
 
-/** REVVIN's own sponsored treatment. It is a proposal, not a copy of any network's ad unit. */
-export function SponsoredAd({ ad, photo, badge }: { ad: AdModel; photo: { src: string; alt: string; small?: string } | null; badge?: string }) {
+/**
+ * REVVIN's own proposed sponsored treatment. REVVIN is shown as the proposed publisher, the business as the payer,
+ * and the contractor's words are attributed to the contractor. It is a proposal, not a copy of any network's ad unit.
+ */
+export function SponsoredAd({ ad, photo, badge, open, destination }: { ad: AdModel; photo: { src: string; alt: string; small?: string } | null; badge?: string; open: AdOpen; destination?: ReactNode }) {
   return (
-    <figure className="pl-ad" aria-label="Proposed sponsored placement">
-      <div className="pl-ad-top">
-        <span className="pl-ad-mark" aria-hidden="true">{initials(ad.business)}</span>
-        <div><p className="pl-ad-name">{ad.business}</p><p className="pl-ad-spon">Sponsored. Shown with REVVIN</p></div>
-      </div>
-      <p className="pl-ad-body">{ad.body}</p>
-      <Photo src={photo?.src} small={photo?.small} alt={photo?.alt ?? ""} ratio="4/3" badge={badge} sizes="(min-width: 640px) 420px, 100vw" />
-      <div className="pl-ad-foot">
-        <div><p className="pl-ad-head">{ad.headline}</p><p className="pl-ad-dest">Opens {ad.destination}</p></div>
-        <span className="pl-ad-cta" aria-hidden="true">See the job</span>
-      </div>
-    </figure>
+    <div className="pl-adwrap">
+      <p className="pl-ad-label">Illustrative proposed placement</p>
+      <figure className="pl-ad" aria-label="Proposed sponsored placement">
+        <div className="pl-ad-top">
+          <span className="pl-wordmark pl-wordmark-sm" role="img" aria-label="REVVIN">REVVIN</span>
+          <p className="pl-ad-spon" data-testid="ad-disclosure">Sponsored · Paid for by {ad.business}</p>
+        </div>
+        <Photo src={photo?.src} small={photo?.small} alt={photo?.alt ?? ""} ratio="4/3" badge={badge} sizes="(min-width: 640px) 440px, 100vw" />
+        <div className="pl-ad-main">
+          <p className="pl-ad-head">{ad.headline}</p>
+          {ad.body && <p className="pl-ad-body"><span className="pl-ad-says">{ad.business} says:</span> “{ad.body}”</p>}
+        </div>
+        <div className="pl-ad-credit">
+          <p data-testid="ad-credit"><span className="pl-ad-by">Work by</span> <strong>{ad.business}</strong>{ad.area && <span className="pl-ad-area">{ad.area}</span>}</p>
+          {"to" in open
+            ? <Link to={open.to} className="pl-ad-cta">See the job</Link>
+            : <button type="button" className="pl-ad-cta" onClick={open.onClick}>See the job</button>}
+        </div>
+      </figure>
+      <p className="pl-ad-note">REVVIN is the proposed publisher. No ad network has reviewed or approved this layout.</p>
+      {destination && <p className="pl-ad-dest">{destination}</p>}
+    </div>
   );
 }
 

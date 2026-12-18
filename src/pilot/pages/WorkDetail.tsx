@@ -135,6 +135,21 @@ function Approved({ slug }: { slug: string }) {
   );
 }
 
+/** Sample work takes no requests. It says so, and points to approved work that does when there is some. */
+function SampleNote() {
+  const server = useServer();
+  const approved = useQuery({ queryKey: ["pilot", "srv", "list", "", ""], queryFn: () => server.publicList("", ""), staleTime: 0 });
+  const first = approved.data?.[0];
+  return (
+    <div className="pl-note pl-stack" style={{ marginTop: 28 }}>
+      <p><strong>This is sample work, so it takes no estimate requests.</strong> The company is invented. Request forms open only on projects a property owner has approved.</p>
+      {first
+        ? <p><Link to={paths.workDetail(first.slug)} className="pl-link">Request an estimate on an approved project: {first.project_type}</Link></p>
+        : <p><Link to={paths.work()} className="pl-link">See approved projects</Link> <span className="pl-muted">None has been approved in this pilot yet.</span></p>}
+    </div>
+  );
+}
+
 export default function WorkDetail() {
   const { slug } = useParams();
   const project = findWork(slug);
@@ -145,7 +160,7 @@ export default function WorkDetail() {
       <div className="pl-wrap pl-narrow" style={{ maxWidth: 860 }}>
         <p style={{ marginBottom: 12 }}><Link to={paths.work({ trade: project.tradeSlug, metro: metroOf(project) })} className="pl-link">More work like this</Link></p>
         <ProjectPageView model={pageFromSample(project)} heading="h1" />
-        <p className="pl-note" style={{ marginTop: 28 }}>This is sample work with an invented company. Request forms open only on approved projects.</p>
+        <SampleNote />
       </div>
     </section>
   );

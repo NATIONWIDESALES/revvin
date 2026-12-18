@@ -38,7 +38,7 @@ No pilot page links into `/v2`, `/v2-preview` or 1.0, and none shows another pac
 - **Step tracking.** Business steps: landing, draft started, usable photo, preview viewed, saved free, approval requested, approved, checkout started, paid, delivered, refunded, reordered, plus an optional exit reason (price, own ads, low confidence, no usable job, permission friction). Homeowner steps: page opened, form opened, request, valid request, estimate, paid job. Each row holds an anonymous random id, offer version, a fixed source, project, order and campaign ids and a time. No names, contact details or typed text. Each step counts once; a repeated payment confirmation does not count a second payment.
 - **Internal follow-ups.** Rows at 7, 30, 60 and 90 days after delivery ends and a reorder measurement at 45 days. They cannot be marked sent.
 - **Pilot report.** Steps reached, exit reasons, first-time buyers by cohort (direct cold, assisted, organic, source not recorded, blended), repeat buyers, costs entered, follow-ups, and a test or live switch. The live view is empty because every payment is a simulation.
-- **Scenario.** Editable and labelled. US$599 less $350 media, 4% payment allowance ($23.96), $29 service cost and $75 CAC leaves $121.04 before overhead and tax. The $100 contribution screen and the $75 cold CAC screen are shown separately, and the buyer's own allowable cost per valid inquiry has its own panel with example inputs.
+- **Scenario.** Editable and labelled. US$599 less $350 media, 4% payment allowance ($23.96), 29 dollars of service cost and $75 CAC leaves $121.04 before overhead and tax. The $100 contribution screen and the $75 cold CAC screen are shown separately, and the buyer's own allowable cost per valid inquiry has its own panel with example inputs.
 - **Pass-on link.** A link a past customer passes on is its own source. No reward is attached.
 - Small accent text was darkened to pass 4.5:1 contrast.
 
@@ -131,3 +131,20 @@ Legacy flows: the existing suite covers `/r/:slug`, referral forms, QR destinati
 
 ## Changelog
 - 2026-12-17: step 4 built and verified as above.
+
+## Final visual pass (2026-12-17, later)
+
+Scope: `src/pilot` only. No database, sign-in, pricing, 1.0 or /v2 change. Nothing published or accepted.
+
+- Proposed placement card: REVVIN wordmark as proposed publisher, "Sponsored · Paid for by [business]", dominant photo, job title, the contractor's sentence attributed to the contractor, and a "Work by [business]" credit with the area. The illustrative label, the "no ad network has reviewed or approved this layout" note and the full destination sit outside the card. The same card is used on the business page, the private preview, promotion review and test checkout. Review and checkout draw it from the creative the server holds; stored snapshots are unchanged.
+- "See the job" is a real control everywhere: the sample job on the business page, the project page panel in the private preview, and the order's own sponsored destination on review and checkout.
+- Phoenix roofers page: the assigned offer (B or A) is one line beside the first action, above the photo at every width. The photo is framed on the tile.
+- Homeowner and business front doors: copy and compact search on the left, the job photo with its title and credit on the right from 768 px up; on phones the search comes first and the photo follows directly. The search button reads "Find projects".
+- The form at /pilot/projects/new links to the labelled sample. The sample is a separate page, is never saved and leaves typed entries in place.
+- Approved projects lead the homeowner gallery when any exist. A sample job says it takes no estimate requests and links to an approved project that does.
+- Test guide: three numbered steps (run the sample, be the homeowner, be the contractor), then the free path and the promotion path as separate lists.
+- Inbox: reopening a request already saved as valid starts from the saved answers.
+
+Known and not changed here (needs a database change, which this pass excluded): a first promotion's results page also counts ad requests that arrived during a later promotion of the same project. Fix belongs in a new step 4 correction file and migration.
+
+Checked: /tmp walkthroughs at 390, 768, 950 and 1440 px (five checks each), the earlier 13 check walkthrough at 390 and 1440 px, zero sideways scroll on the three front doors at all four widths.

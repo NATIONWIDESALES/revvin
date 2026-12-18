@@ -24,7 +24,9 @@ function Item({ r, onSaved }: { r: InboxRequest; onSaved: () => Promise<unknown>
     try { await server.requestUpdate(session.token, r.id, status, reason, day || null); await onSaved(); }
     catch (err) { setFailure(messageFor(err)); } finally { setBusy(false); }
   };
-  const [q, setQ] = useState({ reachable: "", decisionMaker: "", serviceMatch: "", existingOpen: "", twoWay: "" });
+  // A request already saved as valid reopens with the answers that made it valid, so changing one answer does not wipe the rest.
+  const yn = (b: boolean | null) => (b === null ? "" : b ? "yes" : "no");
+  const [q, setQ] = useState(r.validity === "valid" ? { reachable: "yes", decisionMaker: "yes", serviceMatch: "yes", existingOpen: "no", twoWay: yn(r.two_way) } : { reachable: "", decisionMaker: "", serviceMatch: "", existingOpen: "", twoWay: yn(r.two_way) });
   const tri = (v: string) => (v === "yes" ? true : v === "no" ? false : null);
   const qualify = async () => {
     setBusy(true); setFailure("");

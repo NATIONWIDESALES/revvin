@@ -8,6 +8,7 @@ import { messageFor, type OrderView } from "../data/server";
 import { activeDaysText, ORDER_STATES, REFUND_KINDS } from "../data/share";
 import { usePageTitle } from "../ui";
 import NotFound from "./NotFound";
+import { OrderAd } from "./OrderAd";
 
 const when = (iso: string) => new Date(iso).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
 
@@ -62,6 +63,10 @@ export function Checkout() {
         <p className="pl-kicker">Step 2 of 2</p>
         <h1 className="pl-h1">Test checkout</h1>
         <p className="pl-lede">{o.creative.headline}</p>
+      </div>
+      <div className="pl-stack">
+        <OrderAd creative={o.creative} sponsor={o.sponsor} destination={o.destination} projectType={o.creative.headline} />
+        <p className="pl-small pl-muted">The ad as stored on this order. It is not changed by later edits to the project.</p>
       </div>
       <Sums o={o} />
       <div className="pl-sim">

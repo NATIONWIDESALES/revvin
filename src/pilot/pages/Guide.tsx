@@ -25,6 +25,8 @@ export default function Guide() {
   const [fresh, setFresh] = useState(false);
   const latest = useQuery({ queryKey: ["pilot", "srv", "guide-orders", session?.token ?? ""], queryFn: () => server.myOrders(session!.token), enabled: Boolean(session), staleTime: 0 });
   const order = done?.orderId ?? latest.data?.[0]?.id;
+  const approved = useQuery({ queryKey: ["pilot", "srv", "list", "", ""], queryFn: () => server.publicList("", ""), staleTime: 0 });
+  const jobSlug = done?.slug ?? approved.data?.[0]?.slug;
   const sample = async () => {
     if (busy) return;
     setBusy(true); setFailure(""); setDone(null);
@@ -40,40 +42,56 @@ export default function Guide() {
       <div className="pl-stack">
         <p className="pl-kicker">Testers only</p>
         <h1 className="pl-h1">Pilot test guide</h1>
-        <p className="pl-lede">Two ways in: run the whole sample with one tap, or walk the path yourself.</p>
+        <p className="pl-lede">Three steps show the whole pilot. After that, walk either path yourself.</p>
         <p className="pl-small pl-muted">Everything here is test data in this draft. The payment processor, the ad provider and the clock are simulated. Nothing is charged, sent or published.</p>
       </div>
 
-      <div className="pl-sim">
-        <h2 className="pl-h3">One tap: the full sample</h2>
-        <p>A fictional Phoenix roofer saves a tile roof job, the property owner approves it, the test payment is made, the simulated ad runs seven days, one fictional homeowner sends a request, and the order is closed with its refund.</p>
-        <p className="pl-small pl-muted">It starts from empty: earlier pilot test data in this draft is deleted first. The sample business is marked as having arrived from a contractor ad, the provider's impression count is a simulated figure, and example costs are loaded into the pilot report.</p>
-        <p className="pl-actions"><button type="button" className="pl-btn pl-btn-primary" onClick={() => void sample()} disabled={busy}>{busy ? "Running..." : "Run the full sample"}</button></p>
-        <p className="pl-small" role="status" aria-live="polite">{busy ? step : done ? `Done. Request ${done.reference} was saved. You are now acting as the owner of ${OWNER.business.name}.` : ""}</p>
-        {failure && <p className="pl-error" role="alert">{failure}</p>}
-        {done && (
-          <ul className="pl-small" style={{ display: "grid", gap: 2 }}>
-            <li><Link className="pl-link" to={paths.results(done.orderId)}>Contractor: results for this promotion</Link></li>
-            <li><Link className="pl-link" to={paths.order(done.orderId)}>Contractor: promotion status and refund</Link></li>
-            <li><Link className="pl-link" to={paths.inbox()}>Contractor: requests inbox</Link></li>
-            <li><Link className="pl-link" to={paths.workDetail(done.slug)}>Homeowner: the project page</Link></li>
-            <li><Link className="pl-link" to={paths.report()}>Team: pilot report</Link></li>
-          </ul>
-        )}
+      <div className="pl-stack">
+        <h2 className="pl-h2">Start here: three steps</h2>
+        <ol className="pl-start">
+          <li>
+            <h3 className="pl-h3">Run the sample</h3>
+            <p className="pl-small">One tap builds a fictional Phoenix roofer's tile roof job from saved project to approval, test payment, seven simulated ad days, one homeowner request and the closing refund.</p>
+            <p className="pl-actions"><button type="button" className="pl-btn pl-btn-primary" onClick={() => void sample()} disabled={busy}>{busy ? "Running..." : done ? "Run it again" : "Run the full sample"}</button></p>
+            <p className="pl-small" role="status" aria-live="polite">{busy ? step : done ? `Done. Request ${done.reference} was saved. You are now acting as the owner of ${OWNER.business.name}.` : ""}</p>
+            {failure && <p className="pl-error" role="alert">{failure}</p>}
+            <p className="pl-small pl-muted">It starts from empty: earlier pilot test data in this draft is deleted first. The sample business is marked as having arrived from a contractor ad, the impression count is a simulated figure, and example costs are loaded into the pilot report.</p>
+          </li>
+          <li>
+            <h3 className="pl-h3">Be the homeowner</h3>
+            <p className="pl-small">Open the approved job and send an estimate request. Use a made-up name, a Phoenix ZIP such as 85032 and an example.com address.</p>
+            {jobSlug
+              ? <p className="pl-actions"><Link className="pl-btn pl-btn-quiet" to={paths.workDetail(jobSlug)}>Open the job and request an estimate</Link></p>
+              : <p className="pl-small pl-muted">Waiting for step 1. There is no approved job in this draft yet.</p>}
+          </li>
+          <li>
+            <h3 className="pl-h3">Be the contractor</h3>
+            <p className="pl-small">See the request arrive, then read what the promotion delivered.</p>
+            {order
+              ? <p className="pl-actions"><Link className="pl-btn pl-btn-quiet" to={paths.inbox()}>Open the inbox</Link><Link className="pl-link" to={paths.results(order)}>Results for the promotion</Link></p>
+              : <p className="pl-small pl-muted">Waiting for step 1. There is no promotion to report on yet.</p>}
+            {order && <p className="pl-small"><Link className="pl-link" to={paths.order(order)}>Promotion status and refund</Link> · <Link className="pl-link" to={paths.report()}>Team: pilot report</Link></p>}
+          </li>
+        </ol>
       </div>
 
       <div className="pl-stack">
         <h2 className="pl-h2">Walk it yourself</h2>
+        <h3 className="pl-h3">Free project path</h3>
         <ol className="pl-guide-steps">
-          <li><strong>Homeowner front door</strong><span className="pl-small"><Link className="pl-link" to={paths.home()}>Open the homeowner page</Link>, then <Link className="pl-link" to={paths.work()}>browse work</Link>. Sample work is labelled and takes no requests.</span></li>
-          <li><strong>Contractor front door</strong><span className="pl-small"><Link className="pl-link" to={paths.pros()}>Open the business page</Link>, or arrive as if from a contractor ad on the <Link className="pl-link" to={`${paths.roofersPhoenix()}?src=ad`}>Phoenix roofers page</Link>.</span></li>
+          <li><strong>Start as a contractor</strong><span className="pl-small"><Link className="pl-link" to={paths.pros()}>Open the business page</Link>, or arrive as if from a contractor ad on the <Link className="pl-link" to={`${paths.roofersPhoenix()}?src=ad`}>Phoenix roofers page</Link>.</span></li>
           <li><strong>Preview a project</strong><span className="pl-small"><Link className="pl-link" to={paths.newProject("phoenix-roofing")}>Add a photo and a few lines</Link>, or <Link className="pl-link" to={paths.sample()}>see the labelled sample</Link>. Use a photo with no people, plates or house numbers.</span></li>
-          <li><strong>Save and ask the property owner</strong><span className="pl-small">Choose Review promotion or Save free project, then one tap stands in for sign-in. In <Link className="pl-link" to={paths.myPage()}>My projects</Link> answer the photo questions. Clear the photo in the <Link className="pl-link" to={paths.tester()}>tester panel</Link>, then create the owner's review link and open it.</span></li>
+          <li><strong>Save it free</strong><span className="pl-small">Choose Save free project, then one tap stands in for sign-in. In <Link className="pl-link" to={paths.myPage()}>My projects</Link> answer the photo questions. Clear the photo in the <Link className="pl-link" to={paths.tester()}>tester panel</Link>, then create the owner's review link and open it.</span></li>
           <li><strong>Approve as the property owner</strong><span className="pl-small">On the review link, choose the free page, paid advertising or both. Keep the withdrawal link it gives you.</span></li>
-          <li><strong>Review promotion and pay in the simulator</strong><span className="pl-small">From the project, open Review promotion, confirm once, and complete the test payment.</span></li>
+          <li><strong>Request an estimate as a homeowner</strong><span className="pl-small"><Link className="pl-link" to={paths.home()}>Open the homeowner page</Link>. Approved jobs come first and take requests. Sample work is labelled and takes none.</span></li>
+          <li><strong>Answer it as the contractor</strong><span className="pl-small">In the <Link className="pl-link" to={paths.inbox()}>inbox</Link>, set the request's status and whether it was valid.</span></li>
+        </ol>
+        <h3 className="pl-h3" style={{ marginTop: 28 }}>Promotion path</h3>
+        <p className="pl-small pl-muted">Phoenix-area roofing only. It needs an approved project with paid advertising allowed, from the free path above.</p>
+        <ol className="pl-guide-steps">
+          <li><strong>Review promotion and pay in the simulator</strong><span className="pl-small">From the project in <Link className="pl-link" to={paths.myPage()}>My projects</Link>, open Review promotion, confirm once, and complete the test payment.</span></li>
           <li><strong>Launch and deliver</strong><span className="pl-small">Launch in the <Link className="pl-link" to={paths.ops()}>operator queue</Link>. The ad provider's review, delivery, spend and the seven days are driven from the <Link className="pl-link" to={paths.promoTest()}>paid promotion test</Link>.</span></li>
-          <li><strong>Send a request as a homeowner</strong><span className="pl-small">Open the sponsored destination from the paid promotion test and send the short form. Use a made-up name and an example.com address.</span></li>
-          <li><strong>Record the outcome</strong><span className="pl-small">In the <Link className="pl-link" to={paths.inbox()}>inbox</Link>, check whether the request was valid and set its status.</span></li>
+          <li><strong>Send a request from the ad</strong><span className="pl-small">Open the sponsored destination from the paid promotion test and send the short form.</span></li>
           <li><strong>Read the results</strong><span className="pl-small">{order ? <Link className="pl-link" to={paths.results(order)}>Open the contractor's results</Link> : "The contractor's results open from the promotion page once an order exists"}, then the <Link className="pl-link" to={paths.report()}>pilot report</Link>.</span></li>
         </ol>
       </div>

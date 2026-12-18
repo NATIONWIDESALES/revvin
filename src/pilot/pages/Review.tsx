@@ -7,7 +7,8 @@ import { formatUsd } from "../data/offers";
 import { messageFor, type CheckKey, type PromoCheck, type ServerOffer } from "../data/server";
 import { ORDER_STATES } from "../data/share";
 import { isValidDraft } from "../data/validation";
-import { ExitReason, SponsoredAd, usePageTitle } from "../ui";
+import { ExitReason, usePageTitle } from "../ui";
+import { OrderAd } from "./OrderAd";
 import Coverage from "./Coverage";
 
 const CHECKS: Record<CheckKey, [string, string]> = {
@@ -76,7 +77,6 @@ export default function Review() {
   const { data: draft, isLoading: draftLoading } = useDraft();
   const valid = /^[0-9a-f-]{36}$/.test(projectId);
   const q = useQuery({ queryKey: ["pilot", "srv", "promo", session?.token ?? "", projectId], queryFn: () => server.promotionReview(session!.token, projectId), enabled: Boolean(session) && valid, staleTime: 0 });
-  const photo = useOwnerImage(q.data?.creative?.asset_id ?? undefined);
   const key = useRef(crypto.randomUUID());
   const [agree, setAgree] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -118,8 +118,8 @@ export default function Review() {
           <div className="pl-stack-lg">
             {r.creative
               ? <div className="pl-stack">
-                  <SponsoredAd ad={{ business: r.sponsor, headline: r.creative.headline, body: r.creative.body, destination: `/work/${r.slug}` }} photo={photo ? { src: photo, alt: `${r.project_type}, finished` } : null} />
-                  <p className="pl-small pl-muted">Ad preview, built from the approved project only. It opens <Link to={r.destination} style={{ textDecoration: "underline", color: "var(--pl-action)" }}>this project page</Link>, marked as sponsored, with no other businesses on it.</p>
+                  <OrderAd creative={r.creative} sponsor={r.sponsor} destination={r.destination} projectType={r.project_type} />
+                  <p className="pl-small pl-muted">Built from the approved project only. The page it opens is marked as sponsored and shows no other businesses.</p>
                 </div>
               : <p className="pl-note">There is no ad to preview yet. The ad is built from the approved, published project.</p>}
             <Coverage projectArea={r.creative?.headline ?? ""} areaLabel={r.offer.area_label} />

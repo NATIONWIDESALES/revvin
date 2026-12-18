@@ -63,6 +63,8 @@ export function ProjectPreview({ draft, onEdit }: { draft: ProjectDraft; onEdit?
   const missing = draft.sample ? [] : missingDetails(draft);
   const sample = Boolean(draft.sample);
   const track = useTrack();
+  // "See the job" in the private preview shows the page the ad would open: the other half of this screen.
+  const seeJob = () => { setTab("page"); window.setTimeout(() => { const el = document.getElementById("pl-panel-page"); el?.scrollIntoView?.({ block: "start" }); el?.focus(); }, 0); };
   useEffect(() => { if (!sample) track.business("preview_viewed"); }, [sample]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <section className="pl-section" style={{ paddingBottom: 0 }}>
@@ -80,7 +82,7 @@ export function ProjectPreview({ draft, onEdit }: { draft: ProjectDraft; onEdit?
         </div>
 
         <div className="pl-preview" data-tab={tab}>
-          <section data-panel="page" id="pl-panel-page" aria-labelledby="pl-h-page">
+          <section data-panel="page" id="pl-panel-page" aria-labelledby="pl-h-page" tabIndex={-1}>
             <h2 className="pl-panel-title" id="pl-h-page">Project page</h2>
             <div className="pl-sheet"><ProjectPageView model={page} heading="h3" /></div>
             {missing.length > 0 && (
@@ -91,8 +93,8 @@ export function ProjectPreview({ draft, onEdit }: { draft: ProjectDraft; onEdit?
           <section data-panel="ad" id="pl-panel-ad" aria-labelledby="pl-h-ad" className="pl-stack-lg">
             <h2 className="pl-panel-title" id="pl-h-ad">Ad preview</h2>
             <div className="pl-stack">
-              <SponsoredAd ad={ad} photo={page.photo} badge={page.badge} />
-              <p className="pl-small pl-muted">A proposed sponsored placement. The setup is a simulation until REVVIN confirms it. The ad opens this project page at {ad.destination}, an address that is set when the project is saved.</p>
+              <SponsoredAd ad={ad} photo={page.photo} badge={page.badge} open={{ onClick: seeJob }} destination={<>Opens this project page and nothing else. Its address will end in <span className="pl-mono">{ad.destination}</span> and is set when the project is saved.</>} />
+              <p className="pl-small pl-muted">The setup is a simulation until REVVIN confirms it.</p>
             </div>
 
             <div className="pl-request" aria-label="Request form preview">
@@ -209,6 +211,7 @@ export default function ProjectNew() {
         <div className="pl-stack" style={{ marginBottom: 32 }}>
           <h1 className="pl-h1">Preview my project</h1>
           <p className="pl-lede">One photo and a few lines. No sign-in. Your entries stay in this browser until you choose to save.</p>
+          <p className="pl-tryline">No photo to hand? <Link to={paths.sample()} className="pl-link">Open the labelled sample</Link> <span className="pl-muted">It is an illustration. It is never saved, and what you typed here is kept.</span></p>
         </div>
         <form className="pl-form" onSubmit={submit} noValidate>
           {errorCount > 0 && (

@@ -43,7 +43,7 @@ export function pageFromDraft(d: ProjectDraft, photoUrl: string | null, beforeUr
   };
 }
 
-export interface AdModel { business: string; headline: string; body: string; destination: string }
+export interface AdModel { business: string; headline: string; body: string; destination: string; /** The job's general area, when the contractor gave one. */ area?: string }
 
 export function adFromDraft(d: ProjectDraft): AdModel {
   const title = clean(d.projectType);
@@ -52,6 +52,7 @@ export function adFromDraft(d: ProjectDraft): AdModel {
     business: clean(d.businessName),
     headline: area ? `${title} in ${area}` : title,
     body: firstSentence(d.work),
+    area: placeLine(d) || undefined,
     destination: `/work/${slugify(d.businessName) || "your-business"}/${slugify(`${title} ${area}`) || "project"}`,
   };
 }

@@ -5,7 +5,11 @@ import { useTrack } from "../data/hooks";
 import { businessSource } from "../data/session";
 import { TILE_SAMPLE } from "../data/catalog";
 import { useOffer } from "../data/hooks";
+import { formatUsd } from "../data/offers";
 import { OfferBox, Photo, usePageTitle } from "../ui";
+
+/** "$350": the short form used beside the full price, which always carries US$. */
+const shortUsd = (cents: number) => formatUsd(cents).replace(/^US/, "");
 
 export default function RoofersPhoenix() {
   usePageTitle("Put your last roof to work");
@@ -17,19 +21,25 @@ export default function RoofersPhoenix() {
   return (
     <>
       <section className="pl-hero">
-        <div className="pl-wrap pl-split">
-          <div className="pl-stack">
+        <div className="pl-wrap pl-lead">
+          <div className="pl-lead-copy">
             <p className="pl-kicker">For Phoenix-area roofers</p>
-            <h1 className="pl-h1">Put your last roof to work.</h1>
+            <h1 className="pl-lead-title">Put your last roof to work.</h1>
             <p className="pl-lede">Show homeowners what you fixed, even when the roof looks the same.</p>
             <p className="pl-actions">
               <Link to={paths.newProject("phoenix-roofing")} className="pl-btn pl-btn-primary">Preview my project</Link>
               <Link to={paths.sample()} className="pl-link">See a sample project</Link>
             </p>
+            <div className="pl-priceline" data-testid="priceline" aria-busy={offer ? undefined : true}>
+              {offer && <>
+                <p><strong>Free project page</strong> · Optional {offer.activeDays}-day promotion <strong>{formatUsd(offer.priceCents)}</strong> once</p>
+                <p className="pl-small pl-muted">{shortUsd(offer.adsCents)} ad spend + {shortUsd(offer.feeCents)} REVVIN fee. {offer.activeDays === 7 ? "Seven" : offer.activeDays} active days. No subscription.</p>
+              </>}
+            </div>
             <p className="pl-small pl-muted">No sign-in, phone call, card or client list to see a private preview.</p>
           </div>
-          <figure>
-            <Photo src={TILE_SAMPLE.hero.src} small={TILE_SAMPLE.hero.small} alt={TILE_SAMPLE.hero.alt} ratio="4/3" eager badge="Sample photo" sizes="(min-width: 1024px) 50vw, 100vw" />
+          <figure className="pl-lead-fig">
+            <Photo src={TILE_SAMPLE.hero.src} small={TILE_SAMPLE.hero.small} alt="Terracotta tile roof on a single storey house, seen close" ratio="4/3" focus="roof" eager badge="Sample photo" sizes="100vw" />
             <figcaption className="pl-caption">New underlayment, original tile. From the street it looks unchanged.</figcaption>
           </figure>
         </div>
