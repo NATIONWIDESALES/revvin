@@ -5,17 +5,17 @@
 @font-face { font-family: "Pilot Sans"; src: url("/__l5e/assets-v1/4dce5454-7df3-4eed-8945-09ba5a3c62b6/inter-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; font-style: normal; font-display: swap; }
 
 html.pl-doc {
-  /* Paper #FAF9F4, ink #182E26, action #11613B, muted clay #A8664A. */
-  --pl-paper: #FAF9F4;
-  --pl-ink: #182E26;
+  /* Warm paper #FAF8F3, near-black ink #171A17, REVVIN green #11613B, muted clay #A8664A. */
+  --pl-paper: #FAF8F3;
+  --pl-ink: #171A17;
   --pl-action: #11613B;
   --pl-action-deep: #0C4A2D;
   --pl-clay: #A8664A;
   --pl-clay-soft: #F1E4DC;
   /* Clay for small text: darker, so it passes 4.5:1 on paper and white. */
   --pl-clay-text: #8F4F35;
-  --pl-muted: #536259;
-  --pl-line: #DEDACD;
+  --pl-muted: #575C55;
+  --pl-line: #E2DDD0;
   --pl-line-strong: #A9B0A6;
   --pl-white: #FFFFFF;
   --pl-serif: "Pilot Serif", "Iowan Old Style", Georgia, "Times New Roman", serif;

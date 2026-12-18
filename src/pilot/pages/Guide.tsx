@@ -83,7 +83,7 @@ export default function Guide() {
           <li><strong>Preview a project</strong><span className="pl-small"><Link className="pl-link" to={paths.newProject("phoenix-roofing")}>Add a photo and a few lines</Link>, or <Link className="pl-link" to={paths.sample()}>see the labelled sample</Link>. Use a photo with no people, plates or house numbers.</span></li>
           <li><strong>Save it free</strong><span className="pl-small">Choose Save free project, then one tap stands in for sign-in. In <Link className="pl-link" to={paths.myPage()}>My projects</Link> answer the photo questions. Clear the photo in the <Link className="pl-link" to={paths.tester()}>tester panel</Link>, then create the owner's review link and open it.</span></li>
           <li><strong>Approve as the property owner</strong><span className="pl-small">On the review link, choose the free page, paid advertising or both. Keep the withdrawal link it gives you.</span></li>
-          <li><strong>Request an estimate as a homeowner</strong><span className="pl-small"><Link className="pl-link" to={paths.home()}>Open the homeowner page</Link>. Approved jobs come first and take requests. Sample work is labelled and takes none.</span></li>
+          <li><strong>Request an estimate as a homeowner</strong><span className="pl-small"><Link className="pl-link" to={paths.homeowners()}>Open the homeowner page</Link>. Approved jobs come first and take requests. Sample work is labelled and takes none.</span></li>
           <li><strong>Answer it as the contractor</strong><span className="pl-small">In the <Link className="pl-link" to={paths.inbox()}>inbox</Link>, set the request's status and whether it was valid.</span></li>
         </ol>
         <h3 className="pl-h3" style={{ marginTop: 28 }}>Promotion path</h3>
@@ -111,7 +111,7 @@ export default function Guide() {
       <div className="pl-panel">
         <h2 className="pl-h3">All pilot pages</h2>
         <nav className="pl-tools-links" aria-label="All pilot pages">
-          <Link to={paths.home()}>Homeowners</Link><Link to={paths.work()}>Browse work</Link><Link to={paths.pros()}>Businesses</Link><Link to={paths.roofersPhoenix()}>Phoenix roofers</Link>
+          <Link to={paths.homeowners()}>Homeowners</Link><Link to={paths.work()}>Browse work</Link><Link to={paths.pros()}>Businesses</Link><Link to={paths.roofersPhoenix()}>Phoenix roofers</Link>
           <Link to={paths.newProject()}>New project</Link><Link to={paths.sample()}>Sample project</Link><Link to={paths.myPage()}>My projects</Link><Link to={paths.inbox()}>Inbox</Link>
           <Link to={paths.tester()}>Tester panel</Link><Link to={paths.promoTest()}>Paid promotion test</Link><Link to={paths.ops()}>Operator queue</Link><Link to={paths.report()}>Pilot report</Link>
         </nav>

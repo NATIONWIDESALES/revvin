@@ -2,12 +2,22 @@ import { Component, useEffect, useState, type ReactNode } from "react";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import "./pilot.css";
+import "./desk/desk.css";
 import { PILOT_ROOT } from "./config";
 import { RepoProvider, ServerProvider } from "./data/hooks";
 import { createBrowserServer, type PilotServer } from "./data/server";
 import { createBrowserRepository, type PilotRepository } from "./data/repository";
 import { Shell } from "./ui";
 import Home from "./pages/Home";
+import Homeowners from "./pages/Homeowners";
+import Pricing from "./pages/Pricing";
+import Tools from "./pages/Tools";
+import Start from "./pages/Start";
+import SitePage, { CustomerQuote, SiteFrame } from "./pages/Site";
+import { createDeskStore, DeskProvider } from "./desk/store";
+import { CalendarPage, Customers, DeskShell, Estimates, Invoices, PromotionPage, Requests, Today, WebsitePage } from "./desk/Workspace";
+import { JobNew, JobPage, Promote } from "./desk/JobPage";
+import type { KeyValueStore } from "./data/repository";
 import Work from "./pages/Work";
 import WorkDetail from "./pages/WorkDetail";
 import Pros from "./pages/Pros";
@@ -52,19 +62,42 @@ function DocumentTheme() {
 }
 
 /** The private pilot under /pilot. Own router, data and styles: nothing from 1.0 or the /v2 app is mounted. */
-export default function PilotRoot({ Router = BrowserRouter, repository, server }: { Router?: typeof BrowserRouter; repository?: PilotRepository; server?: PilotServer }) {
+export default function PilotRoot({ Router = BrowserRouter, repository, server, deskStore }: { Router?: typeof BrowserRouter; repository?: PilotRepository; server?: PilotServer; deskStore?: KeyValueStore }) {
   const [repo] = useState(() => repository ?? createBrowserRepository());
   const [srv] = useState(() => server ?? createBrowserServer());
+  const [desk] = useState(() => deskStore ?? createDeskStore());
   const [client] = useState(() => new QueryClient({ defaultOptions: { queries: { staleTime: Infinity, retry: false, refetchOnWindowFocus: false } } }));
   return (
     <Boundary>
       <DocumentTheme />
       <QueryClientProvider client={client}>
-        <RepoProvider repository={repo}><ServerProvider server={srv}>
+        <RepoProvider repository={repo}><ServerProvider server={srv}><DeskProvider store={desk}>
           <Router>
             <Routes>
+              {/* The business app demo: customer-facing pages and the workspace each have their own frame. */}
+              <Route path={`${PILOT_ROOT}/site/:ws`} element={<SiteFrame />}>
+                <Route index element={<SitePage />} />
+                <Route path="estimate/:id" element={<CustomerQuote />} />
+              </Route>
+              <Route path={`${PILOT_ROOT}/app/:ws`} element={<DeskShell />}>
+                <Route index element={<Today />} />
+                <Route path="requests" element={<Requests />} />
+                <Route path="customers" element={<Customers />} />
+                <Route path="estimates" element={<Estimates />} />
+                <Route path="calendar" element={<CalendarPage />} />
+                <Route path="invoices" element={<Invoices />} />
+                <Route path="website" element={<WebsitePage />} />
+                <Route path="promotion" element={<PromotionPage />} />
+                <Route path="jobs/new" element={<JobNew />} />
+                <Route path="jobs/:id" element={<JobPage />} />
+                <Route path="jobs/:id/promote" element={<Promote />} />
+              </Route>
               <Route path={PILOT_ROOT} element={<Shell />}>
                 <Route index element={<Home />} />
+                <Route path="homeowners" element={<Homeowners />} />
+                <Route path="pricing" element={<Pricing />} />
+                <Route path="tools" element={<Tools />} />
+                <Route path="start" element={<Start />} />
                 <Route path="work" element={<Work />} />
                 <Route path="work/:slug" element={<WorkDetail />} />
                 <Route path="pros" element={<Pros />} />
@@ -92,7 +125,7 @@ export default function PilotRoot({ Router = BrowserRouter, repository, server }
               <Route path="*" element={<div className="pl"><NotFound /></div>} />
             </Routes>
           </Router>
-        </ServerProvider></RepoProvider>
+        </DeskProvider></ServerProvider></RepoProvider>
       </QueryClientProvider>
     </Boundary>
   );

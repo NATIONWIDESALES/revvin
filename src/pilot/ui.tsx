@@ -7,6 +7,7 @@ import { useAccount, useOffer, useRefresh, useRepo, useServer, useSession, useSw
 import type { ExitReason as ExitReasonKey } from "./data/server";
 import { EXIT_REASONS } from "./data/share";
 import { FIXTURES } from "./data/session";
+import { useDesk } from "./desk/store";
 import type { AdModel } from "./data/model";
 import { formatUsd, type Offer } from "./data/offers";
 
@@ -15,8 +16,8 @@ export function usePageTitle(title: string) {
 }
 
 function ScrollReset() {
-  const { pathname, search } = useLocation();
-  useEffect(() => { try { window.scrollTo(0, 0); } catch { /* not available outside a browser */ } }, [pathname, search]);
+  const { pathname, search, hash } = useLocation();
+  useEffect(() => { if (!hash) try { window.scrollTo(0, 0); } catch { /* not available outside a browser */ } }, [pathname, search, hash]);
   return null;
 }
 
@@ -35,7 +36,8 @@ function TesterTools() {
       <div className="pl-tools-body">
         <nav className="pl-tools-links" aria-label="Pilot pages">
           <Link to={paths.guide()}>Pilot test guide</Link>
-          <Link to={paths.home()}>Homeowner front door</Link>
+          <Link to={paths.home()}>Home</Link>
+          <Link to={paths.homeowners()}>Homeowner front door</Link>
           <Link to={paths.work()}>Sample work</Link>
           <Link to={paths.pros()}>Business front door</Link>
           <Link to={paths.roofersPhoenix()}>Phoenix roofers page</Link>
@@ -63,24 +65,39 @@ function TesterTools() {
 
 export function Shell() {
   const { data: account } = useAccount();
+  const { state } = useDesk();
+  const { pathname, hash } = useLocation();
+  const [open, setOpen] = useState(false);
+  useEffect(() => { setOpen(false); }, [pathname, hash]);
+  const start = state.site ? { to: paths.desk("mine"), label: "My workspace" } : { to: paths.start(), label: "Start free" };
   return (
     <div className="pl">
       <ScrollReset />
       <a className="pl-skip" href="#pl-main">Skip to content</a>
-      <p className="pl-bar"><span className="pl-wrap" style={{ display: "block" }}>Private pilot. Test data and simulated steps. Nothing is charged or sent.</span></p>
       <header className="pl-header">
         <div className="pl-wrap pl-header-in">
-          <Link to={paths.home()} className="pl-wordmark" aria-label="REVVIN pilot home">REVVIN</Link>
-          <nav className="pl-nav" aria-label="Main">
-            <NavLink to={paths.work()}>Browse work</NavLink>
-            {account ? <NavLink to={paths.myPage()}>My projects</NavLink> : <NavLink to={paths.pros()}>For businesses</NavLink>}
+          <span className="pl-brand"><Link to={paths.home()} className="pl-wordmark" aria-label="REVVIN home">REVVIN</Link><span className="pl-tag">Private demo</span></span>
+          <button type="button" className="pl-menu" aria-expanded={open} aria-controls="pl-nav" onClick={() => setOpen((o) => !o)}>Menu</button>
+          <nav className="pl-nav" id="pl-nav" aria-label="Main" data-open={open || undefined}>
+            <Link to={paths.home("product")}>Product</Link>
+            <Link to={paths.home("trades")}>Trades</Link>
+            <NavLink to={paths.pricing()}>Pricing</NavLink>
+            <NavLink to={paths.tools()}>Tools</NavLink>
+            <span className="pl-nav-gap" aria-hidden="true" />
+            <Link to={paths.desk("demo")}>Open demo</Link>
+            <Link to={start.to} className="pl-btn pl-btn-primary pl-btn-sm">{start.label}</Link>
           </nav>
         </div>
       </header>
       <main id="pl-main" tabIndex={-1}><Outlet /></main>
       <footer className="pl-footer">
         <div className="pl-wrap pl-footer-in">
-          <p style={{ maxWidth: "62ch" }}>This pilot is private. Sample companies are invented and sample photos were made for the pilot. Real pages will show approved contractor work only.</p>
+          <nav className="pl-footnav" aria-label="More">
+            <div><p className="pl-eyebrow">For homeowners</p><Link to={paths.homeowners()}>Find a contractor</Link><Link to={paths.work()}>Browse work</Link></div>
+            <div><p className="pl-eyebrow">Local promotion</p><Link to={paths.pros()}>For businesses</Link>{account && <Link to={paths.myPage()}>My projects</Link>}</div>
+            <div><p className="pl-eyebrow">The app</p><Link to={paths.desk("demo")}>Open demo</Link><Link to={paths.start()}>Build a website</Link><Link to={paths.tools()}>Tools</Link></div>
+          </nav>
+          <p style={{ maxWidth: "62ch" }}>Private demo. Sample companies and people are invented, and sample photos were made for it. Nothing is charged, sent or published.</p>
           <p className="pl-small"><Link to={paths.guide()} className="pl-link">Pilot test guide</Link></p>
           <TesterTools />
         </div>

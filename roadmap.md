@@ -1,3 +1,6 @@
+# REVVIN business app demo in /pilot, December 18
+- [x] New /pilot home, website builder, homeowner request, workspace with one job flow from request to receipt, tools, pricing, Project Boost hand-off. Browser-only, unpublished. See docs/revvin-business-app-demo-2026-12-18.md.
+
 # Cyber Monday copy, November 30
 - [x] Update visitor and email sale wording only; preserve promotion wiring and expiry.
 - [x] Verify expiry and coupon contracts; 74 related tests pass, full suite 1839 passed/3 skipped with 4 unrelated teardown errors. Seven functions deployed. Changelog: docs/cyber-monday-copy-2026-11-30.md. No website publication. Unchanged deadline is 10:59 PM PST, not the requested midnight.

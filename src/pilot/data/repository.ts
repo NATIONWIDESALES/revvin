@@ -48,10 +48,11 @@ export function memoryStore(): KeyValueStore {
 const DB_NAME = "revvin-pilot-test";
 const STORE = "kv";
 
-export function indexedDbStore(factory: IDBFactory): KeyValueStore {
+/** `name` picks the database, so the business app demo keeps its records apart from the pilot test store. */
+export function indexedDbStore(factory: IDBFactory, name: string = DB_NAME): KeyValueStore {
   let opening: Promise<IDBDatabase> | null = null;
   const open = () => (opening ??= new Promise<IDBDatabase>((resolve, reject) => {
-    const req = factory.open(DB_NAME, 1);
+    const req = factory.open(name, 1);
     req.onupgradeneeded = () => { req.result.createObjectStore(STORE); };
     req.onsuccess = () => resolve(req.result);
     req.onerror = () => reject(req.error);

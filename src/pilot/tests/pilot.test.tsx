@@ -318,7 +318,7 @@ describe("pilot final visual pass", () => {
   });
 
   it("searches with Find projects and tells a sample job's visitor plainly that it takes no requests", async () => {
-    const view = render(<PilotRoot Router={at(paths.home())} repository={empty()} server={fakeServer()} />);
+    const view = render(<PilotRoot Router={at(paths.homeowners())} repository={empty()} server={fakeServer()} />);
     expect(await screen.findByRole("button", { name: "Find projects" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Show work" })).toBeNull();
     view.unmount();

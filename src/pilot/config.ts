@@ -18,7 +18,20 @@ export function shouldMountPilot(pathname: string, hostname: string): boolean {
 }
 
 export const paths = {
-  home: () => PILOT_ROOT,
+  home: (section?: "product" | "website" | "trades") => `${PILOT_ROOT}${section ? `#${section}` : ""}`,
+  /** The homeowner front door, moved off the home page. */
+  homeowners: () => `${PILOT_ROOT}/homeowners`,
+  pricing: () => `${PILOT_ROOT}/pricing`,
+  tools: () => `${PILOT_ROOT}/tools`,
+  /** The website builder. `trade` is one of the fixed trade keys, never typed text. */
+  start: (trade?: string) => `${PILOT_ROOT}/start${trade ? `?trade=${trade}` : ""}`,
+  /** A business website as a homeowner sees it. `ws` is "demo" or "mine". */
+  site: (ws: string) => `${PILOT_ROOT}/site/${ws}`,
+  customerQuote: (ws: string, jobId: string) => `${PILOT_ROOT}/site/${ws}/estimate/${jobId}`,
+  desk: (ws: string, section?: "requests" | "customers" | "estimates" | "calendar" | "invoices" | "website" | "promotion") => `${PILOT_ROOT}/app/${ws}${section ? `/${section}` : ""}`,
+  job: (ws: string, jobId: string, step?: string) => `${PILOT_ROOT}/app/${ws}/jobs/${jobId}${step ? `?step=${step}` : ""}`,
+  jobNew: (ws: string, customerId?: string) => `${PILOT_ROOT}/app/${ws}/jobs/new${customerId ? `?customer=${customerId}` : ""}`,
+  jobPromote: (ws: string, jobId: string) => `${PILOT_ROOT}/app/${ws}/jobs/${jobId}/promote`,
   work: (filter?: { trade?: string; metro?: string }) => {
     const q = new URLSearchParams();
     if (filter?.trade) q.set("trade", filter.trade);
